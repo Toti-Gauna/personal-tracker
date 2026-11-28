@@ -208,15 +208,15 @@ describe('Programación 2.0', () => {
     expect(screen.getByText('Estás acá')).toBeTruthy();
     expect(screen.getByRole('link', { name: /Demanda/ }).getAttribute('href')).toBe('#/estudio/prog/demanda');
     expect(screen.getByRole('link', { name: /Algoritmos/ }).getAttribute('href')).toBe('#/estudio/prog/algoritmos');
-    // La escalera (v13): las cinco fases del año 1, cada una en su hoja con sus bloques como enlaces; P0 ya no es un bloque, así que
-    // "Antes del plan" queda vacío y no se muestra.
+    // La escalera (v13): "antes del plan" (P0 y PetrIA v0, que se quedan donde estaban) más las cinco fases del año 1, cada una en su hoja con sus bloques como enlaces.
     const filas = screen.getAllByRole('button', { name: /^(Antes del plan|Fase \d+)/ });
-    expect(filas).toHaveLength(5);
-    expect(screen.queryByRole('button', { name: /^Antes del plan/ })).toBeNull();
+    expect(filas).toHaveLength(6);
     fireEvent.click(screen.getByRole('button', { name: /^Fase 5/ }));
     const ids = within(dialogo()).getAllByRole('link').map((a) => a.getAttribute('href')!.split('/').pop());
     expect(ids).toEqual(['W2', 'P8', 'COL']);
     expect(ids.some((x) => x?.startsWith('DES'))).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: /^Antes del plan/ }));
+    expect(within(dialogo()).getAllByRole('link').map((a) => a.getAttribute('href')!.split('/').pop())[0]).toBe('P0');
   });
 
   it('un bloque: el resumen y las secciones como filas; una ventana lleva a su pieza', () => {
@@ -281,14 +281,14 @@ describe('Programación 2.0', () => {
     expect(screen.getByRole('link', { name: 'Volver a CW1' }).getAttribute('href')).toBe('#/estudio/prog/CW1');
   });
 
-  it('metas: las del bloque (P0 ya no es un bloque del plan v13, así que no hay pista de P0)', () => {
-    render(<>{<ProgV2 {...props('#/estudio/prog/P1/metas')} />}{global}</>);
+  it('metas: las del bloque, con la pista de P0 cuando está vacío', () => {
+    render(<>{<ProgV2 {...props('#/estudio/prog/P0/metas')} />}{global}</>);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Metas');
-    expect(screen.queryByText(/En P0 se arman las metas/)).toBeNull();
+    expect(screen.getByText(/En P0 se arman las metas/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /^Agregar una meta/ }));
     fireEvent.change(within(dialogo()).getByRole('textbox'), { target: { value: 'Trazo publicado' } });
     fireEvent.click(within(dialogo()).getByRole('button', { name: 'Agregar y cerrar' }));
-    expect(getState().plan.metasBloque!.P1.map((m) => m.texto)).toEqual(['Trazo publicado']);
+    expect(getState().plan.metasBloque!.P0.map((m) => m.texto)).toEqual(['Trazo publicado']);
   });
 });
 

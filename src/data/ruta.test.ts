@@ -125,18 +125,17 @@ describe('de la ruta a tu día', () => {
     vi.setSystemTime(new Date(2026, 10, 16, 7, 0));
     resetState();
     register('Toti', 'Abi', D);
-    // v12.1 no tiene bloque diario de matemática (m1–m4 archivados): la ruta se prueba con la rutina anterior, que sí lo tiene.
-    setPlanSettings({ modo: null });
+    // v12.1 y la v13 no tienen bloque diario de matemática (m1–m4 archivados; la matemática es de las ventanas): la ruta se prueba con la meta de programación.
     startDay('completo', '04:00', D);
   });
   afterEach(() => vi.useRealTimers());
 
   it('las metas de Hoy salen con su etiqueta de ruta', () => {
     const bl = Object.fromEntries(getState().days[D].blocks.map((b) => [b.key, b]));
-    expect(bl.math).toMatchObject({ ref: 'b1-conamat-arit-01', part: 'learn' });
+    expect(bl.math).toBeUndefined();
     expect(bl.prog).toMatchObject({ ref: 'b1-prog-python', part: 'learn' });
     expect(bl.abi.ref).toBeUndefined();
-    // Con la rutina del plan v12.1 no hay bloque de Handyx ni de clipping (en pausa).
+    // Con la rutina del plan v13 no hay bloque de Handyx ni de clipping (en pausa).
     setPlanSettings({ modo: 'busqueda-intensiva' });
     startDay('completo', '04:00', '2026-11-18');
     const v12 = Object.fromEntries(getState().days['2026-11-18'].blocks.map((b) => [b.key, b]));
@@ -146,39 +145,39 @@ describe('de la ruta a tu día', () => {
   });
 
   it('marcar la meta suma a la mejora, avanza la meta semanal, mueve el carril y recalcula el ritmo', () => {
-    const antes = laneStatus(B1, 'math', D, progressMap(getState().ruta.log));
+    const antes = laneStatus(B1, 'prog', D, progressMap(getState().ruta.log));
     const ritmoAntes = pace(B1, '2026-11-18', progressMap(getState().ruta.log));
-    const math = getState().days[D].blocks.find((b) => b.key === 'math')!;
-    for (const t of math.tasks) marcarTarea(D, 'math', t.id);
+    const prog = getState().days[D].blocks.find((b) => b.key === 'prog')!;
+    for (const t of prog.tasks) marcarTarea(D, 'prog', t.id);
     const s = getState();
     const p = progressMap(s.ruta.log);
-    // La rutina anterior de lunes a viernes: 10 metas.
-    expect(mejoraDia(s.days[D])).toBeCloseTo(1 / 10);
-    expect(p['b1-conamat-arit-01']).toBe(0.5);
-    expect(laneStatus(B1, 'math', D, p).done).toBe(antes.done + 0.5);
-    const semana = weekPlan(D).plan.goals.find((g) => g.lane === 'math')!;
+    // La semana de proyecto de lunes a viernes: 13 metas.
+    expect(mejoraDia(s.days[D])).toBeCloseTo(1 / 13);
+    expect(p['b1-prog-python']).toBe(0.5);
+    expect(laneStatus(B1, 'prog', D, p).done).toBe(antes.done + 0.5);
+    const semana = weekPlan(D).plan.goals.find((g) => g.lane === 'prog')!;
     expect(weekGoalValue(semana, p, s.ruta.log, D, D)).toBe(0.5);
     expect(pace(B1, '2026-11-18', p).actual).toBeGreaterThan(ritmoAntes.actual);
     expect(bimProgress(B1, p)).toBeGreaterThan(0);
   });
 
   it('desmarcar la meta deshace el avance, y marcarla dos veces no suma doble', () => {
-    const math = getState().days[D].blocks.find((b) => b.key === 'math')!;
-    for (const t of math.tasks) toggleTask(D, 'math', t.id);
-    syncBlockRuta(D, 'math');
-    syncBlockRuta(D, 'math');
-    expect(progressMap(getState().ruta.log)['b1-conamat-arit-01']).toBe(0.5);
-    toggleTask(D, 'math', math.tasks[0].id);
-    syncBlockRuta(D, 'math');
-    expect(progressMap(getState().ruta.log)['b1-conamat-arit-01']).toBeUndefined();
+    const prog = getState().days[D].blocks.find((b) => b.key === 'prog')!;
+    for (const t of prog.tasks) toggleTask(D, 'prog', t.id);
+    syncBlockRuta(D, 'prog');
+    syncBlockRuta(D, 'prog');
+    expect(progressMap(getState().ruta.log)['b1-prog-python']).toBe(0.5);
+    toggleTask(D, 'prog', prog.tasks[0].id);
+    syncBlockRuta(D, 'prog');
+    expect(progressMap(getState().ruta.log)['b1-prog-python']).toBeUndefined();
   });
 
-  it('el próximo día de estudio pide el próximo paso: el test del capítulo 1', () => {
-    const math = getState().days[D].blocks.find((b) => b.key === 'math')!;
-    for (const t of math.tasks) marcarTarea(D, 'math', t.id);
-    // El martes es el día libre de fábrica: el próximo con matemática es el miércoles.
-    startDay('completo', '04:00', '2026-11-18');
-    expect(getState().days['2026-11-18'].blocks.find((b) => b.key === 'math')).toMatchObject({ ref: 'b1-conamat-arit-01', part: 'test' });
+  it('el próximo día de estudio pide el próximo paso: construir lo aprendido de Python', () => {
+    const prog = getState().days[D].blocks.find((b) => b.key === 'prog')!;
+    for (const t of prog.tasks) marcarTarea(D, 'prog', t.id);
+    // En la v13 no hay día libre semanal: el martes ya pide el próximo paso del tema de programación.
+    startDay('completo', '04:00', '2026-11-17');
+    expect(getState().days['2026-11-17'].blocks.find((b) => b.key === 'prog')).toMatchObject({ ref: 'b1-prog-python', part: 'build' });
   });
 
   it('aprobar el test de CONAMAT completa su ítem una sola vez', () => {
@@ -217,6 +216,6 @@ describe('de la ruta a tu día', () => {
     const sin = getState().days['2026-11-18'];
     sin.blocks.forEach((b) => { delete b.ref; delete b.part; });
     ensureDayRefs('2026-11-18');
-    expect(getState().days['2026-11-18'].blocks.find((b) => b.key === 'math')?.ref).toBeDefined();
+    expect(getState().days['2026-11-18'].blocks.find((b) => b.key === 'prog')?.ref).toBeDefined();
   });
 });

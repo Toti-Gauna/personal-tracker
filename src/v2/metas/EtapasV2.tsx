@@ -45,7 +45,7 @@ export default function EtapasV2({ day }: PropsV2) {
   const decisiones = PLAN_EXT.decisiones.filter((d) => !d.resuelta);
 
   return (
-    <Marco className="mt" titulo="Las 4 etapas" rotulo={`${total} semanas`} volver={{ href: '#/metas', nombre: 'Plan' }} info={INFO}>
+    <Marco className="mt" titulo={etapas.length === 1 ? 'La etapa' : `Las ${etapas.length} etapas`} rotulo={`${total} semanas`} volver={{ href: '#/metas', nombre: 'Plan' }} info={INFO}>
       <Tarjeta heroe etiqueta="Hoy sos" className="mt-heroe">
         <p className="t-rotulo">Hoy sos</p>
         <h2 className="t-seccion">{sos.sos?.perfil ?? 'Todavía sin proyecto cerrado'}</h2>

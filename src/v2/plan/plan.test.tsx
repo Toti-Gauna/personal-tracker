@@ -13,9 +13,9 @@ import { renderHook } from '@testing-library/react';
 import { usePeriodos } from '../../ui/usePeriodos';
 import { activoAhora } from '../../data/periodos';
 
-const HOY = '2026-11-23'; // lunes; PetrIA (P1) corre del 21 nov al 12 dic (v12.4), límite 5 ene
-// Miércoles 25 nov: con el trabajo en 0, PetrIA (22 días) va atrasado desde el 24 (el lunes 23 lleva 9 % del tiempo: dentro del 10 % de tolerancia).
-const ATRASADO = '2026-11-25';
+const HOY = '2026-11-30'; // lunes, día 2 del plan v13; PetrIA (P1) corre del 21 nov (el inicio se mantiene) al 22 dic, límite 5 ene
+// Martes 1 dic: con el trabajo en 0, PetrIA (32 días) ya va atrasado desde el primer día del plan (el 29 nov lleva 25 % del tiempo, más que el 10 % de tolerancia).
+const ATRASADO = '2026-12-01';
 const plan = () => getState().plan;
 const Pantalla = ({ hash, hoy = HOY }: { hash: string; hoy?: string }) => (
   <><PlanV2 ruta={leerRuta(hash)} day={getState().days[HOY]} today={hoy} /><GlobalV2 activa="metas" pendientes={0} conBarra={false} conMini={false} /></>
@@ -27,7 +27,7 @@ function abrir(hash: string, hoy?: string) {
 const arbol = () => renderHook(() => usePeriodos(HOY)).result.current.arbol;
 
 /** Un período de prueba con lo mínimo. */
-const per = (x: Partial<PeriodoMedido>): PeriodoMedido => ({ id: 'X', nombre: 'X', nivel: 'bloque', inicio: '2026-11-21', fin: '2026-12-12', tiempo: 0.1, trabajo: 0, estado: 'en-plan', marcas: { hoy: 0.1 }, ...x });
+const per = (x: Partial<PeriodoMedido>): PeriodoMedido => ({ id: 'X', nombre: 'X', nivel: 'bloque', inicio: '2026-11-21', fin: '2026-12-22', tiempo: 0.28, trabajo: 0, estado: 'en-plan', marcas: { hoy: 0.28 }, ...x });
 
 beforeEach(() => { localStorage.clear(); resetState(); register('Toti', 'Abi', HOY); startDay('completo', '04:00', HOY); location.hash = ''; });
 afterEach(() => { act(() => limpiarCapas()); });
@@ -35,15 +35,15 @@ afterEach(() => { act(() => limpiarCapas()); });
 describe('Plan 2.0 · las frases y los datos', () => {
   it('cada estado se dice en una frase calma, con la fecha que importa', () => {
     expect(frase(per({ estado: 'hecho', trabajo: 1 }), HOY)).toBe('Hecho.');
-    expect(frase(per({ estado: 'proximo', inicio: '2026-12-10' }), HOY)).toBe('Empieza el 10 dic (en 17 días).');
-    expect(frase(per({ estado: 'proximo', inicio: '2026-11-24' }), HOY)).toBe('Empieza el 24 nov (mañana).');
-    expect(frase(per({ estado: 'en-plan' }), HOY)).toBe('Vas en plan: termina el 12 dic.');
-    expect(frase(per({ estado: 'adelantado' }), HOY)).toBe('Vas adelantado: termina el 12 dic o antes.');
-    // Atrasado: al ritmo del plan, lo que falta (todo) por los 22 días, desde hoy.
-    expect(frase(per({ estado: 'atrasado', tiempo: 0.105, trabajo: 0 }), HOY)).toBe('Vas 2 días atrás: termina el 14 dic.');
+    expect(frase(per({ estado: 'proximo', inicio: '2026-12-10' }), HOY)).toBe('Empieza el 10 dic (en 10 días).');
+    expect(frase(per({ estado: 'proximo', inicio: '2026-12-01' }), HOY)).toBe('Empieza el 1 dic (mañana).');
+    expect(frase(per({ estado: 'en-plan' }), HOY)).toBe('Vas en plan: termina el 22 dic.');
+    expect(frase(per({ estado: 'adelantado' }), HOY)).toBe('Vas adelantado: termina el 22 dic o antes.');
+    // Atrasado: al ritmo del plan, lo que falta (todo) por los 32 días, desde hoy.
+    expect(frase(per({ estado: 'atrasado', tiempo: 0.28, trabajo: 0 }), HOY)).toBe('Vas 9 días atrás: termina el 31 dic.');
     expect(frase(per({ estado: 'atrasado', fin: '2026-11-20', deadline: '2027-01-05' }), HOY)).toBe('Pasó el estimado (20 nov). El límite es el 5 ene 2027.');
     expect(frase(per({ estado: 'vencido', fin: '2026-11-20' }), HOY)).toBe('Venció el 20 nov.');
-    expect(frase(per({ estado: 'pausado', pausas: [{ inicio: '2026-11-20', fin: '2026-11-30' }] }), HOY)).toBe('En pausa hasta el 30 nov.');
+    expect(frase(per({ estado: 'pausado', pausas: [{ inicio: '2026-11-29', fin: '2026-12-04' }] }), HOY)).toBe('En pausa hasta el 4 dic.');
   });
 
   it('los datos llevan su rótulo: estimado y límite si difieren, horas con unidad', () => {
@@ -51,8 +51,8 @@ describe('Plan 2.0 · las frases y los datos', () => {
     expect(datosDe(per({ deadline: '2027-01-05', horasPlan: 193.5, horasReal: 12.25 }), HOY)).toEqual([
       { etiqueta: 'Límite', valor: '5 ene 2027' }, { etiqueta: 'Horas', valor: '12,3 de 193,5 h' },
     ]);
-    expect(datosDe(per({ fin: '2026-11-25' }), HOY)).toEqual([{ etiqueta: 'Quedan', valor: '3 días' }]);
-    expect([rango('2026-11-21', '2026-11-25', HOY), rango('2026-11-21', '2026-12-12', HOY), rango('2026-12-31', '2027-01-07', HOY)]).toEqual(['21 – 25 nov', '21 nov – 12 dic', '31 dic – 7 ene 2027']);
+    expect(datosDe(per({ fin: '2026-12-02' }), HOY)).toEqual([{ etiqueta: 'Quedan', valor: '3 días' }]);
+    expect([rango('2026-11-21', '2026-11-25', HOY), rango('2026-11-21', '2026-12-22', HOY), rango('2026-12-31', '2027-01-07', HOY)]).toEqual(['21 – 25 nov', '21 nov – 22 dic', '31 dic – 7 ene 2027']);
     expect(partesNombre({ nombre: 'Fase 1 · AI Full-stack Engineer', nivel: 'fase' })).toEqual({ titulo: 'AI Full-stack Engineer', prefijo: 'Fase 1' });
     expect(partesNombre({ nombre: 'Lote 1.3 · Features & baseline', nivel: 'lote' })).toEqual({ titulo: 'Features & baseline', prefijo: 'Lote 1.3' });
     expect(partesNombre({ nombre: 'Programación · PetrIA', nivel: 'bloque' })).toEqual({ titulo: 'Programación · PetrIA', prefijo: 'Bloque' });
@@ -78,9 +78,9 @@ describe('Plan 2.0 · las frases y los datos', () => {
 
   it('la semana: siete días, con el bloque de cada uno y lo que vence', () => {
     const s = semana(arbol(), HOY);
-    expect(s.map((d) => d.fecha)).toEqual(['2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27', '2026-11-28', '2026-11-29']);
+    expect(s.map((d) => d.fecha)).toEqual(['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06']);
     expect(s[0].bloque?.id).toBe('P1');
-    expect(s[2].vence.map((p) => p.id)).toContain('P1:v1.0');
+    expect(s[1].vence.map((p) => p.id)).toContain('P1:v1.0'); // el límite de la v1.0 es el 1 dic
   });
 });
 
@@ -103,8 +103,8 @@ describe('Plan 2.0 · el centro', () => {
   it('arriba el bloque que corre, y por dónde vas adentro', () => {
     abrir('#/metas');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Plan');
-    // 61 semanas: del lunes 23 nov 2026 (el día que arranca Toti) al cierre de la etapa 2 (21 ene 2028 = T+18).
-    expect(screen.getByText('Semana 1 de 61')).toBeInTheDocument();
+    // 53 semanas: del lunes 30 nov 2026 (el día que arranca Toti) al cierre del año 1 (29 nov 2027 = T+18).
+    expect(screen.getByText('Semana 1 de 53')).toBeInTheDocument();
     // El héroe es el primero; "PetrIA" también aparece en la semana, día por día.
     // El link se llama como el bloque y se estira sobre la tarjeta; lo demás se lee aparte.
     const heroe = screen.getAllByRole('link', { name: 'PetrIA' })[0];
@@ -123,22 +123,33 @@ describe('Plan 2.0 · el centro', () => {
     expect(viene().getAllByRole('listitem')).toHaveLength(7);
     fireEvent.click(viene().getByRole('radio', { name: 'Año' }));
     expect(viene().getAllByRole('link').map((a) => a.textContent)).toEqual(expect.arrayContaining([expect.stringContaining('Fase 1')]));
-    // De hoy al 22 nov 2027 corren 7 fases (F1 a F7): una más que el tope de la lista, el resto se abre con "Ver 1 más".
-    expect(viene().getAllByRole('link')).toHaveLength(6);
-    fireEvent.click(viene().getByRole('button', { name: 'Ver 1 más' }));
-    expect(viene().getAllByRole('link')).toHaveLength(7);
+    // De hoy al 22 nov 2027 corren las 5 fases del año (F1 a F5): entran en el tope de la lista (6), sin "Ver más".
+    expect(viene().getAllByRole('link')).toHaveLength(5);
+    expect(viene().queryByRole('button', { name: /^Ver \d+ más$/ })).toBeNull();
     fireEvent.click(viene().getByRole('radio', { name: 'Bimestre' }));
     expect(viene().getByRole('link', { name: /^Cert window 1/ })).toBeInTheDocument();
     fireEvent.click(viene().getByRole('radio', { name: 'Mes' }));
-    // El mes trae las 4 versiones de PetrIA (hasta el 12 dic) y los 2 exámenes de la Cert window 1 (13–18 dic): justo el tope, sin "Ver más".
+    // El mes trae las 4 versiones de PetrIA (hasta el 22 dic) y los 2 exámenes de la Cert window 1 (23 dic–3 ene): justo el tope, sin "Ver más".
     expect(viene().getAllByRole('link')).toHaveLength(6);
     expect(viene().getByRole('link', { name: /^GitHub Foundations/ })).toBeInTheDocument();
     expect(viene().queryByRole('button', { name: /^Ver \d+ más$/ })).toBeNull();
   });
 
-  it('las 4 etapas, lo de fondo, tus metas y lo demás del plan, a un toque', () => {
+  it('si el horizonte pasa del tope de la lista, el resto se abre con "Ver N más"', () => {
+    // El lunes 28 dic el bimestre (28 dic–25 feb) trae 7 bloques: el tope son 6.
+    abrir('#/metas', '2026-12-28');
+    const viene = () => within(screen.getByRole('region', { name: 'Lo que viene' }));
+    fireEvent.click(viene().getByRole('radio', { name: 'Bimestre' }));
+    expect(viene().getAllByRole('link')).toHaveLength(6);
+    fireEvent.click(viene().getByRole('button', { name: 'Ver 1 más' }));
+    expect(viene().getAllByRole('link')).toHaveLength(7);
+  });
+
+  it('la etapa del año, lo de fondo, el año, tus metas y lo demás del plan, a un toque', () => {
     abrir('#/metas');
-    expect(within(screen.getByRole('region', { name: 'Las 4 etapas' })).getAllByRole('link')).toHaveLength(4);
+    // v13: una sola etapa (el año 1); el grupo todavía se llama "Las 4 etapas".
+    expect(within(screen.getByRole('region', { name: 'Las 4 etapas' })).getAllByRole('link')).toHaveLength(1);
+    expect(within(screen.getByRole('region', { name: 'El año' })).getByRole('link', { name: /Videos/ })).toHaveAttribute('href', '#/metas/videos');
     expect(within(screen.getByRole('region', { name: 'Tus metas' })).getByRole('link', { name: /P0 · Constelación v1/ })).toHaveAttribute('href', '#/metas/proyecto/P0');
     expect(within(screen.getByRole('region', { name: 'Más del plan' })).getByRole('link', { name: /Análisis/ })).toHaveAttribute('href', '#/metas/analisis');
     expect(screen.getByRole('navigation', { name: 'Cómo ver el plan' })).toHaveTextContent('AhoraLíneaMapa');

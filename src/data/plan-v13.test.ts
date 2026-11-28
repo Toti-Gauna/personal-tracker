@@ -38,7 +38,7 @@ describe('v13 · los datos del año 1', () => {
   it('el plan es v13, valida y tiene los 20 ítems en el orden del doc', () => {
     expect(PLAN_EXT.plan).toBe('v13');
     expect(validar(PLAN_EXT)).toEqual([]);
-    expect(PLAN_EXT.bloques.map((b) => b.id)).toEqual([...FINES.map(([id]) => id), 'COL']);
+    expect(PLAN_EXT.bloques.map((b) => b.id)).toEqual(['P0', 'P1V0', ...FINES.map(([id]) => id), 'COL']); // P0 (Constelación v1) y PetrIA v0 siguen donde estaban
   });
   it('las fechas de cada bloque son las del doc y cada uno empieza al día siguiente del anterior', () => {
     for (const [id, fin] of FINES) expect(PLAN_EXT.bloques.find((b) => b.id === id)?.fechas?.fin).toBe(fin);
@@ -51,11 +51,14 @@ describe('v13 · los datos del año 1', () => {
   });
   it('lo que quedó fuera del año 1 no se borró: pasa al backlog del año 2, sin fechas', () => {
     const a2 = anio2Json.plan as unknown as { bloques: { id: string }[] };
-    expect(a2.bloques.length).toBe(52);
+    expect(a2.bloques.length).toBe(50);
     expect(a2.bloques.every((b) => !('fechas' in b))).toBe(true);
     expect((PLAN_EXT as { anio2?: unknown }).anio2).toBeUndefined(); // sale de la carga inicial: vive en data/anio2.json
     expect(a2.bloques.some((b) => b.id === 'W3')).toBe(true);
-    expect(a2.bloques.some((b) => b.id === 'P0')).toBe(true);
+    expect(a2.bloques.some((b) => b.id === 'P0')).toBe(false); // P0 no se estaciona: sus metas siguen como las cargaste
+    const p0 = PLAN_EXT.bloques.find((b) => b.id === 'P0');
+    expect(p0).toMatchObject({ nombre: 'Constelación v1', fechas: { inicio: '2026-11-16', fin: '2026-11-18' } });
+    expect(PLAN_EXT.bloques.find((b) => b.id === 'P1V0')?.archivado).toBe(true);
   });
 });
 

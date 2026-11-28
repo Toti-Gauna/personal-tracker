@@ -1,7 +1,7 @@
 /**
  * Trazo 2.0 · el centro del Plan (#/metas). Reemplaza a nueve pantallas de la 1.0 (Ruta, Períodos, Etapas, Mapa, Roadmap…):
  * arriba el bloque que corre ahora y por dónde vas adentro; después lo que viene, con un zoom por horizonte (la semana día por
- * día, el mes, el bimestre, el año); las cuatro etapas; lo de fondo; y abajo, todo lo demás del plan, a un toque.
+ * día, el mes, el bimestre, el año); la etapa del año; lo de fondo; y abajo, todo lo demás del plan, a un toque.
  */
 import { useMemo, useState } from 'react';
 import { fondoEn, periodosComerciales, periodosSecundarias } from '../../data/fondo';
@@ -86,7 +86,7 @@ export function Centro({ hoy }: { hoy: string }) {
         ) : <Vacio ilustracion="metas" titulo="Nada en este horizonte" texto="Probá con otro horizonte, o mirá el plan entero." accion={<Boton variante="secundario" icono="linea" href="#/metas/linea">Ver la línea de tiempo</Boton>} />}
       </Grupo>
 
-      <Grupo titulo="Las 4 etapas">
+      <Grupo titulo={arbol.length === 1 ? 'La etapa' : `Las ${arbol.length} etapas`}>
         <div className="capa-1 pl-lista">{arbol.map((e) => <FilaPeriodo key={e.id} p={e} hoy={hoy} vt={vt(e.id)} />)}</div>
       </Grupo>
 

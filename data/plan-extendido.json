@@ -15,7 +15,7 @@
    "perfil": "Senior ML + DevSecOps + Cloud",
    "inicio": "2026-11-29",
    "fin": "2027-11-29",
-   "semanasBase": 57,
+   "semanasBase": 59,
    "semanasExtra": 0,
    "semanasPlataforma": 0,
    "semanasArquitectura": 0
@@ -136,6 +136,115 @@
   }
  ],
  "bloques": [
+  {
+   "id": "P0",
+   "etapa": 1,
+   "tipo": "proyecto",
+   "nombre": "Constelación v1",
+   "base": 1,
+   "extra": 0,
+   "extraPlataforma": 0,
+   "extraArquitectura": 0,
+   "ficha": {
+    "rubro": "portfolio",
+    "feature": "Portfolio hub con Trazo como caso de estudio, CV, LinkedIn y pitch de 60 s con 6 historias STAR",
+    "visual": "Mapa 3D de proyectos",
+    "pieza": "Ninguna: solo diagnóstico",
+    "referencia": "El hub validado: ids repetidos, referencias rotas y ciclos de proyectos.json",
+    "perfil": "Sr Full-stack → AI Engineer (RAG multifuente y agentes)",
+    "plataforma": "PWA instalable y base del monorepo",
+    "arquitectura": "Shell de microfrontends (Module Federation)"
+   },
+   "tecnologias": [
+    {
+     "nombre": "Next.js",
+     "alias": [
+      "nextjs",
+      "next js"
+     ],
+     "ambiente": "Frontend"
+    },
+    {
+     "nombre": "TypeScript",
+     "alias": [
+      "ts"
+     ],
+     "ambiente": "Frontend"
+    },
+    {
+     "nombre": "Three.js",
+     "alias": [
+      "threejs",
+      "three js"
+     ],
+     "ambiente": "Frontend"
+    },
+    {
+     "nombre": "Module Federation",
+     "ambiente": "Infra"
+    },
+    {
+     "nombre": "platform-kit",
+     "ambiente": "Infra"
+    }
+   ],
+   "historial": [
+    {
+     "fecha": "2026-11-18",
+     "cambio": "Suma el caso de auditoría y refactor de una app generada con IA (informe de hallazgos y arreglos)",
+     "motivo": "Pedido v2.1"
+    },
+    {
+     "fecha": "2026-11-18",
+     "cambio": "El RAG para negocios pasa a otro dominio con datos de muestra",
+     "motivo": "Deja de usar el dominio anterior; pedido v2.1"
+    },
+    {
+     "fecha": "2026-11-18",
+     "cambio": "P0 queda en una semana: hub, Trazo como caso, CV, LinkedIn y pitch de 60 s con 6 historias STAR. Portfolio-mcp, la auditoría de una app generada con IA y el RAG para negocios pasan al backlog sin fecha",
+     "motivo": "Prompt v3 (una tecnología nueva por proyecto)"
+    },
+    {
+     "fecha": "2026-11-20",
+     "cambio": "Pasa a llamarse Constelación (antes Consolidación)",
+     "motivo": "Roadmap v7"
+    },
+    {
+     "fecha": "2026-11-20",
+     "cambio": "Las tecnologías salen del stack de la v7, por ambiente",
+     "motivo": "Roadmap v7 (stack)"
+    }
+   ],
+   "fechas": {
+    "inicio": "2026-11-16",
+    "fin": "2026-11-18"
+   },
+   "horas": 0,
+   "nota": "La arman los agentes (en curso); tus metas de P0 siguen como las cargaste",
+   "sinAtraso": true
+  },
+  {
+   "id": "P1V0",
+   "etapa": 1,
+   "tipo": "proyecto",
+   "nombre": "PetrIA v0 (archived)",
+   "base": 1,
+   "extra": 0,
+   "extraPlataforma": 0,
+   "extraArquitectura": 0,
+   "fechas": {
+    "inicio": "2026-11-19",
+    "fin": "2026-11-20"
+   },
+   "horas": 0,
+   "nota": "Horas del método viejo (19 y 20 nov): quedan acá y no cuentan para la PetrIA de v12.1",
+   "archivado": true,
+   "sinAtraso": true,
+   "ficha": {
+    "perfil": "to confirm"
+   },
+   "tecnologias": []
+  },
   {
    "id": "P1",
    "etapa": 1,

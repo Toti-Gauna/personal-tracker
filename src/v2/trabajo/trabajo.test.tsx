@@ -337,36 +337,43 @@ describe('Impacto 2.0', () => {
 });
 
 describe('P0 y el proyecto en curso 2.0', () => {
-  // v13: el año 1 empieza en PetrIA (P1); P0, Constelación v1, ya no es un bloque del calendario (Constelación vuelve como P0B en agosto).
-  it('P0 ya no es un bloque del plan v13: la ruta lo dice y vuelve al Plan', () => {
-    mostrar(<ProyectoCursoV2 {...props('#/metas/proyecto/P0')} />);
-    expect(screen.getByText('No hay un bloque con ese nombre')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Ir al plan' })).toHaveAttribute('href', '#/metas');
+  it('P0 es Constelación v1: arriba qué es y cómo va, y tres pestañas', () => {
+    const { container } = mostrar(<ProyectoCursoV2 {...props('#/metas/proyecto/P0')} />);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Constelación v1');
+    expect(container.querySelector('.pt-portada svg')).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Plan/ })).toHaveAttribute('href', '#/metas');
+    expect(within(screen.getByRole('radiogroup', { name: 'Qué ver' })).getAllByRole('radio').map((r) => r.textContent)).toEqual(['Resumen', 'Ficha', 'Stack']);
+    fireEvent.click(screen.getByRole('radio', { name: 'Stack' }));
+    expect(screen.getByText('Perfil al cerrar')).toBeTruthy();
+    fireEvent.click(screen.getByRole('radio', { name: 'Ficha' }));
+    expect(screen.getByText('Puesto')).toBeTruthy();
   });
 
-  it('las metas del proyecto en curso se arman, se tildan y se borran igual que antes: mismos datos, misma forma', async () => {
-    mostrar(<ProyectoCursoV2 {...props('#/metas/proyecto')} />);
-    fireEvent.click(screen.getByRole('button', { name: /Agregar una meta/ }));
+  it('las metas de P0 se arman, se tildan y se borran igual que antes: mismos datos, misma forma', async () => {
+    mostrar(<ProyectoCursoV2 {...props('#/metas/proyecto/P0')} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Agregar una meta' }));
     escribir('Qué querés lograr', 'Subir el mapa 3D');
     fireEvent.click(within(dialogo()).getByRole('button', { name: 'Agregar y cerrar' }));
-    const metas = plan().metasBloque?.P1 ?? [];
+    const metas = plan().metasBloque?.P0 ?? [];
     expect(metas).toHaveLength(1);
     expect(metas[0]).toMatchObject({ texto: 'Subir el mapa 3D' });
     fireEvent.click(screen.getByRole('checkbox', { name: 'Subir el mapa 3D' }));
-    expect(plan().metasBloque?.P1[0].hecho).toBe(HOY);
+    expect(plan().metasBloque?.P0[0].hecho).toBe(HOY);
   });
 
-  it('para cerrar: evidencia, portfolio agéntico, revisiones, examen y horas del proyecto en curso', () => {
-    mostrar(<ProyectoCursoV2 {...props('#/metas/proyecto')} />);
+  it('para cerrar: evidencia, portfolio agéntico, revisiones, examen y horas, sin lo que la 1.0 tampoco le mostraba a P0', () => {
+    mostrar(<ProyectoCursoV2 {...props('#/metas/proyecto/P0')} />);
     for (const n of [/^Puerta de evidencia/, /^Portfolio agéntico/, /^Revisiones/, /^Examen/, /^Horas y fechas/]) expect(fila(n)).toBeTruthy();
+    for (const n of [/Estándar de alto valor/, /Entrevista técnica/, /Tiempo real/]) expect(screen.queryByRole('button', { name: n })).toBeNull();
+    expect(screen.queryByText('Versiones')).toBeNull();
     fireEvent.click(fila(/^Puerta de evidencia/));
     fireEvent.click(within(dialogo()).getAllByRole('checkbox')[0]);
-    expect(plan().proyectos.P1?.evidencia?.medido).toBe(true);
+    expect(plan().proyectos.P0?.evidencia?.medido).toBe(true);
     fireEvent.keyDown(dialogo(), { key: 'Escape' });
     fireEvent.click(fila(/^Examen/));
     escribir('Puntaje (0 a 100)', '90');
     fireEvent.click(within(dialogo()).getByRole('button', { name: 'Guardar' }));
-    expect(plan().proyectos.P1?.examen?.puntaje).toBe(90);
+    expect(plan().proyectos.P0?.examen?.puntaje).toBe(90);
   });
 
   it('sin id es el bloque en curso: hoy, PetrIA', () => {

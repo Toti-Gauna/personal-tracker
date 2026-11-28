@@ -122,7 +122,9 @@ nuevo.get('P1').horas = 193.5;
 // ——— plan-extendido.json: lo que queda en el año 1 y lo que pasa al año 2 ———
 const viejos = new Map(PE.bloques.map((b) => [b.id, b]));
 const fechasViejas = new Map(PE.bloques.map((b) => [b.id, b.fechas ? { ...b.fechas } : null]));
-const parkeados = PE.bloques.filter((b) => !nuevo.has(b.id));
+// P0 (Constelación v1, con tus metas de siempre) y PetrIA v0 (archivado) se quedan donde estaban: no se tocan ni se estacionan.
+const CONSERVAR = new Set(['P0', 'P1V0']);
+const parkeados = PE.bloques.filter((b) => !nuevo.has(b.id) && !CONSERVAR.has(b.id));
 const FASE_DE = { P1: 'F1', CW1: 'F1', E1: 'F1', P2: 'F1', CW2: 'F1', E2: 'F1', W1: 'F2', CW3: 'F2', E3: 'F2', P3: 'F2', CW4: 'F2', E4: 'F2', P4: 'F3', J5: 'F3', P0B: 'F3', P5: 'F4', CW8: 'F4', W2: 'F5', P8: 'F5', COL: 'F5' };
 const dias2 = (inicioVentana, inicio, fin) => [entre(inicioVentana, inicio) + 1, entre(inicioVentana, fin) + 1];
 
@@ -135,7 +137,7 @@ for (const b of parkeados) {
 const activos = [];
 for (const b of PE.bloques) {
   const x = nuevo.get(b.id);
-  if (!x) continue;
+  if (!x) { if (CONSERVAR.has(b.id)) activos.push(b); continue; }
   const v = fechasViejas.get(b.id);
   const n = { inicio: x.inicio, fin: x.fin };
   b.fechas = n;

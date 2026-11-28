@@ -328,7 +328,7 @@ describe('Metas 2.0 · la ruta', () => {
     expect(ramas.getAllByText(/Entrega el|Termina el/).length).toBeGreaterThan(0);
     expect(within(screen.getByRole('region', { name: 'Los hitos' })).getAllByRole('listitem').length).toBeGreaterThanOrEqual(3);
     const mas = within(screen.getByRole('region', { name: 'Más de la ruta' }));
-    expect(mas.getByRole('link', { name: /Las 4 etapas/ })).toHaveAttribute('href', '#/metas/etapas');
+    expect(mas.getByRole('link', { name: /La etapa/ })).toHaveAttribute('href', '#/metas/etapas');
     expect(mas.getByRole('link', { name: /El mapa por ramas/ })).toHaveAttribute('href', '#/metas/mapa');
     expect(screen.getByRole('link', { name: /Cobrado este mes/ })).toHaveAttribute('href', '#/metas/clipping');
     expect(screen.getByRole('img', { name: /^Semana 1 de/ })).toBeInTheDocument();
@@ -366,8 +366,8 @@ describe('Metas 2.0 · el mapa por ramas', () => {
 describe('Metas 2.0 · las etapas y el plan entero', () => {
   it('quién sos hoy, la etapa del año 1 con sus bloques y las decisiones', () => {
     abrir(EtapasV2, '#/metas/etapas');
-    // v13: el plan es de un año, una sola etapa ("Year 1"); las etapas 2 a 4 ya no existen (el título de la página sigue diciendo "Las 4 etapas").
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Las 4 etapas');
+    // v13: el plan es de un año, una sola etapa ("Year 1"); las etapas 2 a 4 ya no existen y el título dice "La etapa".
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('La etapa');
     expect(screen.getByText('Hoy sos')).toBeInTheDocument();
     expect(screen.getByRole('region', { name: /^Etapa 1 ·/ })).toBeInTheDocument();
     for (const n of [2, 3, 4]) expect(screen.queryByRole('region', { name: new RegExp(`^Etapa ${n} ·`) })).toBeNull();

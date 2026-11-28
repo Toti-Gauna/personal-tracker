@@ -1517,7 +1517,7 @@ Fuente: `docs/prompts/plan-v13.md` (el prompt, las respuestas del 28 nov y los d
 mueve los datos de v12.4 una sola vez: 20 bloques con fechas y horas del doc, cinco fases, la capacidad por plantilla, los dos días
 libres fijos (25 dic 2026 y 1 ene 2027), las apps secundarias (Hangar entra segunda; desde el 26 ago 2027 la secundaria son
 **pilotos**), los 8 slots, las fechas de las herramientas (más `preview-sandbox`) y `data/v13.json` (videos, metas de vida, Modo
-empleo, Mejora 48h). Lo que quedó fuera pasa a `plan.anio2` (**52 bloques**, el mismo orden, sin fechas: nada se borró).
+empleo, Mejora 48h). Lo que quedó fuera pasa a `data/anio2.json` (**50 bloques**, el mismo orden, sin fechas: nada se borró; se carga recién al abrir la página Año 2). P0 (Constelación v1, con tus metas de siempre) y PetrIA v0 (archivado) siguen donde estaban.
 
 **Dos plantillas de semana** (`src/data/capacidad.ts`): *proyecto* (5,5 h netas de la principal de lunes a viernes y 7,5 el fin de
 semana = 42,5 por semana) y *ventana* (cert, inglés, matemática o búsqueda de marca: 4,5 h todos los días = 31,5). La plantilla de

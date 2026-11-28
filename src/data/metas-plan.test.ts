@@ -12,10 +12,13 @@ describe('metas generadas desde el plan', () => {
   it('la semana sigue la fase: búsqueda hasta T+2 y con trabajo después', () => {
     const s5 = metasSemanaGeneradas('2026-12-14', T0);
     expect(s5.find((m) => m.clave === 'postulaciones')?.meta).toBe(35);
-    // v12.1: PetrIA va del 21 nov al 9 dic, así que los puntos del estándar están en su semana (la del 14 dic ya es E1).
+    // v13: PetrIA va del 21 nov al 22 dic, así que los puntos del estándar están en su semana (la del 11 ene ya es E1).
     expect(metasSemanaGeneradas('2026-11-23', T0).find((m) => m.clave === 'casillas:P1')).toMatchObject({ texto: 'Puntos del estándar', meta: 12 });
-    expect(s5.find((m) => m.clave === 'casillas:P1')).toBeUndefined();
-    const s20 = metasSemanaGeneradas('2027-04-01', T0);
+    expect(s5.find((m) => m.clave === 'casillas:P1')).toMatchObject({ texto: 'Puntos del estándar', meta: 12 });
+    expect(metasSemanaGeneradas('2027-01-11', T0).find((m) => m.clave === 'casillas:P1')).toBeUndefined();
+    // v13: T+2 (31 may 2027, la semana 29) es la fecha de revisión de la primera oferta; desde ahí rigen las metas de la fase con trabajo.
+    expect(metasSemanaGeneradas('2027-05-24', T0).find((m) => m.clave === 'postulaciones')?.meta).toBe(35);
+    const s20 = metasSemanaGeneradas('2027-06-10', T0);
     expect(s20.find((m) => m.clave === 'postulaciones')).toBeUndefined();
     // Ola 27: con trabajo, idiomas son 6,5 h por semana y programación 29.
     expect(s20.find((m) => m.clave === 'horas-ingles')?.meta).toBe(6.5);
@@ -33,20 +36,23 @@ describe('metas generadas desde el plan', () => {
     // v12.1 (respuesta 7): la meta de Handyx del mes 1 no sale, Handyx está en pausa.
     expect(nov.filter((m) => m.origen === 'plan').map((m) => m.texto)).toEqual(PLAN.etapaActual.mes.metas.filter((m) => m.rama !== 'handyx').map((m) => m.texto));
     const dic = metasMesGeneradas('2026-12-14', T0);
-    // v12.4: PetrIA se entrega el 12 de diciembre, con la Cert window 1 (examen el 18); VitalIA cierra el 8 de enero.
+    // v13: PetrIA se entrega el 22 de diciembre; la Cert window 1 cierra el 3 de enero; VitalIA y la Cert window 2, en febrero (1 y 12).
     expect(dic.find((m) => m.clave === 'casillas:P1')?.texto).toBe('PetrIA con los 12 puntos del estándar');
     expect(dic.find((m) => m.clave === 'casillas:P2')).toBeUndefined();
-    expect(dic.find((m) => m.id === 'm-cert-CW1')?.texto).toBe('Cert window 1 aprobada');
+    expect(dic.find((m) => m.id === 'm-cert-CW1')).toBeUndefined();
     const ene = metasMesGeneradas('2027-01-10', T0);
-    expect(ene.find((m) => m.clave === 'casillas:P2')?.texto).toBe('VitalIA con los 12 puntos del estándar');
-    expect(ene.find((m) => m.id === 'm-cert-CW2')?.texto).toBe('Cert window 2 aprobada');
-    // Febrero no cierra ningún proyecto: no hay puntos del estándar.
-    expect(metasMesGeneradas('2027-02-10', T0).find((m) => /^casillas/.test(m.clave ?? ''))).toBeUndefined();
+    expect(ene.find((m) => m.id === 'm-cert-CW1')?.texto).toBe('Cert window 1 aprobada');
+    expect(ene.find((m) => m.clave === 'casillas:P2')).toBeUndefined();
+    const feb = metasMesGeneradas('2027-02-10', T0);
+    expect(feb.find((m) => m.clave === 'casillas:P2')?.texto).toBe('VitalIA con los 12 puntos del estándar');
+    expect(feb.find((m) => m.id === 'm-cert-CW2')?.texto).toBe('Cert window 2 aprobada');
+    // Marzo no cierra ningún proyecto (la ventana W1 sigue hasta el 11 abr): no hay puntos del estándar.
+    expect(metasMesGeneradas('2027-03-10', T0).find((m) => /^casillas/.test(m.clave ?? ''))).toBeUndefined();
     expect(dic.find((m) => m.clave === 'postulaciones')?.meta).toBe(155);
     expect(dic.filter((m) => m.origen === 'chequeo').map((m) => m.texto)).toEqual(['Registro de laboratorios de seguridad', 'Medidas del mes']);
-    // El calendario por semanas termina en T+18 (21 ene 2028): después no hay metas generadas.
-    expect(metasMesGeneradas('2028-01-10', T0).length).toBeGreaterThan(0);
-    expect(metasMesGeneradas('2028-02-01', T0)).toEqual([]);
+    // El calendario por semanas termina en T+18 (29 nov 2027, la semana 55 cierra el 5 dic): diciembre trae metas hasta ahí y enero de 2028 no.
+    expect(metasMesGeneradas('2027-12-10', T0).length).toBeGreaterThan(0);
+    expect(metasMesGeneradas('2028-01-10', T0)).toEqual([]);
   });
 
   it('los simulacros de Cambridge C1 entran como chequeo durante la preparación (semanas 20 a 46), no después', () => {
@@ -65,20 +71,24 @@ describe('metas generadas desde el plan', () => {
     expect(oct.some((m) => /^m-idioma-/.test(m.id))).toBe(false);
   });
 
-  it('lo que cierra en diciembre y enero (v12.4): PetrIA, la entrevista, la Cert window 1, VitalIA (sin pausa en 2026), T+2, la Cert window 2 y W1', () => {
+  it('lo que cierra en diciembre, enero y febrero (v13): PetrIA, la entrevista, la Cert window 1, VitalIA, la Cert window 2, W1, T+2 y T+18', () => {
     const c = cierraEnMes('2026-12-01', [{ fecha: '2026-12-17', rol: 'AI Engineer' }], T0);
     expect(c.map((x) => [x.fecha, x.rama, x.texto])).toEqual([
-      ['2026-12-12', 'programacion', 'PetrIA entregado y examen de programación'],
       ['2026-12-17', 'trabajo', 'Entrevista · AI Engineer'],
-      ['2026-12-18', 'programacion', 'Examen de Cert window 1'],
+      ['2026-12-22', 'programacion', 'PetrIA entregado y examen de programación'],
     ]);
+    // La Cert window 1 cierra el 3 de enero (no hay semana de pausa de fin de año).
     const e = cierraEnMes('2027-01-01', [], T0);
-    expect(e.map((x) => [x.fecha, x.rama, x.texto]).slice(0, 3)).toEqual([['2027-01-08', 'programacion', 'VitalIA entregado y examen de programación'], ['2027-01-11', 'main', 'T+2 · Remoto de USD 3.000 a 5.000'], ['2027-01-18', 'programacion', 'Examen de Cert window 2']]);
-    expect(e[3]).toMatchObject({ fecha: '2027-01-28', rama: 'matematica' });
-    expect(e.some((x) => x.rama === null)).toBe(false);
-    // Enero 2028 cierra con el examen del PNPT y T+18; la pausa del 20–26 dic 2027 cae adentro del PNPT.
-    expect(cierraEnMes('2028-01-01', [], T0).map((x) => x.texto)).toContain('Examen de PNPT');
-    expect(cierraEnMes('2028-01-01', [], T0).map((x) => x.texto).some((t) => /^T\+18/.test(t))).toBe(true);
+    expect(e.map((x) => [x.fecha, x.rama, x.texto])).toEqual([['2027-01-03', 'programacion', 'Examen de Cert window 1']]);
+    const f = cierraEnMes('2027-02-01', [], T0);
+    expect(f.map((x) => [x.fecha, x.rama, x.texto]).slice(0, 2)).toEqual([['2027-02-01', 'programacion', 'VitalIA entregado y examen de programación'], ['2027-02-12', 'programacion', 'Examen de Cert window 2']]);
+    expect(f[3]).toMatchObject({ fecha: '2027-02-25', rama: 'matematica' });
+    expect(f.some((x) => x.rama === null)).toBe(false);
+    // T+2 es la fecha de revisión de la primera oferta: el 31 de mayo de 2027.
+    expect(cierraEnMes('2027-05-01', [], T0).map((x) => [x.fecha, x.rama, x.texto])).toContainEqual(['2027-05-31', 'main', 'T+2 · Primera oferta']);
+    // Diciembre de 2027 cierra con T+18 (la semana que termina el 5 dic); no hay PNPT ni pausa del 20–26 dic.
+    expect(cierraEnMes('2027-12-01', [], T0).map((x) => [x.fecha, x.rama, x.texto])).toEqual([['2027-12-05', 'main', 'T+18 · Fin del año 1']]);
+    expect(cierraEnMes('2028-01-01', [], T0)).toEqual([]);
   });
 
   it('los contadores suman lo de la semana; las horas también salen de las sesiones de foco', () => {
@@ -103,17 +113,18 @@ describe('proyecto', () => {
 const LETRA_PAUSA = '—';
 
 describe('bimestre y año', () => {
-  it('B1 tiene 9 semanas de calendario (v12.4): PetrIA, Cert windows 1 y 2, English E#1 y VitalIA; hay 7 bimestres, el último de 8', () => {
+  it('B1 tiene 9 semanas de calendario (v13): PetrIA, Cert window 1 y English E#1; hay 7 bimestres, el último de 1 semana', () => {
     const b1 = semanasDelBimestre(1, T0);
-    // La semana es del tramo que tiene el jueves: el jueves 19 nov es de PetrIA v0 (archivada), así que la semana 1 lleva su letra.
-    expect(b1.semanas.map((s) => s.letra)).toEqual(['P1V0', 'P1', 'P1', 'P1', 'C', 'E1', 'P2', 'P2', 'C']);
-    expect(b1.leyenda).toEqual(['P1V0 PetrIA v0 (archived)', 'P1 PetrIA', 'C Cert window 1', 'E1 English E#1', 'P2 VitalIA', 'C Cert window 2']);
+    // La semana es del tramo que tiene el jueves: el jueves 19 nov es de PetrIA v0 (archivada), así que la semana 1 lleva su letra; PetrIA va del 21 nov al 22 dic,
+    // la Cert window 1 del 23 dic al 3 ene y English E#1 del 4 al 15 ene.
+    expect(b1.semanas.map((s) => s.letra)).toEqual(['P1V0', 'P1', 'P1', 'P1', 'P1', 'C', 'C', 'E1', 'E1']);
+    expect(b1.leyenda).toEqual(['P1V0 PetrIA v0 (archived)', 'P1 PetrIA', 'C Cert window 1', 'E1 English E#1']);
     expect(b1.fin).toBe('2027-01-17');
     expect(semanasDelBimestre(5, T0).semanas).toHaveLength(9);
     expect(semanasDelBimestre(6, T0).semanas).toHaveLength(9);
-    expect(semanasDelBimestre(7, T0).semanas).toHaveLength(8);
-    // La pausa de fin de año (20–26 dic 2027) parte al PNPT: su semana lleva la letra de la pausa en el B7.
-    expect([1, 2, 3, 4, 5, 6].some((n) => semanasDelBimestre(n, T0).semanas.some((s) => s.letra === LETRA_PAUSA))).toBe(false);
+    expect(semanasDelBimestre(7, T0).semanas).toHaveLength(1);
+    // v13: no hay pausa de fin de año (ni PNPT): ninguna semana lleva la letra de la pausa.
+    expect([1, 2, 3, 4, 5, 6, 7].some((n) => semanasDelBimestre(n, T0).semanas.some((s) => s.letra === LETRA_PAUSA))).toBe(false);
   });
 
   it('los capítulos del bimestre salen del texto del plan', () => {
@@ -130,8 +141,8 @@ describe('bimestre y año', () => {
     expect(filasBimestre(3, '2026-12-14', ctx(), {}).every((x) => x.avance === 0)).toBe(true);
   });
 
-  it('el año 1 toma los 95 kg y Handyx de tus metas personales', () => {
-    const f = filasAnio('2026-12-14', ctx(), {}, { salud: { v: 88.4, target: 95, unit: 'kg' }, handyx: { v: 41, target: 100 } });
+  it('el año 1 toma los 80 kg (la meta de peso de v13) y Handyx de tus metas personales', () => {
+    const f = filasAnio('2026-12-14', ctx(), {}, { salud: { v: 88.4, target: 80, unit: 'kg' }, handyx: { v: 41, target: 100 } });
     expect(f.find((x) => x.rama === 'salud')?.lado).toBe('88,4 kg');
     expect(f.find((x) => x.rama === 'handyx')?.lado).toBe('41/100');
     expect(f).toHaveLength(6);
