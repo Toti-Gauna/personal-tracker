@@ -212,7 +212,7 @@ describe('Hoy 2.0 · la pantalla', () => {
     hoy('09:30');
     const plan = within(screen.getByRole('region', { name: 'Plan' }));
     expect(plan.getByText('Semana de proyecto')).toBeInTheDocument(); // v13: la fila de la plantilla de la semana (PetrIA es un proyecto)
-    expect(plan.getByRole('link', { name: /Fase 1 › PetrIA › v1\.0/ })).toHaveAttribute('href', expect.stringContaining('#/metas/periodos/'));
+    expect(plan.getByRole('link', { name: /Fase 1 › PetrIA › v1\.1/ })).toHaveAttribute('href', expect.stringContaining('#/metas/periodos/'));
     expect(plan.getByRole('button', { name: /Vencen hoy/ })).toBeInTheDocument();
     expect(plan.getByRole('link', { name: /Próximo límite/ })).toHaveTextContent(/día/);
     fireEvent.click(screen.getByRole('button', { name: /^Avisos: \d+$/ }));

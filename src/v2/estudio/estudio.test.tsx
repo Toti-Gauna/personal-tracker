@@ -43,8 +43,8 @@ describe('Estudio 2.0 · el metro', () => {
     const ls = renderHook(() => useLineas(HOY)).result.current;
     expect(ls.map((l) => l.id)).toEqual(['mate', 'idiomas', 'prog']);
     expect(ls.map((l) => l.href)).toEqual(['#/estudio/mate', '#/estudio/idiomas', '#/estudio/prog']);
-    // v13: Matemática son las dos ventanas del año 1 (W1 y W2) y Programación, los siete proyectos (P1 a P5, P0B y P8).
-    expect(ls.map((l) => l.estaciones.length)).toEqual([2, 6, 7]);
+    // v13: Matemática son las dos ventanas del año 1 (W1 y W2) y Programación, P0 y PetrIA v0 (que se quedan) más los siete proyectos (P1 a P5, P0B y P8).
+    expect(ls.map((l) => l.estaciones.length)).toEqual([2, 6, 9]);
     for (const l of ls) {
       expect(l.estaciones.length).toBeGreaterThanOrEqual(2);
       expect(l.estaciones.filter((e) => e.estado === 'actual')).toHaveLength(1);

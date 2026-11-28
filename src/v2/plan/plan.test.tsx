@@ -113,8 +113,8 @@ describe('Plan 2.0 · el centro', () => {
     const tarjeta = heroe.closest('.tp-heroe-tarjeta') as HTMLElement;
     expect(within(tarjeta).getByRole('img', { name: 'PetrIA: trabajo hecho: 0 %' })).toBeInTheDocument();
     const adentro = within(screen.getByRole('region', { name: 'Adentro de PetrIA' }));
-    expect(adentro.getByRole('link', { name: /v1\.0 MVP/ })).toHaveAttribute('href', '#/metas/periodos/P1%3Av1.0');
-    expect(adentro.getByRole('link', { name: /Lote 1\.7/ })).toBeInTheDocument(); // el lote que corre el 30 nov (24–25 nov, sin cargar)
+    expect(adentro.getByRole('link', { name: /v1\.1 Producto/ })).toHaveAttribute('href', '#/metas/periodos/P1%3Av1.1');
+    expect(adentro.getByRole('link', { name: /Lote 2\.1/ })).toBeInTheDocument(); // el lote que corre el 30 nov (v1.1 26 nov–5 dic, sin cargar)
   });
 
   it('el zoom: la semana día por día; después mes, bimestre y año', () => {
