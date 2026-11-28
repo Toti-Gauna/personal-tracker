@@ -490,6 +490,10 @@ const V13 = {
 };
 
 PE.plan = 'v13';
+// El backlog del año 2 va en su propio archivo (se carga solo al abrir la página Año 2): así no pesa en la carga inicial.
+guardar('data/anio2.json', { nota: 'Backlog del año 2 (v13): lo que quedó fuera del año 1, con su orden de v12.4 y sin fechas. Nada se borró. Se carga recién cuando abrís la página Año 2.', plan: PE.anio2, fondo: V.anio2 });
+delete PE.anio2;
+delete V.anio2;
 guardar('data/plan-extendido.json', PE);
 guardar('data/proyectos-v7.json', PV7);
 guardar('data/v12-2.json', V);

@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { capacidadSemana, horasDelDia, plantillaDe, PLANTILLAS } from './capacidad';
 import { CAPACIDAD_SEMANA, CAPACIDAD_VENTANA } from './fondo';
 import { PLAN_EXT, validar } from './plan-extendido';
+import anio2Json from '../../data/anio2.json';
 import { bloquesDelAnio, opcionesDelPlan, proponerEmpleo, repartirHoras, repartoDelAnio } from './reparto';
 import { TABLA_PLANTILLAS, V13, pesoObjetivo } from './v13';
 import { examenesFueraDeVentana } from './reservas-v13';
@@ -49,9 +50,10 @@ describe('v13 · los datos del año 1', () => {
     expect(fs[fs.length - 1]).toEqual({ inicio: '2027-11-23', fin: '2027-11-29' });
   });
   it('lo que quedó fuera del año 1 no se borró: pasa al backlog del año 2, sin fechas', () => {
-    const a2 = PLAN_EXT.anio2!;
+    const a2 = anio2Json.plan as unknown as { bloques: { id: string }[] };
     expect(a2.bloques.length).toBe(52);
     expect(a2.bloques.every((b) => !('fechas' in b))).toBe(true);
+    expect((PLAN_EXT as { anio2?: unknown }).anio2).toBeUndefined(); // sale de la carga inicial: vive en data/anio2.json
     expect(a2.bloques.some((b) => b.id === 'W3')).toBe(true);
     expect(a2.bloques.some((b) => b.id === 'P0')).toBe(true);
   });

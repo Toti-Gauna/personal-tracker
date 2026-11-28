@@ -255,11 +255,9 @@ export interface PlanExtendido {
   archivado?: string;
   /** v12.1: ramas y áreas en pausa (fuera de Hoy y de Metas, con sus datos guardados). */
   pausados?: string[];
-  /** v13: lo que quedó fuera del año 1: mismo orden de v12.4, sin fechas. Nada se borró. */
-  anio2?: Anio2Plan;
 }
 
-/** v13 · el backlog del año 2: bloques, fases, etapas y perfiles que pasan al año siguiente, guardados sin fechas. */
+/** v13 · el backlog del año 2: bloques, fases, etapas y perfiles que pasan al año siguiente, guardados sin fechas (data/anio2.json, se carga al abrir la página). */
 export interface Anio2Plan {
   nota: string;
   etapas: EtapaExt[];

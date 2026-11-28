@@ -2,9 +2,11 @@
  * Trazo 2.0 · v13 · Backlog del año 2 (#/metas/anio-2): lo que quedó fuera del año 1, en el orden de siempre y sin fechas. Nada se
  * borró: las fichas, las versiones y lo tildado siguen guardados. Si activás el Modo empleo, acá también se ve lo que cayó primero.
  */
+import { useEffect, useState } from 'react';
+import { cargarAnio2, type Anio2Datos } from '../../data/anio2';
 import { PLAN_EXT } from '../../data/plan-extendido';
 import { useStore } from '../../state/store';
-import { Fila, Vacio } from '../kit/superficies';
+import { EsqueletoLista, Fila, Vacio } from '../kit/superficies';
 import { Grupo, Marco } from '../marco/Marco';
 import './proyecto.css';
 
@@ -20,8 +22,11 @@ const TIPO: Record<string, string> = { proyecto: 'Proyecto', cert: 'Certificaci�
 export function Anio2V2({ hoy }: { hoy: string }) {
   void hoy;
   const empleo = useStore((s) => s.plan.empleo);
-  const a2 = PLAN_EXT.anio2;
-  if (!a2) return <Marco className="pt" titulo="Año 2" info={INFO} volver={{ href: '#/metas', nombre: 'Plan' }}><Vacio ilustracion="plan" titulo="No hay nada en el año 2" /></Marco>;
+  const [datos, setDatos] = useState<Anio2Datos | null>(null);
+  useEffect(() => { void cargarAnio2().then(setDatos); }, []);
+  if (!datos) return <Marco className="pt" titulo="Año 2" info={INFO} volver={{ href: '#/metas', nombre: 'Plan' }}><EsqueletoLista filas={5} /></Marco>;
+  const a2 = datos.plan;
+  if (!a2.bloques.length) return <Marco className="pt" titulo="Año 2" info={INFO} volver={{ href: '#/metas', nombre: 'Plan' }}><Vacio ilustracion="plan" titulo="No hay nada en el año 2" /></Marco>;
   const caen = (empleo?.caen ?? []).map((id) => PLAN_EXT.bloques.find((b) => b.id === id)).filter((b) => !!b);
   // El orden de siempre, agrupado por fase (las fases del año 2 llevan el prefijo A2-).
   const grupos = a2.bloques.reduce<Map<string, typeof a2.bloques>>((m, b) => m.set(b.fase ?? 'sin-fase', [...(m.get(b.fase ?? 'sin-fase') ?? []), b]), new Map());
