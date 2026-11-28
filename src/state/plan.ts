@@ -477,6 +477,20 @@ export function volverTodoAlPlan(): PlanState['corrimientos'] {
 export function restaurarRespaldoV124() {
   update((p) => (p.respaldoV124 ? { ...p, corrimientos: { ...p.respaldoV124.corrimientos }, respaldoV124: undefined } : p));
 }
+/** v13 · deshace la migración del plan de un año: vuelven los corrimientos, la meta de peso y los días de entreno de antes. */
+export function restaurarRespaldoV13() {
+  const r = getState().plan.respaldoV13;
+  if (!r) return;
+  setState((s) => ({
+    ...s,
+    plan: { ...s.plan, corrimientos: { ...(r.corrimientos ?? {}) }, respaldoV13: undefined },
+    train: { ...s.train, ...(r.goalKg != null ? { goalKg: r.goalKg } : {}), ...(r.diasEntreno ? { plan: { ...s.train.plan, days: [...r.diasEntreno] } } : {}) },
+  }));
+}
+/** v13 · anota que el aviso de la migración ya se mostró (el respaldo se queda). */
+export function avisoRespaldoV13Visto(hoy: string) {
+  update((p) => (p.respaldoV13 ? { ...p, respaldoV13: { ...p.respaldoV13, aviso: hoy } } : p));
+}
 /** v12.4 · anota que el aviso de la migración ya se mostró (el respaldo se queda). */
 export function avisoRespaldoV124Visto(hoy: string) {
   update((p) => (p.respaldoV124 ? { ...p, respaldoV124: { ...p.respaldoV124, aviso: hoy } } : p));

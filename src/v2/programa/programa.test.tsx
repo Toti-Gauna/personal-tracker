@@ -208,12 +208,12 @@ describe('Programación 2.0', () => {
     expect(screen.getByText('Estás acá')).toBeTruthy();
     expect(screen.getByRole('link', { name: /Demanda/ }).getAttribute('href')).toBe('#/estudio/prog/demanda');
     expect(screen.getByRole('link', { name: /Algoritmos/ }).getAttribute('href')).toBe('#/estudio/prog/algoritmos');
-    // La escalera: "antes del plan" más las once fases, cada una en su hoja con sus bloques como enlaces.
+    // La escalera (v13): "antes del plan" (P0 y PetrIA v0, que se quedan donde estaban) más las cinco fases del año 1, cada una en su hoja con sus bloques como enlaces.
     const filas = screen.getAllByRole('button', { name: /^(Antes del plan|Fase \d+)/ });
-    expect(filas).toHaveLength(12);
-    fireEvent.click(screen.getByRole('button', { name: /^Fase 11/ }));
+    expect(filas).toHaveLength(6);
+    fireEvent.click(screen.getByRole('button', { name: /^Fase 5/ }));
     const ids = within(dialogo()).getAllByRole('link').map((a) => a.getAttribute('href')!.split('/').pop());
-    expect(ids).toContain('A7');
+    expect(ids).toEqual(['W2', 'P8', 'COL']);
     expect(ids.some((x) => x?.startsWith('DES'))).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: /^Antes del plan/ }));
     expect(within(dialogo()).getAllByRole('link').map((a) => a.getAttribute('href')!.split('/').pop())[0]).toBe('P0');
@@ -276,9 +276,9 @@ describe('Programación 2.0', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Entornos/ }));
     expect([...dialogo().querySelectorAll('dt')].map((x) => x.textContent)).toEqual(['Frontend', 'Backend', 'IA por API', 'ML propio', 'DB', 'Infra', 'Cloud']);
     unmount();
-    render(<>{<ProgV2 {...props('#/estudio/prog/A6/stack')} />}{global}</>);
+    render(<>{<ProgV2 {...props('#/estudio/prog/CW1/stack')} />}{global}</>);
     expect(screen.getByText('Este bloque no suma tecnología nueva.')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Volver a A6' }).getAttribute('href')).toBe('#/estudio/prog/A6');
+    expect(screen.getByRole('link', { name: 'Volver a CW1' }).getAttribute('href')).toBe('#/estudio/prog/CW1');
   });
 
   it('metas: las del bloque, con la pista de P0 cuando está vacío', () => {

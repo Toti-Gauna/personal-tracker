@@ -205,7 +205,7 @@ describe('Página de un bloque', () => {
     abrir('proyecto/CW1');
     const ex = screen.getByRole('link', { name: /Claude Certified Architect/ });
     expect(ex.getAttribute('href')).toBe('#/metas/cert/claude-architect');
-    expect(ex.textContent).toContain('en 23 d'); // del 23 nov al examen del 16 dic
+    expect(ex.textContent).toContain('en 36 d'); // del 23 nov al examen del 29 dic
     expect(fila(/Horas y fechas/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Estándar de alto valor/ })).toBeNull();
   });
@@ -235,11 +235,11 @@ describe('Certificación 2.0', () => {
   const ID = 'claude-architect';
   it('arriba, la fecha del examen con la cuenta regresiva; el título es corto y el nombre entero va abajo', () => {
     const c = certV12(ID)!;
-    expect(estadoCert(c, plan(), HOY).diasAlExamen).toBe(23); // 23 nov → 16 dic
+    expect(estadoCert(c, plan(), HOY).diasAlExamen).toBe(36); // 23 nov → 29 dic
     abrir(`cert/${ID}`);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Claude Certified Architect');
     expect(screen.getByText('Claude Certified Architect – Foundations')).toBeTruthy();
-    expect(screen.getByText(/^Examen · 16 dic$/i)).toBeTruthy();
+    expect(screen.getByText(/^Examen · 29 dic$/i)).toBeTruthy();
     expect(screen.getByRole('link', { name: /Cert window 1/ }).getAttribute('href')).toBe('#/metas/proyecto/CW1');
   });
 
@@ -260,7 +260,7 @@ describe('Certificación 2.0', () => {
   it('reservar el examen lo deja como fecha fija; se deshace', () => {
     abrir(`cert/${ID}`);
     fireEvent.click(screen.getByRole('button', { name: 'Reservé para esa fecha' }));
-    expect(plan().reservas?.[ID]?.examen).toBe('2026-12-16');
+    expect(plan().reservas?.[ID]?.examen).toBe('2026-12-29');
     expect(screen.getByText('Reservado')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Deshacer' }));
     expect(plan().reservas?.[ID]).toBeUndefined();
@@ -313,12 +313,12 @@ describe('De fondo 2.0', () => {
 
   it('la pista secundaria: una tarjeta por app, cada una con su portada; la comercial, un pipeline por estado', () => {
     const { container, unmount } = abrir('pista/secundaria');
-    // Las 10 apps secundarias del plan v12.4 (§5): cuatro semanales y seis "v2" pesadas.
-    expect(screen.getAllByRole('link', { name: /^(JulIA|HandyX|Clip Studio|Roofy|Amazon v2|Stripe v2|Uber v2|Notion v2|Spotify v2|Cursor v2) / })).toHaveLength(10);
-    expect(container.querySelectorAll('.pt-app .pt-portada')).toHaveLength(10);
+    // Las 11 apps secundarias del plan v13 (§7) más los Pilots, una tarjeta por cada una.
+    expect(screen.getAllByRole('link', { name: /^(JulIA|Hangar|HandyX|Clip Studio|Roofy|Amazon v2|Stripe v2|Uber v2|Notion v2|Spotify v2|Cursor v2|Pilots) / })).toHaveLength(12);
+    expect(container.querySelectorAll('.pt-app .pt-portada')).toHaveLength(12);
     unmount();
     abrir('pista/comercial');
-    expect(screen.getByRole('button', { name: 'planificado · 23', pressed: true })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'planificado · 8', pressed: true })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /^publicado · 0/ }));
     expect(screen.getByText('Ninguno por ahora.')).toBeTruthy();
   });
@@ -358,8 +358,8 @@ describe('De fondo 2.0', () => {
     expect(screen.getByRole('heading', { name: 'Fases y marca' })).toBeTruthy();
     expect(screen.getByText('Días 1 a 7')).toBeTruthy();
     expect(screen.getByText('Del día 8: la marca y 10 negocios parecidos')).toBeTruthy();
-    expect(screen.getByText('13 – 19 dic')).toBeTruthy();
-    expect(screen.getByText('20 – 27 dic')).toBeTruthy();
+    expect(screen.getByText('23 – 29 dic')).toBeTruthy();
+    expect(screen.getByText('30 dic – 15 ene 2027')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /^Regional/ }));
     expect(plan().fondo?.['com-1']?.perfilMarca).toBe('regional');
     fireEvent.click(screen.getByRole('button', { name: /^Regional/ }));
@@ -373,7 +373,7 @@ describe('De fondo 2.0', () => {
   });
 
   it('v12.4: un slot de 7 días o menos es solo build, y los slots sin marca se nombran por su rubro', () => {
-    abrir('fondo/com-12');
+    abrir('fondo/com-6');
     expect(screen.getByText('Hasta 7 días: solo build')).toBeTruthy();
     expect(screen.queryByText(/Del día 8/)).toBeNull();
   });

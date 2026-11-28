@@ -1510,6 +1510,51 @@ accesibilidad y la revisión final) y el plan de tandas en [`docs/prompts/plan-u
 - Controles: `npm run v2:revision` (presupuesto de palabras y alto en 390 × 844, claro y oscuro), `npm run a11y` (axe-core, WCAG 2.1
   AA, las dos paletas) y `npm run peso` (presupuesto del bundle, también en el CI).
 
+## 6 unvicies. Plan v13: un año (29 nov 2026 → 29 nov 2027)
+
+Fuente: `docs/prompts/plan-v13.md` (el prompt, las respuestas del 28 nov y los defaults aceptados; reemplaza a v12.4).
+`scripts/plan-v13.mjs` lee su §7 (los 20 ítems del cronograma), §8 (11 apps y 8 slots), §6 (herramientas) y §10 (recordatorios) y
+mueve los datos de v12.4 una sola vez: 20 bloques con fechas y horas del doc, cinco fases, la capacidad por plantilla, los dos días
+libres fijos (25 dic 2026 y 1 ene 2027), las apps secundarias (Hangar entra segunda; desde el 26 ago 2027 la secundaria son
+**pilotos**), los 8 slots, las fechas de las herramientas (más `preview-sandbox`) y `data/v13.json` (videos, metas de vida, Modo
+empleo, Mejora 48h). Lo que quedó fuera pasa a `data/anio2.json` (**50 bloques**, el mismo orden, sin fechas: nada se borró; se carga recién al abrir la página Año 2). P0 (Constelación v1, con tus metas de siempre) y PetrIA v0 (archivado) siguen donde estaban.
+
+**Dos plantillas de semana** (`src/data/capacidad.ts`): *proyecto* (5,5 h netas de la principal de lunes a viernes y 7,5 el fin de
+semana = 42,5 por semana) y *ventana* (cert, inglés, matemática o búsqueda de marca: 4,5 h todos los días = 31,5). La plantilla de
+un día sale del bloque activo. El bloque de fondo de 2 h por día (15:00–17:00, o 14:00–16:00 en semana de ventana) está **adentro**
+de la plantilla: las dos pistas lo comparten (1 h cada una; las 2 h si corre una sola) y solo vuelve a la principal si no corre
+ninguna o si pausás las dos. Del 5 al 11 dic 2026, 1 h por día de PetrIA va a Alawys v0.1. Después de tres semanas de ventana la app
+pregunta cuántas horas netas rinde cada bloque (4,5 o 5 h por día; con 5 h la consolidación gana días de colchón).
+
+**Reparto por horas** (`src/data/reparto.ts`): cada bloque ocupa días enteros (el último día cuenta entero) y termina cuando lo
+acumulado alcanza sus horas; salta los días libres y los exámenes reservados; la consolidación (7 días) absorbe el atraso y no baja
+de 3. Con la capacidad de las plantillas reproduce los 19 fines del doc (los verifica `src/data/plan-v13.test.ts`).
+
+**Rutina** (`data/routines.json`): seis rutinas nuevas (`semana-proyecto|ventana` × lunes a viernes, sábado y domingo). Despertar a
+las 05:00; Tsoft de 10:00 a 12:00; entrenamiento de 18:00 a 21:00 (lunes Push, martes Pull, miércoles Legs, jueves Upper, viernes
+Lower; Abi corre lunes, martes y jueves y camina rápido miércoles y viernes); el cierre de 21:00 a 22:00 junta recall (20 min),
+Anki (15), 2-min English + learning.md (15) y leer mañana (10: los cuatro suman 65 y el cierre dura 60); la revisión de PRs va
+adentro del bloque de proyecto. En ventana: búsqueda de 16:00 a 17:00 y videos de 17:00 a 18:00 (3 h el fin de semana). El domingo,
+revisión semanal a las 20:30.
+
+**Dos ramas del plan.** BASE (sin trabajo nuevo) y **Modo empleo** (Plan → El año): con una oferta firmada y su fecha de inicio la
+capacidad baja a 29 h por semana (3 h de lunes a viernes y 7 el fin de semana), se vuelve a repartir lo que falta y se muestra la
+diferencia y qué cae primero (búsqueda de marca, certificaciones —de la última a la primera— y Math W3). Nada cambia hasta
+confirmar; confirmar corre las fechas con el mecanismo de los corrimientos y "Volver al plan base" restaura los de antes. Los
+bloques que caen se listan en la página Año 2 mientras dure el modo (el calendario conserva sus fechas viejas).
+
+**Metas de vida**: peso 110 → 97 (28 feb) → 84 (31 may) → 80 (30 jun), pesada los domingos; primera oferta antes del 31 may y
+contrato firmado de USD 3 a 5 mil antes del 31 ago (T+2 y T+12 pasan a ser fechas de revisión, T+18 es el fin del año 1). La
+**revisión trimestral** (28 feb, 31 may, 31 ago y 29 nov) muestra peso, postulaciones, entrevistas, ofertas, videos y horas por pista.
+**Videos**: meta de 2 por semana (martes y jueves), estados idea → grabado → editado → subido → corregido, con plataforma, fecha,
+enlace y vistas. **Interview invite** arma la lista de 48 h de "Mejora 48h" con sus reglas y, si ponés la fecha, carga la entrevista.
+
+**Migración del estado** (`migrarV13`): una sola vez limpia los corrimientos de antes, pasa la meta de peso de 95 a 80 kg y la semana
+de entreno a Push, Pull, Legs (solo si seguían como los de fábrica) y guarda todo en `plan.respaldoV13`, con un aviso y "Deshacer".
+No toca exámenes reservados (si uno cae fuera de su ventana, se avisa en Plan → El año y no se mueve), horas, lo tildado, notas, leads
+ni posts. Una revisión única de las horas de PetrIA del 21 al 28 nov cuenta lo registrado y, si es menos de ~55 h, ofrece sumar la
+diferencia como horas a mano (nunca automático).
+
 ## 7. Registro de cambios
 
 **2026-11-11**
@@ -1729,3 +1774,9 @@ accesibilidad y la revisión final) y el plan de tandas en [`docs/prompts/plan-u
 - La hora de cada pista de fondo sale de las horas de foco; la rutina del día las pone en su lugar; tildarlas anota 60 min de revisión.
 - 10 apps secundarias, slots con build y venta, leads con canal, la pregunta de la marca y las herramientas open source de cada proyecto.
 - Alerta cuando el atraso de la principal pasa de 7 días; migración que limpia los corrimientos con respaldo y "Deshacer".
+
+**2026-11-28 · plan v13 · un año, dos plantillas de semana**
+
+- El plan pasa a 29 nov 2026 → 29 nov 2027: 20 ítems con fechas del doc y el resto en el backlog del año 2 (sin fechas, nada borrado).
+- Dos plantillas (proyecto 42,5 h por semana, ventana 31,5), un bloque de fondo de 2 h compartido, reparto por horas con días enteros y rutinas nuevas.
+- Hangar, pilotos desde el 26 ago, 8 slots, videos, revisión trimestral, Modo empleo, Interview invite y migración con respaldo y "Deshacer".

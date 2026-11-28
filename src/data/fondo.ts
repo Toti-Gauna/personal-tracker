@@ -3,15 +3,16 @@
  * que no es proyecto principal). No usan horas de foco ni cuentan para las 72 h de la semana: su tiempo se anota aparte, como
  * tiempo de revisión. Se pausan en el PNPT y el 20–26 dic 2027. Puro.
  */
-import { HORAS_FINDE, HORAS_LV } from './capacidad';
+import { HORAS_FINDE, HORAS_LV, PLANTILLAS, plantillaDe } from './capacidad';
 import type { Periodo } from './periodos';
 import { blockDone } from './mejora';
-import { fondoEn, type FondoActivo, type PistaFondo } from './pistas-dia';
+import { fondoEn, horasPorPista, type FondoActivo, type PistaFondo } from './pistas-dia';
 import { claveHito } from './periodos-plan';
 import type { PlanState } from './plan-state';
 import type { DayLog } from './types';
-import { ROUTINES_FILE, blockMin } from './routines';
+import { ROUTINES_FILE, blockMin, routineFor } from './routines';
 import { addDays, toMin } from './time';
+import { V13 } from './v13';
 import { PAUSAS_FONDO, V122, type AreaForeground, type Comercial } from './v12-2';
 
 export { fondoEn, type FondoActivo };
@@ -61,7 +62,7 @@ export interface EntradaRevision {
   bloque?: 'fondo-sec' | 'fondo-com';
 }
 
-/** v12.4 (respuesta 2) · tildar una hora de fondo anota 60 min de revisión a esa pista. */
+/** v12.4 (respuesta 2) · tildar una hora de fondo anota 60 min de revisión a esa pista (v13: los minutos del bloque, que son 120 si la otra pista no tiene nada activo). */
 export const MIN_HORA_FONDO = 60;
 const TIPO_BLOQUE_FONDO = { 'fondo-sec': 'walkthrough', 'fondo-com': 'comercial' } as const;
 
@@ -80,8 +81,9 @@ export function sincronizarRevision(log: EntradaRevision[] | undefined, dia: Pic
     const id = `rev-${dia.date}-${b.key}`;
     const item = b.key === 'fondo-sec' ? f.secundaria[0]?.app.id : f.comercial?.id;
     const existe = out.find((x) => x.id === id);
-    if (blockDone(b) && item && !existe) out = [...out, { id, fecha: dia.date, min: MIN_HORA_FONDO, item, tipo, bloque: b.key as 'fondo-sec' | 'fondo-com', nota: 'La hora de fondo del día' }];
-    else if (!blockDone(b) && existe && existe.min === MIN_HORA_FONDO) out = out.filter((x) => x.id !== id);
+    const min = b.min || MIN_HORA_FONDO;
+    if (blockDone(b) && item && !existe) out = [...out, { id, fecha: dia.date, min, item, tipo, bloque: b.key as 'fondo-sec' | 'fondo-com', nota: min > MIN_HORA_FONDO ? 'El bloque de fondo del día (2 h)' : 'La hora de fondo del día' }];
+    else if (!blockDone(b) && existe && existe.min === min) out = out.filter((x) => x.id !== id);
   }
   return out === base ? log : out;
 }
@@ -147,10 +149,15 @@ export function solapes<T extends { id: string; inicio: string; fin: string }>(x
   return out;
 }
 
-/** v12.2 · el foco bruto de una semana: 10 h × 5 + 11 h × 2 = 72 h. v12.4: lo de fondo sale de esas horas (ver `capacidadSemana`). */
+/**
+ * v13 · las horas netas de la pista principal en una semana de proyecto: 5,5 h × 5 + 7,5 h × 2 = 42,5 h. (v12.4: el foco bruto de 72 h,
+ * del que salía lo de fondo.) El bloque de fondo de 2 h por día va aparte, adentro de la plantilla (ver `capacidadSemana`).
+ */
 export const CAPACIDAD_SEMANA = (HORAS_LV ?? 10) * 5 + (HORAS_FINDE ?? 11) * 2;
+/** v13 · las horas netas de una semana de ventana: 4,5 h × 7 = 31,5 h. */
+export const CAPACIDAD_VENTANA = PLANTILLAS ? PLANTILLAS.ventana.lv * 5 + PLANTILLAS.ventana.finde * 2 : CAPACIDAD_SEMANA;
 
-/** El tiempo de revisión de fondo de una semana (aparte de las 72 h): total y por tipo. */
+/** El tiempo de revisión de fondo de una semana (va adentro de las 2 h del bloque de fondo): total y por tipo. */
 export function revisionSemana(log: EntradaRevision[] | undefined, lunes: string) {
   const dom = addDays(lunes, 6);
   const xs = (log ?? []).filter((x) => x.fecha >= lunes && x.fecha <= dom);
@@ -159,19 +166,25 @@ export function revisionSemana(log: EntradaRevision[] | undefined, lunes: string
 }
 
 /**
- * La meta de revisión de la semana (v12.4, respuesta 3): 1 h por cada día en que la pista está activa. Con la secundaria activa los 7
- * días son 7 h; con un slot comercial activo, otras 7 h. Un día libre fijo o una pista pausada a mano no suman.
+ * La meta de revisión de la semana: v13, el bloque de fondo de 2 h por día se reparte entre las pistas activas (1 h cada una con las dos
+ * activas; las 2 h con una sola). Un día libre fijo o una pista pausada a mano no suman.
  */
 export function metaRevisionSemana(lunes: string, pausadas: readonly PistaFondo[] = []) {
   const apps = new Set<string>();
   let diasSecundaria = 0;
   let diasComercial = 0;
+  let walkthroughMin = 0;
+  let comercialMin = 0;
   for (let i = 0; i < 7; i++) {
-    const f = fondoEn(addDays(lunes, i));
+    const dia = addDays(lunes, i);
+    const f = fondoEn(dia);
+    const por = horasPorPista(dia, pausadas);
+    walkthroughMin += por.secundaria * 60;
+    comercialMin += por.comercial * 60;
     if (f.secundaria.length && !pausadas.includes('secundaria')) { diasSecundaria++; for (const s of f.secundaria) apps.add(s.app.id); }
     if (f.comercial && !pausadas.includes('comercial')) diasComercial++;
   }
-  return { walkthroughMin: diasSecundaria * 60, comercialMin: diasComercial * 60, diasSecundaria, diasComercial, apps: [...apps] };
+  return { walkthroughMin, comercialMin, diasSecundaria, diasComercial, apps: [...apps] };
 }
 
 /**
@@ -180,15 +193,14 @@ export function metaRevisionSemana(lunes: string, pausadas: readonly PistaFondo[
  */
 export function avisoRevision(e: Pick<EntradaRevision, 'fecha' | 'inicio' | 'min' | 'tipo'>, tipoBloque?: string): string | null {
   if (e.tipo !== 'comercial' || !e.inicio) return null;
-  const iso = ((new Date(`${e.fecha}T12:00:00`).getDay() + 6) % 7) + 1;
-  const dia = ROUTINES_FILE.dayRoutines[iso <= 5 ? 'busqueda-intensiva' : iso === 6 ? 'busqueda-intensiva-finde' : 'busqueda-intensiva-domingo'];
+  const dia = ROUTINES_FILE.dayRoutines[routineFor(e.fecha, { plantilla: plantillaDe(e.fecha) })];
   const a = toMin(e.inicio);
   const b = a + e.min;
   const foco = dia.blocks.find((x) => /^prog(?!-review)/.test(x.id) && a < toMin(x.start) + blockMin(x) && toMin(x.start) < b);
   if (!foco) return null;
   return tipoBloque === 'cert'
-    ? `Eso cae en ${foco.label} (${foco.start}–${foco.end}), que hoy es de simulacros: el tiempo comercial va en el cierre o en la sesión del fin de semana.`
-    : `Eso cae en ${foco.label} (${foco.start}–${foco.end}), un bloque de estudio: el tiempo comercial va en el cierre o en la sesión del fin de semana.`;
+    ? `Eso cae en ${foco.label} (${foco.start}–${foco.end}), que hoy es de simulacros: el tiempo comercial va en el bloque de fondo.`
+    : `Eso cae en ${foco.label} (${foco.start}–${foco.end}), un bloque de estudio: el tiempo comercial va en el bloque de fondo.`;
 }
 
 /** Revisión en primer plano: la versión toca plata, datos personales, seguridad o smart contracts y no se cierra sin ella. */
@@ -216,14 +228,16 @@ export function recordatoriosFondo(plan: Plan, hoy: string): RecordatorioFondo[]
   const out: RecordatorioFondo[] = [];
   // Los relevos de las apps secundarias: el último día de cada una, revisar que llegó a la v3.0 o anotar lo que falta (los arma la app).
   const relevos = V122.secundarias.slice(0, -1).map((a, i) => ({ id: `v124-relevo-${a.id}`, fecha: a.fin, texto: `Secondary handover: ${a.nombre} → ${V122.secundarias[i + 1].nombre}. Check ${a.nombre} reached v3.0 or log what's left.` }));
-  for (const r of [...V122.recordatorios, ...relevos]) if (r.fecha <= hoy && !hecho(r.id) && hoy <= addDays(r.fecha, 14)) out.push({ ...r });
+  // v13: la revisión trimestral de cada fecha (28 feb, 31 may, 31 ago y 29 nov) y los recordatorios de peso, ofertas y de la ventana.
+  const trimestrales = V13.vida.revisiones.map((r) => ({ id: `v13-revision-${r.fecha}`, fecha: r.fecha, texto: `Quarterly review today: ${r.nombre}`, href: '#/metas/trimestral' }));
+  for (const r of [...V122.recordatorios, ...V13.recordatorios, ...trimestrales, ...relevos]) if (r.fecha <= hoy && !hecho(r.id) && hoy <= addDays(r.fecha, 14)) out.push({ ...r });
   for (const c of V122.comerciales) {
     if (c.inicio <= hoy) continue;
     const marca = c.marca ?? plan.fondo?.[c.id]?.marca;
     // v12.4: 14 días antes de cada slot se pregunta qué marca; la respuesta (regional o grande) queda guardada en `perfilMarca`.
     if (addDays(c.inicio, -14) <= hoy && !plan.fondo?.[c.id]?.perfilMarca && !hecho(`marca-${c.id}`)) out.push({ id: `marca-${c.id}`, fecha: addDays(c.inicio, -14), texto: `Slot #${c.n}${marca ? ` (${marca})` : ''} arranca el ${c.inicio}: ¿marca regional para clientes o marca grande para ruido?`, href: `#/metas/fondo/${c.id}` });
-    // El brief va 7 días antes de cada slot; el del #1 es el recordatorio del 3 dic (no hay uno automático).
-    if (c.n !== 1 && addDays(c.inicio, -7) <= hoy && !hecho(`brief-${c.id}`)) out.push({ id: `brief-${c.id}`, fecha: addDays(c.inicio, -7), texto: `Prepará el brief del slot #${c.n}${marca ? ` (${marca})` : ''}: gancho, momento wow y qué reusa`, href: `#/metas/fondo/${c.id}` });
+    // El brief va 7 días antes de cada slot (el del #1 también: 16 dic).
+    if (addDays(c.inicio, -7) <= hoy && !hecho(`brief-${c.id}`)) out.push({ id: `brief-${c.id}`, fecha: addDays(c.inicio, -7), texto: `Prepará el brief del slot #${c.n}${marca ? ` (${marca})` : ''}: gancho, momento wow y qué reusa`, href: `#/metas/fondo/${c.id}` });
   }
   return out;
 }

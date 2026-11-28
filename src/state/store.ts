@@ -1,10 +1,10 @@
 import { puertaBloqueando } from '../data/puertas';
 import { planPropio, setRutinasPropias } from '../data/rutinas-propias';
 import { rutinaParaFecha } from '../data/motor-rutinas';
-import { migrarPlanV12, migrarPlanV124, migrarStudyV12 } from './migrar-v12';
+import { migrarPlanV12, migrarPlanV124, migrarStudyV12, migrarV13 } from './migrar-v12';
 import { papersDelDia, temaDelPost, tesisDePaper } from '../data/papers';
 import { T0_PLAN } from '../data/plan';
-import { INICIO_TRABAJO_DIAS } from '../data/capacidad';
+import { INICIO_TRABAJO_DIAS, plantillaDeTipo } from '../data/capacidad';
 import { sprintActivo } from '../data/algoritmos';
 import { ACADEMY_HASTA } from '../data/routines';
 import { aplicarIntensiva } from '../data/busqueda';
@@ -90,8 +90,11 @@ export function migrate(parsed: any): State {
   if (settings && settings.plan?.modo === undefined) ({ settings, plan } = aplicarIntensiva(settings, plan, settings.startDate || T0_PLAN));
   // v12.1: aditiva (certs de la v7 a sus ids nuevos, papers y el mazo de LLM); no borra nada.
   plan = migrarPlanV124(migrarPlanV12(plan), dateKey());
+  // v13: el plan de un año (corrimientos limpios, peso objetivo 80 kg y la semana de entreno nueva), con respaldo para deshacerlo.
+  const v13 = migrarV13(plan, train, dateKey());
+  plan = v13.plan;
   const studyV12 = settings ? migrarStudyV12(study, dateKey()) : study;
-  return { ...empty(), ...parsed, settings, study: studyV12, train, ruta, plan, estudioRuta: { ...emptyEstudioRuta(), ...(parsed.estudioRuta ?? {}) }, idiomas: { enlaces: {}, ...(parsed.idiomas ?? {}) }, clipping: migrarClipping(parsed.clipping), profile: migrarPerfil({ seals: {}, seen: Object.keys(parsed.profile?.seals ?? {}), ...(parsed.profile ?? {}) }), goals: migrateGoals(goals ?? seedGoals(parsed.settings?.startDate ?? dateKey())) };
+  return { ...empty(), ...parsed, settings, study: studyV12, train: v13.train, ruta, plan, estudioRuta: { ...emptyEstudioRuta(), ...(parsed.estudioRuta ?? {}) }, idiomas: { enlaces: {}, ...(parsed.idiomas ?? {}) }, clipping: migrarClipping(parsed.clipping), profile: migrarPerfil({ seals: {}, seen: Object.keys(parsed.profile?.seals ?? {}), ...(parsed.profile ?? {}) }), goals: migrateGoals(goals ?? seedGoals(parsed.settings?.startDate ?? dateKey())) };
 }
 
 let state: State = load();
@@ -264,8 +267,10 @@ export function startDay(routine: RoutineId, wake: string, date = dateKey()) {
     const refs = refsForDay(s.ruta, date);
     const cfg = planSettings(s.settings);
     // v12.4: un día libre fijo (la pausa de fin de año de 2027 y los dos descansos) es un día libre: ni foco ni fondo.
-    const dayType = esDiaLibre(date) ? 'libre' : routineFor(date, { ...cfg, inicioTrabajo: inicioTrabajo(s.settings) });
     const t0 = s.settings?.startDate;
+    // v13: la semana de proyecto o la de ventana, según lo que hace la principal ese día.
+    const activo = tramoActivo(date, t0);
+    const dayType = esDiaLibre(date) ? 'libre' : routineFor(date, { ...cfg, inicioTrabajo: inicioTrabajo(s.settings), plantilla: plantillaDeTipo(activo.tipo) });
     const puerta = puertaBloqueando(date, s.plan, t0) ?? undefined;
     const ventana = ventanaW(date, t0).ahora?.id ?? puerta;
     const entrevista = entrevistaCerca(s.plan, date);
@@ -279,13 +284,13 @@ export function startDay(routine: RoutineId, wake: string, date = dateKey()) {
     const antesDelTrabajo = date < inicioTrabajo(s.settings);
     const sprint = sprintActivo(s.plan, date);
     // v12.1: el bloque activo da sentido a los bloques 1 y 2; martes y jueves, el post.
-    const activo = tramoActivo(date, t0);
     const fondoPlan = Object.entries(s.plan.fondo ?? {});
     const v12 = {
       // v12.4: la hora de cada pista de fondo (la secundaria y la comercial) o, sin nada activo, devuelta al bloque 2.
       fondo: fondoParaRutina(date, Object.fromEntries(fondoPlan.map(([id, e]) => [id, e.pausado])), Object.fromEntries(fondoPlan.map(([id, e]) => [id, e.marca]))),
       ...(activo ? { activo: { id: activo.id, tipo: activo.tipo, nombre: activo.nombre } } : {}),
       ...(isoDay(date) === 2 || isoDay(date) === 4 ? { postDelDia: true, postTema: temaDelPost(s.study, date) } : {}),
+      diaIso: isoDay(date),
     };
     const v7 = {
       ...(antesDelTrabajo && date <= ACADEMY_HASTA ? { academy: true } : {}),
@@ -306,7 +311,7 @@ export function startDay(routine: RoutineId, wake: string, date = dateKey()) {
       .map((b) => (b.rama === 'programacion' && delProyecto.length ? { ...b, tasks: [...delProyecto.map((t) => ({ id: newId(), t: `${proyecto} · ${t}`, done: false })), ...b.tasks] } : b))
       .map((b) => (b.key === 'prog' && papersHoy.length ? { ...b, tasks: [...papersHoy.map((p) => ({ id: newId(), t: `Paper: ${p.nombre} (estudiar y test)`, done: false })), ...b.tasks] } : b))
       .map((b) => (b.key === 'ingles' && tesisPaper ? { ...b, tasks: [...b.tasks, { id: newId(), t: `Tesis del paper: ${tesisPaper} (borrador del post del martes o jueves)`, done: false }] } : b))
-      .map((b) => (b.key === 'cierre' && estirar ? { ...b, tasks: b.tasks.map((x) => (x.t === 'Estirar' ? { ...x, t: `Estirar: ${estirar}` } : x)) } : b))
+      .map((b) => ((b.key === 'cierre' || b.key === 'entreno') && estirar ? { ...b, tasks: b.tasks.map((x) => (x.t === 'Estirar' ? { ...x, t: `Estirar: ${estirar}` } : x)) } : b))
       // Ola 27: el domingo, el cierre suma la revisión semanal de 30 min y la mini-tesis de una página.
       // (el domingo del modo intensivo v7 ya tiene su bloque de revisión semanal).
       .map((b) => (b.key === 'cierre' && isoDay(date) === 7 && /^(busqueda-intensiva|con-trabajo)/.test(dayType) && dayType !== 'busqueda-intensiva-domingo' ? { ...b, tasks: [...b.tasks, ...['Revisión semanal (30 min)', 'Mini-tesis de una página'].map((t) => ({ id: newId(), t, done: false }))] } : b))

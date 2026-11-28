@@ -8,6 +8,8 @@ import { atrasoPrincipal } from '../../data/atraso';
 import { PERFILES_MARCA, fondoEn, metaRevisionSemana, revisionSemana, sugerenciaPausas, type EntradaRevision } from '../../data/fondo';
 import { tramoActivo } from '../../data/plan';
 import { addDays } from '../../data/time';
+import { pesoObjetivo } from '../../data/vida';
+import { resumenVideos } from '../../data/videos';
 import { V122 } from '../../data/v12-2';
 import { anotarRevision, borrarRevision, editarRevision, pausarItem, setItem, setUmbralClaude, setUsoClaude } from '../../state/fondo';
 import { getState, useStore } from '../../state/store';
@@ -40,7 +42,7 @@ function Claude({ hoy, lunes }: { hoy: string; lunes: string }) {
       {sug.length > 0 && (
         <div className="capa-2 tr-caja" role="alert">
           <p className="t-encabezado">Claude al {uso} % (umbral {umbral} %): lo principal va primero.</p>
-          <p className="t-nota">Se sugiere pausar primero lo comercial y, si hace falta, lo secundario. Nada se pausa sin que lo confirmes.</p>
+          <p className="t-nota">Se sugiere pausar primero lo comercial y, si hace falta, lo secundario. Las 2 h del bloque solo vuelven a la principal si pausás las dos. Nada se pausa sin que lo confirmes.</p>
           {sug.map((s) => <Boton key={s.id} variante="secundario" icono="pausa" onClick={() => pausar(s.id, s.nombre)}>{`Pausar ${s.nombre}`}</Boton>)}
         </div>
       )}
@@ -81,7 +83,7 @@ function Tiempo({ hoy, lunes }: { hoy: string; lunes: string }) {
         <Dato valor={`${horas(rev.comercial)} de ${horas(meta.comercialMin)}`} unidad="h" etiqueta="Comercial" />
         <Dato valor={horas(rev.diseno)} unidad="h" etiqueta="Diseño" />
       </div>
-      <p className="t-nota">Son {horas(rev.min)} h esta semana. La meta es 1 h por día con la pista activa, y sale de las 72 h de foco. Al tildar la hora de fondo del día se anotan 60 min; podés corregirlos.</p>
+      <p className="t-nota">Son {horas(rev.min)} h esta semana. La meta es el bloque de fondo de 2 h por día, repartido entre las pistas activas (1 h cada una, o 2 h si corre una sola). Al tildar el bloque se anotan sus minutos; podés corregirlos.</p>
       {items.length > 0 ? (
         <>
           <Selector etiqueta="Ítem de fondo" valor={f.item} opciones={items.map((x) => ({ valor: x.id, etiqueta: x.nombre }))} onCambio={(v) => setF({ ...f, item: v })} />
@@ -138,6 +140,21 @@ function Elegir({ hoy }: { hoy: string }) {
   );
 }
 
+/** v13 · lo que suma la revisión del domingo: los videos de la semana contra la meta de 2 y la pesada con el peso que toca. */
+function VideosYPeso({ hoy, lunes }: { hoy: string; lunes: string }) {
+  const videos = useStore((s) => s.plan.videos);
+  const pesos = useStore((s) => s.train.weights);
+  const v = resumenVideos(videos, lunes);
+  const ult = [...pesos].filter((w) => w.date <= hoy).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+  const toca = pesoObjetivo(hoy);
+  return (
+    <>
+      <Fila icono="play" titulo="Videos de la semana" nota={`Meta ${v.meta} · martes y jueves`} valor={`${v.publicados} de ${v.meta}`} href="#/metas/videos" />
+      <Fila icono="peso" titulo="Peso" nota={ult ? `${dm(ult.date)} · hoy toca ${n1(toca)} kg` : `Hoy toca ${n1(toca)} kg`} valor={ult ? `${n1(ult.kg)} kg` : 'Sin cargar'} href="#/entreno-peso" />
+    </>
+  );
+}
+
 export function GrupoFondo({ hoy, lunes }: { hoy: string; lunes: string }) {
   const plan = useStore((s) => s.plan);
   const uso = plan.usoClaude?.[lunes];
@@ -156,10 +173,11 @@ export function GrupoFondo({ hoy, lunes }: { hoy: string; lunes: string }) {
         <FilaHoja icono="ritmo" titulo="Uso de Claude" nota={uso != null && uso >= umbral ? 'Pasó el umbral' : `Umbral ${umbral} %`} valor={uso != null ? `${n1(uso)} %` : 'Sin cargar'} tituloHoja="Uso de Claude">
           <Claude hoy={hoy} lunes={lunes} />
         </FilaHoja>
-        <FilaHoja icono="ojo" titulo="Tiempo de revisión" nota="1 h por día activo de cada pista · sale de las 72 h de foco" valor={`${horas(rev.walkthrough + rev.comercial)} de ${horas(meta.walkthroughMin + meta.comercialMin)} h`} tituloHoja="Revisión de lo de fondo">
+        <FilaHoja icono="ojo" titulo="Tiempo de revisión" nota="Las 2 h de fondo de cada día se reparten entre las pistas activas" valor={`${horas(rev.walkthrough + rev.comercial)} de ${horas(meta.walkthroughMin + meta.comercialMin)} h`} tituloHoja="Revisión de lo de fondo">
           <Tiempo hoy={hoy} lunes={lunes} />
         </FilaHoja>
         <Elegir hoy={hoy} />
+        <VideosYPeso hoy={hoy} lunes={lunes} />
       </div>
     </Grupo>
   );

@@ -45,7 +45,7 @@ export default function EtapasV2({ day }: PropsV2) {
   const decisiones = PLAN_EXT.decisiones.filter((d) => !d.resuelta);
 
   return (
-    <Marco className="mt" titulo="Las 4 etapas" rotulo={`${total} semanas`} volver={{ href: '#/metas', nombre: 'Plan' }} info={INFO}>
+    <Marco className="mt" titulo={etapas.length === 1 ? 'La etapa' : `Las ${etapas.length} etapas`} rotulo={`${total} semanas`} volver={{ href: '#/metas', nombre: 'Plan' }} info={INFO}>
       <Tarjeta heroe etiqueta="Hoy sos" className="mt-heroe">
         <p className="t-rotulo">Hoy sos</p>
         <h2 className="t-seccion">{sos.sos?.perfil ?? 'Todavía sin proyecto cerrado'}</h2>
@@ -66,7 +66,7 @@ export default function EtapasV2({ day }: PropsV2) {
             <div className="mt-etapa-barra" role="group" aria-label={`Etapa ${e.n}: ${e.bloques.map((b) => `${b.id} ${b.semanas} semanas`).join(', ')}`} data-grafico>
               {e.bloques.map((b) => (
                 <a key={b.id} href={`#/metas/proyecto/${b.id}`} className={`mt-bloque ${b.tipo} ${b.estado}`} style={{ flexGrow: b.semanas }} aria-label={`${b.id}, ${b.nombre}, ${dmy(b.inicio)} a ${dmy(b.fin)}`}>
-                  <span>{b.semanas >= 3 ? b.id : ''}</span>
+                  <span>{b.semanas >= 6 ? b.id : ''}</span>
                 </a>
               ))}
             </div>
@@ -87,9 +87,10 @@ export default function EtapasV2({ day }: PropsV2) {
       {al.length > 0 && (
         <Grupo titulo="Alertas" extremo={<span className="t-rotulo">{al.length}</span>}>
           <div className="capa-1 s-lista">
-            {al.slice(0, VISTAS).map((a) => <Fila key={a.id} icono={ICONO_ALERTA[a.tipo] ?? 'alerta'} titulo={a.titulo} nota={a.texto} href={a.href} />)}
+            {/* Con varias alertas, la lista muestra solo los títulos (cada una lleva a su pantalla y la hoja trae el texto entero): así la pantalla no se llena de palabras. */}
+            {al.slice(0, VISTAS).map((a) => <Fila key={a.id} icono={ICONO_ALERTA[a.tipo] ?? 'alerta'} titulo={a.titulo} nota={al.length === 1 ? a.texto : undefined} href={a.href} />)}
           </div>
-          {al.length > VISTAS && <Boton tamano="s" variante="fantasma" icono="abajo" onClick={() => setTodas(true)}>Ver las {al.length - VISTAS} más</Boton>}
+          {al.length > 1 && <Boton tamano="s" variante="fantasma" icono="abajo" onClick={() => setTodas(true)}>{al.length > VISTAS ? `Ver las ${al.length - VISTAS} más` : 'Ver el detalle'}</Boton>}
           <Hoja abierta={todas} onCerrar={() => setTodas(false)} titulo="Alertas del plan">
             <div className="capa-1 s-lista">
               {al.map((a) => <Fila key={a.id} icono={ICONO_ALERTA[a.tipo] ?? 'alerta'} titulo={a.titulo} nota={a.texto} href={a.href} />)}

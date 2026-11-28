@@ -14,7 +14,8 @@ describe('ola 26 · catálogo y detección de tecnologías', () => {
     expect(cubre('LoRA')).toBe('P8');
     expect(cubre('LangGraph')).toBe('P1'); // P0 (la v1 de Constelación) solo lleva frontend e infra
     expect(cubre('Three.js')).toBe('P0');
-    expect(cubre('Orekit')).toBe('A5');
+    // Orekit era de A5 (etapa 4, aeroespacial): en la v13 quedó en el backlog del año 2 y ya no está en el catálogo.
+    expect(cubre('Orekit')).toBeUndefined();
     expect(new Set(c.map((x) => x.clave)).size).toBe(c.length);
   });
 
@@ -90,10 +91,10 @@ describe('ola 26 · la tabla de demanda', () => {
       v('C', ['DuckDB', 'Rust']),
     ], cal, HOY);
     const fila = (n: string) => t.filas.find((f) => f.tecnologia === n)!;
-    expect(fila('LangGraph')).toMatchObject({ vacantes: 2, proyecto: 'P1', fecha: '2026-12-12', cubierta: false }); // v12.4: PetrIA entrega el 12 dic 2026
+    expect(fila('LangGraph')).toMatchObject({ vacantes: 2, proyecto: 'P1', fecha: '2026-12-22', cubierta: false }); // v13: PetrIA entrega el 22 dic 2026
     expect(fila('Python').vacantes).toBe(1);
     expect(fila('Kubernetes')).toMatchObject({ vacantes: 1, proyecto: 'P5' });
-    expect(fila('DuckDB')).toMatchObject({ proyecto: 'P5', fecha: '2027-06-04' }); // v12.4: PetrIA Guard entrega el 4 jun 2027
+    expect(fila('DuckDB')).toMatchObject({ proyecto: 'P5', fecha: '2027-09-04' }); // v13: PetrIA Guard entrega el 4 sep 2027
     expect(t.filas[0].vacantes).toBe(2);
     expect(t.vacantes).toBe(3);
   });

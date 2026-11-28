@@ -67,19 +67,21 @@ describe('corridas', () => {
   });
 
   it('tildar "Correr" en Hoy abre la hoja de la corrida, una vez', () => {
-    startDay('completo', '04:00', D);
-    const abi = getState().days[D].blocks.find((b) => b.tasks.some((t) => /correr/i.test(t.t)))!;
+    // v13: se corre lunes, martes y jueves (miércoles y viernes, caminata rápida): el jueves 19 nov.
+    const C = '2026-11-19';
+    startDay('completo', '04:00', C);
+    const abi = getState().days[C].blocks.find((b) => b.tasks.some((t) => /correr/i.test(t.t)))!;
     const t = abi.tasks.find((x) => /correr/i.test(x.t))!;
     cerrarHojas();
-    marcarTarea(D, abi.key, t.id);
-    expect(hojaAbierta()).toEqual({ tipo: 'corrida', date: D });
+    marcarTarea(C, abi.key, t.id);
+    expect(hojaAbierta()).toEqual({ tipo: 'corrida', date: C });
     cerrarHojas();
     // Destildar no abre nada.
-    marcarTarea(D, abi.key, t.id);
+    marcarTarea(C, abi.key, t.id);
     expect(hojaAbierta()).toBeNull();
     // Con la corrida de hoy ya cargada, tildar de nuevo no vuelve a preguntar.
-    addRun({ date: D, min: 30, kind: 'suave', feel: 3 });
-    marcarTarea(D, abi.key, t.id);
+    addRun({ date: C, min: 30, kind: 'suave', feel: 3 });
+    marcarTarea(C, abi.key, t.id);
     expect(hojaAbierta()).toBeNull();
   });
 

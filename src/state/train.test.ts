@@ -8,7 +8,7 @@ import {
   setWho, setsFor, startTraining,
 } from './train';
 
-const D0 = '2026-11-11'; // miércoles de una semana B: Push B
+const D0 = '2026-11-11'; // miércoles de una semana B: Legs B (v13: lunes Push, martes Pull, miércoles Legs)
 const t = () => getState().train;
 const legs = () => t().routines.find((r) => r.id === 'legs-a')!;
 
@@ -44,7 +44,7 @@ describe('sesión de entreno', () => {
   });
 
   it('arranca con la rutina de hoy, los dos con su peso y el tiempo del bloque', () => {
-    expect(plannedFor(t(), D0).routine?.name).toBe('Push B');
+    expect(plannedFor(t(), D0).routine?.name).toBe('Legs B');
     startTraining('legs-a', D0, true);
     const a = t().active!;
     expect(a.athletes).toEqual(['me', 'partner']);
@@ -153,7 +153,7 @@ describe('semana y peso', () => {
   it('si faltaste, pasa los próximos días a Full body', () => {
     adjustWeek('2026-11-11', 2);
     // Faltaste hasta el miércoles: jueves y viernes pasan a Full body; sábado y domingo siguen libres.
-    expect(t().plan.days).toEqual(['pull', 'legs', 'push', 'full', 'full', null, null]);
+    expect(t().plan.days).toEqual(['push', 'pull', 'legs', 'full', 'full', null, null]);
     expect(t().plan.template).toBe('propia');
   });
 

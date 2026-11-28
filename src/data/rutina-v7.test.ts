@@ -11,20 +11,20 @@ const dia = (d: string) => { startDay('completo', '04:00', d); return bloques(d)
 beforeEach(() => { resetState(); register('Toti', 'Abi', '2026-11-16'); });
 
 describe('v12.1 · rutina de lunes a viernes (10 h) y horas extra', () => {
-  it('lunes a viernes (v12.4): proyecto 4:30–8:30 y 12:00–13:45, el cierre de hábitos de 13:45 a 16:00, las dos horas de fondo hasta las 18:00 y el post de martes y jueves', () => {
+  it('lunes a viernes (v13, semana de proyecto): proyecto 5:30–8:30 y 12:00–15:00, las dos horas de fondo hasta las 17:00, la búsqueda de 17:00 a 18:00, el entreno hasta las 21:00 y el cierre de hábitos hasta las 22:00; el post de martes y jueves', () => {
     const b = dia('2026-11-18');
     expect(b.map((x) => [x.key, x.start])).toEqual([
-      ['rutina', '04:00'], ['prog', '04:30'], ['abi', '08:30'], ['trabajo', '10:00'], ['prog-tarde', '12:00'], ['prog-review', '13:45'],
-      ['ingles', '14:40'], ['recall', '14:55'], ['anki', '15:15'], ['busqueda', '15:30'], ['leer', '15:45'],
+      ['rutina', '05:00'], ['prog', '05:30'], ['abi', '08:30'], ['trabajo', '10:00'], ['prog-tarde', '12:00'],
       // El 18 nov todavía no corre nada de fondo (JulIA arranca el 26): las dos horas vuelven al bloque 2 de la principal.
-      ['prog-fondo-sec', '16:00'], ['prog-fondo-com', '17:00'], ['entreno', '18:00'], ['cierre', '20:00'], ['sueno', '21:00'],
+      ['prog-fondo-sec', '15:00'], ['busqueda', '17:00'], ['entreno', '18:00'],
+      ['recall', '21:00'], ['anki', '21:20'], ['ingles', '21:35'], ['leer', '21:50'], ['sueno', '22:00'],
     ]);
     // Anthropic Academy quedó en el roadmap v7 archivado: no hay bloque.
     expect(b.some((x) => x.key === 'academy' || x.key === 'prog-academy')).toBe(false);
-    // Martes y jueves: los últimos 30 min de la tarde son el post del día.
+    // Martes y jueves: los últimos 30 min de la tarde del bloque 2 son el post del día.
     const jue = dia('2026-11-19');
-    expect(jue.find((x) => x.key === 'prog-tarde')).toMatchObject({ start: '12:00', min: 75 });
-    expect(jue.find((x) => x.key === 'post')).toMatchObject({ start: '13:15', min: 30, rama: 'trabajo' });
+    expect(jue.find((x) => x.key === 'prog-tarde')).toMatchObject({ start: '12:00', min: 150 });
+    expect(jue.find((x) => x.key === 'post')).toMatchObject({ start: '14:30', min: 30, rama: 'trabajo' });
   });
 
   it('la rutina da 46,2 h por semana de proyecto con las dos pistas de fondo activas (60,2 sin ellas); sin trabajo nuevo no hay meta de horas extra de PetrIA', () => {
@@ -44,7 +44,7 @@ describe('v12.1 · rutina de lunes a viernes (10 h) y horas extra', () => {
   it('las horas extra elegidas pasan a proyecto; sin fecha de trabajo nuevo, rigen todo el plan', () => {
     setPlanSettings({ extraProyecto: ['ingles'] });
     const b = dia('2026-11-18');
-    expect(b.find((x) => x.key === 'prog-extra-ingles')).toMatchObject({ start: '14:40', min: 15, rama: 'programacion' });
+    expect(b.find((x) => x.key === 'prog-extra-ingles')).toMatchObject({ start: '21:35', min: 15, rama: 'programacion' });
     expect(b.some((x) => x.key === 'ingles')).toBe(false);
     expect(dia('2027-06-02').some((x) => x.key === 'prog-extra-ingles')).toBe(true);
   });
@@ -52,14 +52,14 @@ describe('v12.1 · rutina de lunes a viernes (10 h) y horas extra', () => {
   it('el sprint sin IA parte el proyecto de la mañana: 30 min de algoritmos y después el proyecto', () => {
     iniciarSprintSinIA('2026-11-18');
     const b = dia('2026-11-19');
-    expect(b.find((x) => x.key === 'algoritmos')).toMatchObject({ start: '04:30', min: 30, title: 'Algoritmos sin IA · día 2 de 14' });
-    expect(b.find((x) => x.key === 'prog')).toMatchObject({ start: '05:00', min: 210 });
+    expect(b.find((x) => x.key === 'algoritmos')).toMatchObject({ start: '05:30', min: 30, title: 'Algoritmos sin IA · día 2 de 14' });
+    expect(b.find((x) => x.key === 'prog')).toMatchObject({ start: '06:00', min: 150 });
     // Pasados los 14 días, no.
     expect(dia('2026-12-02').some((x) => x.key === 'algoritmos')).toBe(false);
     expect(sprintActivo(getState().plan, '2026-12-01')).toMatchObject({ dia: 14, fin: '2026-12-01' });
-    // Funciona igual el fin de semana (el proyecto de la mañana arranca a las 4:30).
-    const p = ajustarDia(planRoutine('busqueda-intensiva-finde', 'completo'), { sprintSinIA: { dia: 3 } });
-    expect(p.find((x) => x.block.id === 'algoritmos')!.start).toBe('04:30');
+    // Funciona igual el fin de semana (el proyecto de la mañana arranca a las 5:30).
+    const p = ajustarDia(planRoutine('semana-proyecto-finde', 'completo'), { sprintSinIA: { dia: 3 } });
+    expect(p.find((x) => x.block.id === 'algoritmos')!.start).toBe('05:30');
   });
 
   it('cortar el sprint termina ayer (o lo borra si arrancó hoy); los problemas se cuentan por día', () => {

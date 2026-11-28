@@ -6,19 +6,20 @@ import { emptyStudy } from './study-catalog';
 describe('mapa en ramas', () => {
   it('arriba T+18, abajo T+0 y HEAD en hoy; lo que viene después de HEAD es futuro', () => {
     const f = filasMapa('2026-12-01', 'mes', emptyPlan(), emptyStudy());
-    // v12.4: T+18 es el cierre de la etapa 2: la semana que termina el 23 ene 2028 (el cierre es el 21 ene).
-    expect(f[0]).toMatchObject({ hito: 'T+18', fecha: '2028-01-23' });
+    // v13: T+18 es el fin del año 1: la revisión del 29 nov 2027.
+    expect(f[0]).toMatchObject({ hito: 'T+18', fecha: '2027-11-29' });
     expect(f[f.length - 1]).toMatchObject({ hito: 'T+0', fecha: '2026-11-16' });
     const head = f.findIndex((x) => x.tipo === 'head');
-    expect(f[head].texto).toBe('PetrIA · semana 2 de 3');
+    expect(f[head].texto).toBe('PetrIA · semana 2 de 5');
     expect(f.slice(1, head).every((x) => x.futuro || x.tipo === 'gap')).toBe(true);
     expect(f.slice(head + 1).every((x) => !x.futuro)).toBe(true);
-    // Un día de English E#1 (19–27 dic), HEAD dice el nombre del bloque; en la Cert window 1, también la semana.
-    expect(filasMapa('2026-12-19', 'mes', emptyPlan(), emptyStudy()).find((x) => x.tipo === 'head')!.texto).toBe('English E#1');
-    expect(filasMapa('2026-12-14', 'mes', emptyPlan(), emptyStudy()).find((x) => x.tipo === 'head')!.texto).toBe('Cert window 1 · semana 1 de 1');
-    // La entrega de PetrIA es el 12 dic.
-    expect(filasMapa('2026-12-14', 'todo', emptyPlan(), emptyStudy()).find((x) => x.id === 'fin-P1')?.fecha).toBe('2026-12-12');
-    expect(filasMapa('2026-12-14', 'mes', emptyPlan(), emptyStudy()).some((x) => x.hito === 'T+2')).toBe(true);
+    // Un día de English E#1 (4–15 ene), HEAD dice el nombre del bloque; en la Cert window 1, también la semana.
+    expect(filasMapa('2027-01-04', 'mes', emptyPlan(), emptyStudy()).find((x) => x.tipo === 'head')!.texto).toBe('English E#1');
+    expect(filasMapa('2026-12-26', 'mes', emptyPlan(), emptyStudy()).find((x) => x.tipo === 'head')!.texto).toBe('Cert window 1 · semana 1 de 2');
+    // La entrega de PetrIA es el 22 dic.
+    expect(filasMapa('2026-12-14', 'todo', emptyPlan(), emptyStudy()).find((x) => x.id === 'fin-P1')?.fecha).toBe('2026-12-22');
+    // T+2 (revisión del 31 may 2027) entra en la vista del mes cuando se acerca.
+    expect(filasMapa('2027-05-14', 'mes', emptyPlan(), emptyStudy()).some((x) => x.hito === 'T+2')).toBe(true);
     // Ordenadas de la más nueva a la más vieja.
     const fechas = f.filter((x) => x.tipo !== 'gap').map((x) => x.fecha);
     expect([...fechas].sort().reverse()).toEqual(fechas);
@@ -27,9 +28,9 @@ describe('mapa en ramas', () => {
   it('T+18: los proyectos, las cert windows, las semanas de inglés y de búsqueda y las ventanas', () => {
     const f = filasMapa('2026-12-14', 'todo', emptyPlan(), emptyStudy());
     const ids = f.map((x) => x.id);
-    for (const id of ['fin-P1', 'fin-P10', 'fin-CW1', 'fin-CW6', 'fin-CW9', 'fin-E1', 'fin-J5', 'fin-W1', 'fin-W2', 'fin-W3', 'fin-W4']) expect(ids).toContain(id);
-    // P0, PetrIA v0 (archivado), P1 a P10 y la 2.0/2.1 de Constelación (P0B).
-    expect(ids.filter((x) => x.startsWith('fin-P'))).toHaveLength(13);
+    for (const id of ['fin-P1', 'fin-P8', 'fin-CW1', 'fin-CW8', 'fin-E1', 'fin-J5', 'fin-W1', 'fin-W2']) expect(ids).toContain(id);
+    // P0, PetrIA v0 (archivado), P1 a P5, P8 y la 2.0/2.1 de Constelación (P0B).
+    expect(ids.filter((x) => x.startsWith('fin-P'))).toHaveLength(9);
     expect(f.some((x) => x.tipo === 'gap')).toBe(false);
   });
 });
@@ -41,24 +42,27 @@ describe('mapa · hitos y stand-by (Ola 8b)', () => {
     setClippingActivo(true);
     const f = filasMapa('2026-11-15', 'trimestre', emptyPlan(), emptyStudy(), '2026-11-16');
     const h = f.filter((x) => x.hitoId);
-    // v12.4: PetrIA cierra el 12 dic, VitalIA el 8 ene y W1 el 21 feb (todo en el primer trimestre); AgrIA arranca el 13 mar y queda en el segundo. Los hitos de idiomas (plan de 6 años archivado) y de clipping (pausado) se conservan en el mapa.
-    expect(h).toHaveLength(32);
+    // v13: PetrIA cierra el 22 dic y VitalIA el 1 feb (en el primer trimestre); W1 cierra el 11 abr y AgrIA arranca el 13 may y cierra el 31 may (en los siguientes). Los hitos de idiomas (plan de 6 años archivado) y de clipping (pausado) se conservan en el mapa.
+    expect(h).toHaveLength(30);
     expect(HITOS).toHaveLength(45);
     expect(h.filter((x) => x.rama === 'ingles').map((x) => x.hitoId)).toEqual(['ingles-83', 'ingles-41']);
     const fechas = h.map((x) => x.fecha);
     expect([...fechas].sort().reverse()).toEqual(fechas);
     expect(h[h.length - 1]).toMatchObject({ fecha: '2026-11-16', rama: 'main', hito: 'T+0' });
-    expect(h.find((x) => x.hitoId === 'programacion-62')).toMatchObject({ fecha: '2027-01-08', rama: 'programacion', hitoTipo: 'grande' }); // VitalIA
-    expect(h.find((x) => x.hitoId === 'programacion-34')).toMatchObject({ fecha: '2026-12-12' }); // PetrIA
+    expect(h.find((x) => x.hitoId === 'programacion-62')).toMatchObject({ fecha: '2027-02-01', rama: 'programacion', hitoTipo: 'grande' }); // VitalIA
+    expect(h.find((x) => x.hitoId === 'programacion-34')).toMatchObject({ fecha: '2026-12-22' }); // PetrIA
     expect(h.find((x) => x.hitoId === 'programacion-13')).toMatchObject({ fecha: '2026-11-18' }); // P0 v1
-    expect(h.find((x) => x.hitoId === 'matematica-76')).toMatchObject({ fecha: '2027-02-21' }); // W1 cierra
-    // AgrIA arranca el 13 mar: ya no cae en el primer trimestre.
+    // W1 cierra el 11 abr y AgrIA arranca el 13 may: ya no caen en el primer trimestre.
+    expect(h.some((x) => x.hitoId === 'matematica-76')).toBe(false);
     expect(h.some((x) => x.hitoId === 'programacion-77')).toBe(false);
     const t2 = filasMapa('2027-03-01', 'trimestre', emptyPlan(), emptyStudy(), '2026-11-16').filter((x) => x.hitoId);
-    expect(t2.find((x) => x.hitoId === 'programacion-77')).toMatchObject({ fecha: '2027-03-13', rama: 'programacion', desde: 'matematica' });
-    expect(t2.find((x) => x.hitoId === 'programacion-97')).toMatchObject({ fecha: '2027-03-25', hitoTipo: 'grande' });
+    expect(t2.find((x) => x.hitoId === 'matematica-76')).toMatchObject({ fecha: '2027-04-11' }); // W1 cierra
+    expect(t2.find((x) => x.hitoId === 'programacion-77')).toMatchObject({ fecha: '2027-05-13', rama: 'programacion', desde: 'matematica' });
+    // AgrIA cierra el 31 may: cae en el trimestre siguiente.
+    const t3 = filasMapa('2027-06-01', 'trimestre', emptyPlan(), emptyStudy(), '2026-11-16').filter((x) => x.hitoId);
+    expect(t3.find((x) => x.hitoId === 'programacion-97')).toMatchObject({ fecha: '2027-05-31', hitoTipo: 'grande' });
     expect(h.filter((x) => x.rama === 'clipping').map((x) => x.hitoId).reverse()).toEqual(['clip-gta6', 'clip-usd-150', 'clip-dashboard-v1', 'clip-usd-350', 'clip-retainer-1', 'clip-usd-700']);
-    expect(h.filter((x) => x.hitoTipo === 'grande')).toHaveLength(10);
+    expect(h.filter((x) => x.hitoTipo === 'grande')).toHaveLength(9);
     expect(f[0].hito).toBe('T+18');
     // Pausado (sin bloque asignado) los hitos del clipping no salen del mapa.
     setClippingActivo(false);

@@ -16,7 +16,7 @@ import '../hoy/hoy.css';
 import './plan.css';
 
 const Rutas = lazy(() => import('../proyecto/Rutas'));
-const DE_BLOQUE = /^(proyecto|cert|ventana|pista|fondo|iman)(\/|$)|^open-source$/;
+const DE_BLOQUE = /^(proyecto|cert|ventana|pista|fondo|iman)(\/|$)|^(open-source|videos|trimestral|anio-2)$/;
 
 export default function PlanV2({ ruta, today }: PropsV2) {
   const param = ruta.param ?? '';

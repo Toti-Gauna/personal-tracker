@@ -1,6 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { setPlanSettings } from '../state/plan';
 import { getState, register, resetState, startDay } from '../state/store';
 import { completeReview, saveTest, seguirEstudiando, terminarEstudio, tramoDone, volverAEstudiar } from '../state/study';
 import { marcarTarea } from '../ui/acciones';
@@ -96,22 +95,24 @@ describe('ola 28 · el capítulo no avanza solo', () => {
 
 describe('ola 28 · ¿en qué estado estás?', () => {
   it('al cerrar la meta de matemática en Hoy se abre la hoja, y desde ahí se marca el capítulo', () => {
-    // v12.1 no tiene bloque diario de matemática (m1–m4 archivados): se prueba con la rutina anterior, que sí lo tiene.
-    setPlanSettings({ modo: null });
-    startDay('completo', '04:00', D);
-    const b = getState().days[D].blocks.find((x) => x.key === 'math')!;
-    for (const t of b.tasks) marcarTarea(D, 'math', t.id);
-    expect(estadoEstudioAbierto()).toMatchObject({ date: D });
+    // v13: la meta de matemática de Hoy es el bloque 1 de una semana de ventana (W1: 25 feb a 11 abr 2027); el resto del año no tiene bloque diario de matemática.
+    const V = '2027-03-10';
+    const estV = (n: number) => est(n, V);
+    startDay('completo', '04:00', V);
+    const b = getState().days[V].blocks.find((x) => x.key === 'prog')!;
+    expect(b.rama).toBe('matematica');
+    for (const t of b.tasks) marcarTarea(V, 'prog', t.id);
+    expect(estadoEstudioAbierto()).toMatchObject({ date: V });
     render(<EstadoEstudio />);
     const dlg = screen.getByRole('dialog');
     expect(within(dlg).getByRole('heading', { name: '¿En qué estado estás?' })).toBeInTheDocument();
     expect(within(dlg).getByText('Cap. 1 · Números reales')).toBeInTheDocument();
     fireEvent.click(within(dlg).getByRole('button', { name: 'Lo terminé · test mañana' }));
-    expect(est(1).estado).toBe('test');
+    expect(estV(1).estado).toBe('test');
     // La hoja se actualiza: ahora el cap. 1 tiene el test y el cap. 2 es el que se estudia.
     expect(within(dlg).getByRole('button', { name: 'Todavía no lo terminé' })).toBeInTheDocument();
     fireEvent.click(within(dlg).getByRole('button', { name: 'Todavía no lo terminé' }));
-    expect(est(1).estado).toBe('estudiando');
+    expect(estV(1).estado).toBe('estudiando');
     fireEvent.click(within(dlg).getByRole('button', { name: 'Listo' }));
     expect(estadoEstudioAbierto()).toBeNull();
   });

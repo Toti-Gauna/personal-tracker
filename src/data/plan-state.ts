@@ -70,6 +70,28 @@ export interface Pausa {
   guardado: unknown;
 }
 
+/** v13 · el Modo empleo confirmado. */
+export interface EmpleoGuardado {
+  inicio: string;
+  confirmado: string;
+  /** Los bloques que cayeron primero (van al backlog del año 2 mientras dure el modo). */
+  caen: string[];
+  /** Los corrimientos que había antes de confirmar, para deshacerlo. */
+  antes: Record<string, { inicio: string; fin: string; confirmado: string }> | null;
+}
+/** v13 · una invitación a entrevista con su lista de "Mejora 48h". */
+export interface Invitacion {
+  id: string;
+  empresa: string;
+  rol: string;
+  creada: string;
+  /** La fecha de la entrevista, si la sabés. */
+  entrevista?: string;
+  hechos: Record<string, boolean>;
+  /** El enlace privado que armaste, si ya está. */
+  enlace?: string;
+}
+
 export interface PlanState {
   entrevistas: Entrevista[];
   postulaciones: Postulacion[];
@@ -136,6 +158,23 @@ export interface PlanState {
    * para poder deshacerlo. `aviso` es la fecha en que se mostró el aviso con "Deshacer".
    */
   respaldoV124?: { corrimientos: Record<string, { inicio: string; fin: string; confirmado: string }>; fecha: string; aviso?: string };
+  /**
+   * v13: los corrimientos, el peso objetivo y los días de entreno que tenías antes del plan de un año: se limpian o se cambian y se
+   * guardan acá para deshacerlo. `aviso` es la fecha en que se mostró el aviso con "Deshacer".
+   */
+  respaldoV13?: { corrimientos?: Record<string, { inicio: string; fin: string; confirmado: string }>; goalKg?: number; diasEntreno?: (string | null)[]; fecha: string; aviso?: string };
+  /** v13: los videos (idea → grabado → editado → subido → corregido). */
+  videos?: import('./videos').Video[];
+  /** v13: las revisiones trimestrales (28 feb, 31 may, 31 ago y 29 nov de 2027): una nota y cuándo la cerraste. */
+  revisiones?: Record<string, { nota?: string; hecha?: string }>;
+  /** v13: "Modo empleo": la oferta firmada con su fecha de inicio, lo que cae primero y los corrimientos de antes (para deshacer). */
+  empleo?: EmpleoGuardado;
+  /** v13: las invitaciones a entrevista con su lista de 48 h ("Mejora 48h"). */
+  invitaciones?: Invitacion[];
+  /** v13: las horas netas reales de cada bloque de ventana (para decidir si la ventana rinde 4,5 o 5 h por día) y la elección. */
+  ventanaNeta?: { horas?: Record<string, number>; elegida?: 4.5 | 5; preguntado?: string };
+  /** v13: la revisión única de las horas de PetrIA del 21 al 28 nov (para no contarlas dos veces). */
+  petria?: { chequeado: string; sumadas?: number };
   /** Ola 34: tus rutinas del día (generadas, adaptadas o copiadas de una plantilla) y a qué días se aplican. */
   rutinasPropias?: import('./motor-rutinas').RutinaPropia[];
   asignacionesRutina?: import('./motor-rutinas').AsignacionRutina[];

@@ -48,12 +48,13 @@ describe('ola 32 · revisión semanal y contadores', () => {
     expect(r.versiones).toEqual([{ proyecto: 'P1', version: '1.0', fecha: '2026-11-20' }]);
     expect(r.spots).toEqual([{ tema: 'hash-maps', fecha: '2026-11-19' }]);
     expect(r.problemas).toBe(3);
-    // Planificadas: la capacidad del plan v12.1, 10 h entre semana y 11 el finde (5 × 10 + 2 × 11).
-    expect(r.horas.prog).toEqual({ real: 0, plan: 72 });
+    // Planificadas: la plantilla de proyecto de v13 (5,5 h entre semana y 7,5 el finde) más las 2 h del bloque de fondo, que vuelven a la principal
+    // porque todavía no corre nada de fondo (JulIA arranca el 26 nov): 5 × 7,5 + 2 × 9,5.
+    expect(r.horas.prog).toEqual({ real: 0, plan: 56.5 });
   });
 
-  it('con trabajo, la semana trae las cadencias de la v5: 2 publicaciones y 1 entrevista simulada', () => {
-    const m = metasSemanaGeneradas('2027-02-01', '2026-11-16');
+  it('con trabajo (desde T+2, el 31 may 2027), la semana trae las cadencias de la v5: 2 publicaciones y 1 entrevista simulada', () => {
+    const m = metasSemanaGeneradas('2027-06-07', '2026-11-16');
     expect(m.find((x) => x.clave === 'posts')).toMatchObject({ texto: 'Publicaciones', meta: 2 });
     expect(m.find((x) => x.clave === 'simulada')).toMatchObject({ meta: 1 });
   });

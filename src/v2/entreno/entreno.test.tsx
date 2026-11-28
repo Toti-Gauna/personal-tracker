@@ -19,7 +19,7 @@ import PesoV2 from './PesoV2';
 import ResumenV2 from './ResumenV2';
 import SesionV2, { luzDeEjercicio } from './SesionV2';
 
-// Miércoles: en el plan de fábrica toca Push; la primera semana del plan es la A.
+// Miércoles: en el plan de fábrica (v13: lunes Push, martes Pull, miércoles Legs, jueves Upper, viernes Lower) toca Legs; la primera semana del plan es la A.
 const HOY = '2026-11-25';
 const train = () => getState().train;
 const activa = () => train().active!;
@@ -150,9 +150,9 @@ describe('Entreno 2.0 · la figura del cuerpo', () => {
 
 describe('Entreno 2.0 · la semana y el volumen', () => {
   it('los siete días con lo que toca, lo hecho y cuál es hoy', () => {
-    guardar(sesion('pull-a', '2026-11-23'));
+    guardar(sesion('push-a', '2026-11-23'));
     const dias = semanaDe(train(), HOY, HOY);
-    expect(dias.map((d) => d.rutina?.id ?? (d.descanso ? 'descanso' : null))).toEqual(['pull-a', 'legs-a', 'push-a', 'upper', 'lower', null, null]);
+    expect(dias.map((d) => d.rutina?.id ?? (d.descanso ? 'descanso' : null))).toEqual(['push-a', 'pull-a', 'legs-a', 'upper', 'lower', null, null]);
     expect(dias.map((d) => d.hecho)).toEqual([true, false, false, false, false, false, false]);
     expect(dias.filter((d) => d.hoy).map((d) => d.fecha)).toEqual([HOY]);
   });
@@ -215,37 +215,37 @@ describe('Entreno 2.0 · el centro', () => {
   it('lo que toca hoy con la figura encendida, y la semana', () => {
     abrir();
     expect(screen.getByRole('heading', { level: 1, name: /Entreno/ })).toBeTruthy();
-    expect(screen.getByRole('heading', { level: 2, name: 'Push A' })).toBeTruthy();
-    expect(screen.getByRole('img', { name: /^Push A trabaja pecho, hombros, tríceps/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: 'Legs A' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: /^Legs A trabaja abdominales, lumbares, glúteos, cuádriceps, aductores y gemelos\.$/ })).toBeTruthy();
     const semana = screen.getByRole('list', { name: 'Semana de entreno' });
     expect(within(semana).getAllByRole('listitem')).toHaveLength(7);
-    expect(within(semana).getByLabelText('X: Push A').getAttribute('aria-current')).toBe('date');
+    expect(within(semana).getByLabelText('X: Legs A').getAttribute('aria-current')).toBe('date');
   });
 
   it('empezar arma la sesión (con o sin compañera) y lleva al reproductor', () => {
     abrir();
     fireEvent.click(screen.getByRole('button', { name: 'Con Abi' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Empezar Push A' }));
-    expect(activa().routineId).toBe('push-a');
+    fireEvent.click(screen.getByRole('button', { name: 'Empezar Legs A' }));
+    expect(activa().routineId).toBe('legs-a');
     expect(activa().athletes).toEqual(['me']);
-    expect(location.hash).toBe('#/entreno-sesion/push-a');
+    expect(location.hash).toBe('#/entreno-sesion/legs-a');
   });
 
   it('con un entreno en curso, el botón vuelve a la sesión sin empezar otra', () => {
-    act(() => startTraining('push-a', HOY, true));
+    act(() => startTraining('legs-a', HOY, true));
     const empezo = activa().startedAt;
     abrir();
-    fireEvent.click(screen.getByRole('button', { name: 'Volver a Push A' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Volver a Legs A' }));
     expect(activa().startedAt).toBe(empezo);
     expect(activa().athletes).toEqual(['me', 'partner']);
-    expect(location.hash).toBe('#/entreno-sesion/push-a');
+    expect(location.hash).toBe('#/entreno-sesion/legs-a');
   });
 
   it('la sesión paso a paso se abre en una hoja', () => {
     abrir();
     fireEvent.click(screen.getByRole('button', { name: /La sesión, paso a paso/ }));
     const d = dialogo();
-    for (const e of rutina('push-a').exercises) expect(within(d).getByText(e.name)).toBeTruthy();
+    for (const e of rutina('legs-a').exercises) expect(within(d).getAllByText(e.name).length).toBeGreaterThan(0);
   });
 
   it('el volumen de la semana: series hechas contra las planeadas, músculo por músculo, y el detalle de cada uno', () => {
@@ -264,10 +264,10 @@ describe('Entreno 2.0 · el centro', () => {
   });
 
   it('con el día hecho, la tarjeta lleva al resumen', () => {
-    guardar(sesion('push-a', HOY));
+    guardar(sesion('legs-a', HOY));
     abrir();
     expect(screen.getByText('Hoy, hecho')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Ver el resumen' }).getAttribute('href')).toBe(`#/entreno-resumen/s-push-a-${HOY}`);
+    expect(screen.getByRole('link', { name: 'Ver el resumen' }).getAttribute('href')).toBe(`#/entreno-resumen/s-legs-a-${HOY}`);
     expect(screen.queryByRole('button', { name: /Empezar/ })).toBeNull();
   });
 
@@ -285,7 +285,8 @@ describe('Entreno 2.0 · el centro', () => {
   it('las otras rutinas, cambiar la semana, el peso y el motor quedan a un toque', () => {
     abrir();
     expect(screen.getByRole('link', { name: /Pull A/ }).getAttribute('href')).toBe('#/entreno-rutina/pull-a');
-    expect(screen.queryByRole('link', { name: /^Push A/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: /^Legs A/ })).toBeNull(); // la de hoy no se repite entre las otras
+    expect(screen.getByRole('link', { name: /^Push A/ }).getAttribute('href')).toBe('#/entreno-rutina/push-a');
     expect(screen.getByRole('link', { name: /Cambiar la semana/ }).getAttribute('href')).toBe('#/entreno-semana');
     expect(screen.getByRole('link', { name: /^Peso/ }).getAttribute('href')).toBe('#/entreno-peso');
     expect(screen.getByRole('link', { name: /Motor de entreno/ }).getAttribute('href')).toBe('#/entreno-motor');
@@ -474,20 +475,21 @@ describe('Entreno 2.0 · el peso', () => {
     escribir('Peso en kilos', '82,8');
     fireEvent.click(screen.getByRole('button', { name: 'Registrar' }));
     expect(train().weights).toEqual([{ date: HOY, kg: 82.8 }]);
-    expect(screen.getByRole('img', { name: /^Curva de peso: 25 nov 82,8 kg\. Meta: 95 kg\.$/ })).toBeTruthy();
+    expect(screen.getByRole('img', { name: /^Curva de peso: 25 nov 82,8 kg\. Meta: 80 kg\.$/ })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Deshacer' }));
     expect(train().weights).toEqual([]);
   });
 
   it('con pesajes: el último en grande, la curva, el cambio y cuánto falta', () => {
-    act(() => { addWeight('2026-10-25', 81); addWeight('2026-11-08', 82); addWeight('2026-11-22', 83); });
+    // v13: la meta de peso es 80 kg, así que el ritmo que cuenta es bajar (de 85 a 83 kg).
+    act(() => { addWeight('2026-10-25', 85); addWeight('2026-11-08', 84); addWeight('2026-11-22', 83); });
     abrir();
     const tarjeta = screen.getByRole('region', { name: 'Último pesaje' });
     expect(within(tarjeta).getByText('Domingo 22 nov')).toBeTruthy();
-    expect(within(tarjeta).getByText('1 kg')).toBeTruthy(); // subió 1 kg desde el anterior
-    expect(within(tarjeta).getByText('+2')).toBeTruthy(); // en 4 semanas
-    expect(within(tarjeta).getByText('12')).toBeTruthy(); // para la meta
-    expect(within(tarjeta).getByText('~24')).toBeTruthy(); // semanas al ritmo (0,5 kg por semana)
+    expect(within(tarjeta).getByText('1 kg')).toBeTruthy(); // bajó 1 kg desde el anterior
+    expect(within(tarjeta).getByText('−2')).toBeTruthy(); // en 4 semanas
+    expect(within(tarjeta).getByText('3')).toBeTruthy(); // para la meta de 80 kg
+    expect(within(tarjeta).getByText('~6')).toBeTruthy(); // semanas al ritmo (0,5 kg por semana)
     expect(tarjeta.querySelectorAll('.en-curva-punto')).toHaveLength(2);
     expect(tarjeta.querySelectorAll('.en-curva-hoy')).toHaveLength(1);
   });
@@ -554,12 +556,12 @@ describe('Entreno 2.0 · el motor', () => {
   });
 
   it('lo que toca la próxima vez, por persona, calculado con el historial', () => {
-    const s = sesion('push-a', '2026-11-18');
+    const s = sesion('legs-a', '2026-11-18');
     guardar({ ...s, athletes: ['me', 'partner'], sets: [...s.sets, ...s.sets.map((x) => ({ ...x, who: 'partner' as const, kg: 10 }))] });
     render(<><MotorV2 {...props('#/entreno-motor')} />{global}</>);
-    const prox = screen.getByRole('region', { name: 'Próxima Push A' });
-    const e = rutina('push-a').exercises[0];
-    expect(within(prox).getAllByRole('listitem')).toHaveLength(6);
+    const prox = screen.getByRole('region', { name: 'Próxima Legs A' });
+    const e = rutina('legs-a').exercises[0];
+    expect(within(prox).getAllByRole('listitem')).toHaveLength(7);
     expect(within(prox).getAllByRole('listitem')[0].textContent).toContain(`20 kg × ${e.repMin + 1}`);
     fireEvent.click(within(prox).getByRole('radio', { name: 'Abi' }));
     expect(within(prox).getAllByRole('listitem')[0].textContent).toContain(`10 kg × ${e.repMin + 1}`);

@@ -1,6 +1,6 @@
 /**
  * Trazo 2.0 · el roadmap de programación por proyectos (#/estudio/prog): se aprende haciendo, un proyecto a la vez. Arriba, dónde
- * estás y quién vas a ser; la escalera de P0 a A7 por fases (la fase de ahora a la vista, las demás en hojas). Cada bloque tiene su
+ * estás y quién vas a ser; la escalera de P0 a la consolidación por fases (la fase de ahora a la vista, las demás en hojas). Cada bloque tiene su
  * página (#/estudio/prog/<id>) y sus secciones: Stack, Metas, Evidencia, Pieza matemática y Entrega. La Demanda y los Algoritmos
  * son pantallas aparte (`DemandaV2`, `AlgoritmosV2`). Mismos datos y mismas funciones que la 1.0.
  */
@@ -105,7 +105,7 @@ function Hub({ day, p }: { day: DayLog; p: Prog }) {
         </Grupo>
       )}
 
-      <Grupo titulo="La escalera, de P0 a A7" extremo={<span className="t-rotulo">{plural(proyectos.length, 'proyecto', 'proyectos')}</span>}>
+      <Grupo titulo="La escalera, de P0 a la consolidación" extremo={<span className="t-rotulo">{plural(proyectos.length, 'proyecto', 'proyectos')}</span>}>
         <div className="capa-1 s-lista">
           {grupos.map((g) => (
             <FilaHoja key={g.id} icono="codigo" titulo={g.titulo} nota={`${g.nota} · ${g.xs.reduce((a, x) => a + x.semanas, 0)} sem`} valor={`${g.xs.filter(hecho).length}/${g.xs.length}`} tituloHoja={`${g.titulo} · ${g.nota}`}>

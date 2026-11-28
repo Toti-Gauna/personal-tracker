@@ -1,7 +1,8 @@
 /**
- * v12.4 · qué corre de fondo cada día y cuántas horas le saca al foco. Las dos pistas de fondo (apps secundarias y slots comerciales)
- * dan 1 h por día cada una, y esa hora sale de las 10 h de lunes a viernes y las 11 del fin de semana, nunca de después. Cuando una
- * pista no tiene nada activo, su hora vuelve a la principal. En la ventana del PNPT y en cada día libre fijo no corre ninguna.
+ * v12.4 · qué corre de fondo cada día. v13: las dos pistas de fondo (apps secundarias y slots comerciales) comparten UN bloque de 2 h
+ * por día (15:00 a 17:00 en semana de proyecto y el fin de semana, 14:00 a 16:00 en semana de ventana) que ya está dentro de la plantilla
+ * del día, nunca después. Cuando ninguna de las dos tiene algo activo (o las pausaste a mano las dos), esas 2 h vuelven a la principal;
+ * si queda una sola, el bloque sigue siendo de ella. En cada día libre fijo no corre ninguna.
  * Hoja de módulos: la usan la capacidad (`capacidad.ts`) y lo de fondo (`fondo.ts`). Puro.
  */
 import type { Ajustes } from './routines';
@@ -38,10 +39,23 @@ export function pistasActivas(fecha: string, pausadas: readonly PistaFondo[] = [
   return out;
 }
 
-/** Las horas de foco que un día se llevan lo de fondo: 1 por pista activa y las extras del plan (Alawys v0.1: 1 h de PetrIA). */
-export function horasDeFondo(fecha: string, pausadas: readonly PistaFondo[] = []): number {
-  const extras = esDiaLibre(fecha) ? 0 : EXTRAS_FOCO.filter((x) => x.inicio <= fecha && fecha <= x.fin).reduce((s, x) => s + x.horas, 0);
-  return pistasActivas(fecha, pausadas).length + extras;
+/** v13 · las horas del bloque de fondo que comparten las dos pistas (por día). */
+export const HORAS_BLOQUE_FONDO = 2;
+
+/** Las horas de fondo de un día: las 2 h del bloque compartido si alguna pista está activa; 0 si no corre ninguna (esas 2 h vuelven a la principal). */
+export const horasDeFondo = (fecha: string, pausadas: readonly PistaFondo[] = []): number => (esDiaLibre(fecha) || !pistasActivas(fecha, pausadas).length ? 0 : HORAS_BLOQUE_FONDO);
+
+/** Las horas de la principal que un día se llevan las extras del plan (Alawys v0.1: 1 h por día de PetrIA, del 5 al 11 dic 2026). */
+export const horasExtras = (fecha: string): number => (esDiaLibre(fecha) ? 0 : EXTRAS_FOCO.filter((x) => x.inicio <= fecha && fecha <= x.fin).reduce((s, x) => s + x.horas, 0));
+
+/**
+ * v13 · las horas que cada pista usa de su bloque compartido un día: con las dos activas, 1 h cada una; con una sola, las 2 h son de ella;
+ * con ninguna, nada (el bloque vuelve a la principal).
+ */
+export function horasPorPista(fecha: string, pausadas: readonly PistaFondo[] = []): Record<PistaFondo, number> {
+  const act = pistasActivas(fecha, pausadas);
+  const cada = act.length ? HORAS_BLOQUE_FONDO / act.length : 0;
+  return { secundaria: act.includes('secundaria') ? cada : 0, comercial: act.includes('comercial') ? cada : 0 };
 }
 
 /** La fase de un slot comercial un día: los primeros 7 días son de build; del día 8 en adelante, de venta (los de 7 días o menos, solo build). */

@@ -3,9 +3,11 @@
  * a mano, y un botón. Cómo queda la mañana se abre en una hoja: ya no ocupa la pantalla.
  */
 import { useMemo, useState } from 'react';
+import { plantillaDeTipo } from '../../data/capacidad';
 import { dayNumber } from '../../data/derive';
 import { tituloDeBloque } from '../../data/etiquetas';
 import { DAY_ROUTINES, TARDE, defaultChoice, isMeta, planRoutine, routineFor, wakeDe, wakeRange } from '../../data/routines';
+import { tramoActivo } from '../../data/plan';
 import { fmtDur, fmtFecha, nowMin, toHHMM } from '../../data/time';
 import type { RoutineId } from '../../data/types';
 import { inicioTrabajo, planSettings, startDay, useStore } from '../../state/store';
@@ -26,7 +28,7 @@ const MODOS = [['completo', 'Día completo'], ['corto', 'Día corto'], ['tarde',
 export default function DespertarV2({ date }: { date: string }) {
   const settings = useStore((s) => s.settings)!;
   const ahora = nowMin();
-  const tipo = routineFor(date, { ...planSettings(settings), inicioTrabajo: inicioTrabajo(settings) });
+  const tipo = routineFor(date, { ...planSettings(settings), inicioTrabajo: inicioTrabajo(settings), plantilla: plantillaDeTipo(tramoActivo(date, settings.startDate).tipo) });
   const inicial = useMemo(() => defaultChoice(ahora, tipo), []); // eslint-disable-line react-hooks/exhaustive-deps
   const [eleccion, setEleccion] = useState<RoutineId>(inicial.r);
   const [otra, setOtra] = useState(inicial.otra);

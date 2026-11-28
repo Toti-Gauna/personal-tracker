@@ -76,6 +76,8 @@ export interface Hito {
   semana: number;
   /** El hito de T+18 cae al final de su semana. */
   fin?: boolean;
+  /** v13: la fecha exacta de la revisión (31 may, 31 ago y 29 nov de 2027): manda sobre la semana. */
+  fecha?: string;
   titulo: string;
   texto: string;
 }
@@ -559,7 +561,7 @@ export const metasSemanaPlan = (fecha: string, t0 = T0_PLAN): SemanaMeta[] =>
 // ——— Hitos y entregas ———
 
 export const hitoSemana = (id: Hito['id']) => PLAN.hitos.find((h) => h.id === id)!.semana;
-export const fechaHito = (h: Hito, t0 = T0_PLAN) => (h.fin ? finSemana(h.semana, t0) : inicioSemana(h.semana, t0));
+export const fechaHito = (h: Hito, t0 = T0_PLAN) => (h.fecha ? addDays(h.fecha, dias(T0_PLAN, t0)) : h.fin ? finSemana(h.semana, t0) : inicioSemana(h.semana, t0));
 
 /**
  * Las entregas entre ramas que salen del plan: cada proyecto entra al portfolio (programación →

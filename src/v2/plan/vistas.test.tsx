@@ -14,7 +14,7 @@ import { RADIO_0, caminoPlano, constelacion, puntoEn, reparto, tramo } from './c
 import { acotar, anchoDe, carriles, diaEn, empezados, escalaDe, limitesPpd, marcasEje, ppdDe, scrollAlEscalar, tipoDe, xDe, zoomCercano } from './linea-datos';
 import PlanV2 from './PlanV2';
 
-const HOY = '2026-11-23'; // lunes; PetrIA (P1) corre del 21 nov al 12 dic (v12.4)
+const HOY = '2026-11-30'; // lunes; PetrIA (P1) corre del 21 nov (el inicio se mantiene) al 22 dic (v13)
 const Pantalla = ({ hash, hoy = HOY }: { hash: string; hoy?: string }) => (
   <><PlanV2 ruta={leerRuta(hash)} day={getState().days[HOY]} today={hoy} /><GlobalV2 activa="metas" pendientes={0} conBarra={false} conMini={false} /></>
 );
@@ -58,7 +58,7 @@ describe('Línea 2.0 · los datos', () => {
   it('un carril por tipo de bloque, en orden, y los dos de fondo al final', () => {
     const c = carriles(arbol(), fondo());
     expect(c.map((x) => x.id)).toEqual(['proyectos', 'certs', 'mate', 'idioma', 'cierres', 'secundaria', 'comercial']);
-    expect(c.slice(0, 5).reduce((n, x) => n + x.barras.length, 0)).toBe(69); // cada bloque, en un solo carril (v12.4: 69, sin los descansos)
+    expect(c.slice(0, 5).reduce((n, x) => n + x.barras.length, 0)).toBe(20); // cada bloque, en un solo carril (v13: los 20 ítems del año 1)
     expect(c[0].barras[0].id).toBe('P1');
     expect(c[2].barras.every((b) => tipoDe(b.id) === 'ventana')).toBe(true);
     expect(c.filter((x) => x.fondo).map((x) => x.id)).toEqual(['secundaria', 'comercial']);
@@ -66,26 +66,26 @@ describe('Línea 2.0 · los datos', () => {
   });
 
   it('la escala lleva de fechas a píxeles y vuelve', () => {
-    const e = escalaDe('2026-11-21', '2028-12-14', 4); // del primer día del plan al último (14 dic 2028)
-    expect(e.dias).toBe(755);
+    const e = escalaDe('2026-11-21', '2027-11-29', 4); // del primer día del plan al último (29 nov 2027)
+    expect(e.dias).toBe(374);
     expect(xDe(e, '2026-11-21')).toBe(0);
     expect(xDe(e, '2026-11-23')).toBe(8);
-    expect(anchoDe(e, '2026-11-21', '2026-12-12')).toBe(22 * 4);
+    expect(anchoDe(e, '2026-11-21', '2026-12-22')).toBe(32 * 4);
     expect(diaEn(e, 9)).toBe('2026-11-23');
     expect(diaEn(e, -50)).toBe('2026-11-21');
-    expect(diaEn(e, 1e9)).toBe('2028-12-14');
+    expect(diaEn(e, 1e9)).toBe('2027-11-29');
   });
 
   it('los zooms con nombre, sus límites y el más cercano a una escala', () => {
-    expect(ppdDe('todo', 350, 755)).toBeCloseTo(350 / 755);
-    expect(ppdDe('anio', 365, 755)).toBe(1);
-    expect(ppdDe('mes', 300, 755)).toBe(10);
-    const l = limitesPpd(350, 755);
+    expect(ppdDe('todo', 350, 374)).toBeCloseTo(350 / 374);
+    expect(ppdDe('anio', 365, 374)).toBe(1);
+    expect(ppdDe('mes', 300, 374)).toBe(10);
+    const l = limitesPpd(350, 374);
     expect(acotar(0.01, l)).toBe(l.min);
     expect(acotar(999, l)).toBe(25); // dos semanas, como mucho
-    expect(zoomCercano(ppdDe('trimestre', 350, 755), 350, 755)).toBe('trimestre');
-    expect(zoomCercano(ppdDe('mes', 350, 755) * 1.2, 350, 755)).toBe('mes');
-    expect(zoomCercano(l.min, 350, 755)).toBe('todo');
+    expect(zoomCercano(ppdDe('trimestre', 350, 374), 350, 374)).toBe('trimestre');
+    expect(zoomCercano(ppdDe('mes', 350, 374) * 1.2, 350, 374)).toBe('mes');
+    expect(zoomCercano(l.min, 350, 374)).toBe('todo');
   });
 
   it('al acercar, el día bajo el dedo no se mueve', () => {
@@ -99,37 +99,39 @@ describe('Línea 2.0 · los datos', () => {
     const cerca = marcasEje(escalaDe('2026-11-21', '2027-03-10', 4));
     expect(cerca.map((m) => m.texto)).toEqual(['dic', 'ene 27', 'feb', 'mar']);
     expect(cerca.filter((m) => m.fuerte).map((m) => m.fecha)).toEqual(['2027-01-01']);
-    const lejos = marcasEje(escalaDe('2026-11-21', '2028-12-14', 0.5));
-    expect(lejos.map((m) => m.texto)).toEqual(['ene 27', 'abr', 'jul', 'oct', 'ene 28', 'abr', 'jul', 'oct']);
+    const lejos = marcasEje(escalaDe('2026-11-21', '2027-11-29', 0.5));
+    expect(lejos.map((m) => m.texto)).toEqual(['ene 27', 'abr', 'jul', 'oct']);
   });
 
   it('las horas: los bloques que ya empezaron, el más nuevo primero', () => {
     expect(empezados(arbol(), HOY).map((p) => p.id)).toEqual(['P1']);
-    // El 21 dic ya corren las horas de inglés (E1, 19–27 dic), después de la Cert window 1 (13–18 dic) y de PetrIA (hasta el 12 dic).
-    expect(empezados(arbol('2026-12-21'), '2026-12-21').map((p) => p.id)).toEqual(['E1', 'CW1', 'P1']);
+    // El 5 ene ya corren las horas de inglés (E1, 4–15 ene), después de la Cert window 1 (23 dic–3 ene) y de PetrIA (hasta el 22 dic).
+    expect(empezados(arbol('2027-01-05'), '2027-01-05').map((p) => p.id)).toEqual(['E1', 'CW1', 'P1']);
   });
 });
 
 describe('Línea 2.0 · la pantalla', () => {
   it('muestra etapas, fases, un carril por tipo y hoy', () => {
     const { container } = abrir('#/metas/linea');
-    expect(within(screen.getByRole('group', { name: 'Etapas' })).getAllByRole('button')).toHaveLength(4);
-    expect(within(screen.getByRole('group', { name: 'Fases' })).getAllByRole('button')).toHaveLength(11);
+    expect(within(screen.getByRole('group', { name: 'Etapas' })).getAllByRole('button')).toHaveLength(1); // v13: una sola etapa, el año 1
+    expect(within(screen.getByRole('group', { name: 'Fases' })).getAllByRole('button')).toHaveLength(5);
     for (const n of ['Proyectos', 'Certificaciones', 'Matemática']) expect(screen.getByRole('group', { name: n })).toBeTruthy();
     expect(container.querySelector('.ln-hoy')).toBeTruthy();
-    expect(container.querySelectorAll('.ln-barra.ahora')).toHaveLength(1);
-    expect(screen.getByRole('button', { name: /^PetrIA, 21 nov – 12 dic/ }).className).toContain('ahora');
+    // Corre un solo bloque del plan principal (PetrIA); la app secundaria en curso (JulIA) también se marca "ahora" en su carril de fondo.
+    expect(container.querySelectorAll('.ln-barra.ahora')).toHaveLength(2);
+    expect(within(screen.getByRole('group', { name: 'Proyectos' })).getAllByRole('button').filter((b) => b.className.includes('ahora'))).toHaveLength(1);
+    expect(screen.getByRole('button', { name: /^PetrIA, 21 nov – 22 dic/ }).className).toContain('ahora');
   });
 
-  it('v12.4: los 3 días libres fijos van rayados y las herramientas open source son marcas en el carril de proyectos', () => {
+  it('v13: los 2 días libres fijos van rayados y las herramientas open source son marcas en el carril de proyectos', () => {
     const { container } = abrir('#/metas/linea');
-    // Pausa del 20–26 dic 2027 y los dos descansos (31 dic–6 ene y 9–15 jun 2028), sobre el fondo de la línea.
-    expect(container.querySelectorAll('.ln-fondo .ln-pausa')).toHaveLength(3);
+    // Los dos días libres fijos (25 dic 2026 y 1 ene 2027), sobre el fondo de la línea. Ya no hay semana de pausa de diciembre.
+    expect(container.querySelectorAll('.ln-fondo .ln-pausa')).toHaveLength(2);
     const herramientas = within(screen.getByRole('group', { name: 'Herramientas open source' })).getAllByRole('link');
-    expect(herramientas.length).toBeGreaterThanOrEqual(20);
+    expect(herramientas.length).toBeGreaterThanOrEqual(15); // v13: 17 marcas (Alawys v0.1, v0.2, v1.0, v2.0 y las herramientas del año 1)
     expect(herramientas.every((a) => a.getAttribute('href') === '#/metas/open-source')).toBe(true);
     expect(within(screen.getByRole('group', { name: 'Herramientas open source' })).getByRole('link', { name: /^Alawys v0\.1, 11 dic/ })).toBeTruthy();
-    expect(within(screen.getByRole('group', { name: 'Herramientas open source' })).getByRole('link', { name: /^Alawys v1\.0, 8 ene/ })).toBeTruthy();
+    expect(within(screen.getByRole('group', { name: 'Herramientas open source' })).getByRole('link', { name: /^Alawys v1\.0, 1 feb/ })).toBeTruthy();
     // Las dos pistas de fondo tienen su carril.
     expect(screen.getByRole('group', { name: 'Secundaria · de fondo' })).toBeTruthy();
     expect(screen.getByRole('group', { name: 'Comercial · de fondo' })).toBeTruthy();
@@ -144,14 +146,15 @@ describe('Línea 2.0 · la pantalla', () => {
     expect(lienzo()).toBeGreaterThan(trimestre * 2.5);
     expect(screen.getByRole('radio', { name: 'Mes' }).getAttribute('aria-checked')).toBe('true');
     fireEvent.click(screen.getByRole('radio', { name: 'Todo' }));
-    expect(lienzo()).toBeLessThan(trimestre / 4);
+    expect(lienzo()).toBeLessThan(trimestre / 3); // el plan de un año es más corto que el de v12.4: 'Todo' pesa menos que un cuarto, pero sigue siendo mucho menor
   });
 
   it('tocar un bloque abre su hoja, con cómo va y "Abrir"', () => {
     abrir('#/metas/linea');
     fireEvent.click(screen.getByRole('button', { name: /^PetrIA, / }));
     const hoja = screen.getByRole('dialog', { name: 'PetrIA' });
-    expect(within(hoja).getByText(/^Vas en plan: termina el 12 dic\.$/)).toBeTruthy(); // nada cargado al tercer día de 22: 9 % del tiempo, dentro del 10 % de tolerancia
+    // Nada cargado el día 10 de 32 (28 % del tiempo y 0 de 193,5 h, con el límite el 5 ene): atrasado, y estima terminar el 31 dic.
+    expect(within(hoja).getByText(/^Vas 9 días atrás: termina el 31 dic\.$/)).toBeTruthy();
     expect(within(hoja).getByRole('link', { name: 'Abrir' }).getAttribute('href')).toBe('#/metas/periodos/P1');
   });
 
@@ -163,7 +166,7 @@ describe('Línea 2.0 · la pantalla', () => {
   });
 
   it('fuera del plan no hay raya de hoy ni botón "Hoy"', () => {
-    const { container } = abrir('#/metas/linea', '2029-01-10');
+    const { container } = abrir('#/metas/linea', '2028-01-10');
     expect(container.querySelector('.ln-hoy')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Hoy' })).toBeNull();
   });
@@ -172,14 +175,16 @@ describe('Línea 2.0 · la pantalla', () => {
 describe('Mapa 2.0 · la espiral', () => {
   it('una vuelta por fase y una estrella por bloque, en orden', () => {
     const c = constelacion(arbol(), HOY);
-    expect(c.total).toBe(11);
-    expect(c.vueltas.map((v) => v.corto)).toEqual(['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11']);
-    expect(c.vueltas.map((v) => v.etapa)).toEqual([0, 0, 0, 0, 0, 0, 1, 2, 2, 3, 3]);
-    expect(c.estrellas).toHaveLength(69); // los 69 bloques del plan v12.4
+    expect(c.total).toBe(5);
+    expect(c.vueltas.map((v) => v.corto)).toEqual(['F1', 'F2', 'F3', 'F4', 'F5']);
+    expect(c.vueltas.map((v) => v.etapa)).toEqual([0, 0, 0, 0, 0]); // v13: una sola etapa (el año 1)
+    expect(c.estrellas).toHaveLength(20); // los 20 ítems del plan v13
     // Cada estrella cae dentro de la vuelta de su fase, y nunca antes que la anterior.
-    for (const e of c.estrellas) { expect(e.t).toBeGreaterThan(e.fase); expect(e.t).toBeLessThan(e.fase + 1); expect(e.desde).toBeLessThan(e.t); expect(e.hasta).toBeGreaterThan(e.t); }
-    c.estrellas.slice(1).forEach((e, i) => { expect(e.t).toBeGreaterThan(c.estrellas[i].t); expect(e.desde).toBeCloseTo(c.estrellas[i].hasta, 3); });
-    expect(c.radioMax).toBeCloseTo(RADIO_0 + 0.62 * 11);
+    for (const e of c.estrellas) { expect(e.t).toBeGreaterThan(e.fase); expect(e.t).toBeLessThan(e.fase + 1); }
+    // COL (la consolidación, 23–29 nov) cuelga de F5 pero sus fechas caen después del fin de la fase (22 nov): su tramo queda sin largo.
+    for (const e of c.estrellas.filter((x) => x.id !== 'COL')) { expect(e.desde).toBeLessThan(e.t); expect(e.hasta).toBeGreaterThan(e.t); }
+    c.estrellas.slice(1).forEach((e, i) => { expect(e.t).toBeGreaterThan(c.estrellas[i].t); if (e.id !== 'COL') expect(e.desde).toBeCloseTo(c.estrellas[i].hasta, 3); });
+    expect(c.radioMax).toBeCloseTo(RADIO_0 + 0.62 * 5);
   });
 
   it('hoy cae sobre el tramo del bloque que corre; antes del plan está en el centro y después, al final', () => {
@@ -187,12 +192,12 @@ describe('Mapa 2.0 · la espiral', () => {
     expect(c.enCurso).toBe(true);
     expect(c.ahora?.id).toBe('P1');
     expect(c.hoy).toBeGreaterThan(c.ahora!.desde);
-    expect(c.hoy).toBeLessThan(c.ahora!.t); // el tercer día de 19: antes de la mitad del bloque
+    expect(c.hoy).toBeLessThan(c.ahora!.t); // el día 10 de 32: antes de la mitad del bloque
     expect(c.hechas).toBe(0);
     const antes = constelacion(arbol('2026-11-01'), '2026-11-01');
     expect([antes.enCurso, antes.hoy, antes.ahora]).toEqual([false, 0, undefined]);
-    const despues = constelacion(arbol('2029-01-10'), '2029-01-10');
-    expect([despues.enCurso, despues.hoy]).toEqual([false, 11]);
+    const despues = constelacion(arbol('2028-01-10'), '2028-01-10');
+    expect([despues.enCurso, despues.hoy]).toEqual([false, 5]);
   });
 
   it('el tamaño sale de las horas y el color, del área', () => {
@@ -226,9 +231,9 @@ describe('Mapa 2.0 · la espiral', () => {
   });
 
   it('un bloque hecho cuenta como hecho', () => {
-    // English E#1 corre del 19 al 27 dic; VitalIA (P2) arranca el 28.
-    act(() => marcarHito('v12:E1', '2026-12-27'));
-    const c = constelacion(arbol('2026-12-29'), '2026-12-29');
+    // English E#1 corre del 4 al 15 ene; VitalIA (P2) arranca el 16.
+    act(() => marcarHito('v12:E1', '2027-01-15'));
+    const c = constelacion(arbol('2027-01-17'), '2027-01-17');
     expect(c.hechas).toBe(1);
     expect(c.estrellas.find((e) => e.id === 'E1')!.estado).toBe('hecho');
     expect(c.ahora?.id).toBe('P2');
@@ -236,15 +241,15 @@ describe('Mapa 2.0 · la espiral', () => {
 });
 
 describe('Mapa 2.0 · la pantalla (sin WebGL: el mapa plano)', () => {
-  it('dibuja las 69 estrellas, hoy y las fases, sin lienzo ni botones de vista', () => {
+  it('dibuja las 20 estrellas, hoy y las fases, sin lienzo ni botones de vista', () => {
     const { container } = abrir('#/metas/constelacion');
-    expect(container.querySelectorAll('.cs-estrella')).toHaveLength(69);
+    expect(container.querySelectorAll('.cs-estrella')).toHaveLength(20);
     expect(container.querySelectorAll('.cs-estrella.ahora')).toHaveLength(1);
     expect(container.querySelector('.cs-hoy')).toBeTruthy();
     expect(container.querySelectorAll('.cs-cinta path.pasado')).toHaveLength(1); // lo que ya pasó de PetrIA
     expect(container.querySelector('canvas')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Todo' })).toBeNull();
-    expect(screen.getByRole('group', { name: /^Mapa del plan: 69 bloques en 11 fases, 0 hechos\. Ahora: PetrIA\./ })).toBeTruthy();
+    expect(screen.getByRole('group', { name: /^Mapa del plan: 20 bloques en 5 fases, 0 hechos\. Ahora: PetrIA\./ })).toBeTruthy();
   });
 
   it('tocar una estrella abre la hoja del bloque', () => {
@@ -254,18 +259,18 @@ describe('Mapa 2.0 · la pantalla (sin WebGL: el mapa plano)', () => {
     expect(within(hoja).getByRole('link', { name: 'Abrir' }).getAttribute('href')).toBe('#/metas/periodos/P2');
   });
 
-  it('abajo van los números y las once fases, para entrar', () => {
+  it('abajo van los números y las cinco fases, para entrar', () => {
     abrir('#/metas/constelacion');
     const fases = within(screen.getByRole('region', { name: 'Fases' })).getAllByRole('link');
-    expect(fases).toHaveLength(11);
+    expect(fases).toHaveLength(5);
     expect(fases[0].getAttribute('href')).toBe('#/metas/periodos/F1');
     expect(screen.getByText('Bloques hechos')).toBeTruthy();
-    expect(screen.getByText('Llegada · 14 dic')).toBeTruthy(); // el fin estimado del plan: 14 dic 2028
+    expect(screen.getByText('Llegada · 29 nov')).toBeTruthy(); // el fin estimado del plan: 29 nov 2027
   });
 
   it('lo hecho se pinta como hecho y se cuenta', () => {
-    act(() => marcarHito('v12:E1', '2026-12-27'));
-    const { container } = abrir('#/metas/constelacion', '2026-12-29');
+    act(() => marcarHito('v12:E1', '2027-01-15'));
+    const { container } = abrir('#/metas/constelacion', '2027-01-17');
     expect(container.querySelectorAll('.cs-estrella.hecho')).toHaveLength(1);
     expect(screen.getByRole('group', { name: /1 hechos\. Ahora: VitalIA\./ })).toBeTruthy();
   });

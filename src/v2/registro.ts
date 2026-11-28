@@ -37,7 +37,7 @@ export function cubreEstudio(param?: string): boolean {
 /** Qué rutas de #/metas/… cubre la entrada principal (el resto, y P0, son de las familias de la 3.3). */
 export function cubreMetas(param?: string): boolean {
   if (!param) return true;
-  if (['periodos', 'analisis', 'linea', 'constelacion', 'fondo', 'open-source'].includes(param)) return true;
+  if (['periodos', 'analisis', 'linea', 'constelacion', 'fondo', 'open-source', 'videos', 'trimestral', 'anio-2'].includes(param)) return true;
   if (param.startsWith('periodos/')) return true;
   if (/^(cert|ventana|pista|fondo|iman)\/[^/]+$/.test(param)) return true;
   return /^proyecto\/(?!P0$)[^/]+$/.test(param);

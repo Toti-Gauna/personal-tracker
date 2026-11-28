@@ -10,6 +10,8 @@ import { conMazoLLM } from '../data/mazos';
 import { PAPERS_ID, actividadPapers } from '../data/papers';
 import { claveHito } from '../data/periodos-plan';
 import type { PlanState } from '../data/plan-state';
+import { defaultPlan } from '../data/train-catalog';
+import type { TrainState } from '../data/train-types';
 import type { StudyState } from '../data/study-types';
 
 /** Cert de la v7 (id del bloque) → certs de v12.1. */
@@ -37,7 +39,7 @@ export function migrarPlanV12(plan: PlanState): PlanState {
  * las notas, los leads ni los posts. Una sola vez (`versionPlan`).
  */
 export function migrarPlanV124(plan: PlanState, hoy: string): PlanState {
-  if (plan.versionPlan === 'v12.4') return plan;
+  if (plan.versionPlan === 'v12.4' || plan.versionPlan === 'v13') return plan;
   const cs = plan.corrimientos ?? {};
   if (!Object.keys(cs).length) return { ...plan, versionPlan: 'v12.4' };
   const { corrimientos: _c, ...resto } = plan;
@@ -51,4 +53,30 @@ export function migrarStudyV12(st: StudyState, hoy: string): StudyState {
   const activities = conPapers.some((a) => a.id === PAPERS_ID && a.block === 'leer') ? conPapers.map((a) => (a.id === PAPERS_ID ? { ...a, block: 'prog' } : a)) : conPapers;
   const cards = conMazoLLM(st.cards, hoy);
   return activities === st.activities && cards.length === st.cards.length ? st : { ...st, activities, cards };
+}
+
+/**
+ * v13 · el plan de un año (29 nov 2026 → 29 nov 2027) trae todas las fechas nuevas: los corrimientos que habías confirmado con el
+ * plan anterior se limpian, la meta de peso pasa de 95 a 80 kg (solo si seguía en 95) y la semana de entreno pasa a lunes Push, martes
+ * Pull y miércoles Legs (solo si seguía como la de fábrica). Todo lo de antes se guarda en `respaldoV13` para deshacerlo. No toca los
+ * exámenes reservados, las horas, lo tildado, las notas, los leads, los posts ni el historial de peso. Una sola vez (`versionPlan`).
+ */
+export function migrarV13(plan: PlanState, train: TrainState, hoy: string): { plan: PlanState; train: TrainState } {
+  if (plan.versionPlan === 'v13') return { plan, train };
+  const cs = plan.corrimientos ?? {};
+  const deFabricaAntes = ['pull', 'legs', 'push', 'upper', 'lower', null, null];
+  const semanaDeFabrica = train.plan.template === 'ppl' && train.plan.days.length === 7 && train.plan.days.every((d, i) => d === deFabricaAntes[i]);
+  const meta95 = train.goalKg === 95;
+  const respaldo: NonNullable<PlanState['respaldoV13']> = {
+    fecha: hoy,
+    ...(Object.keys(cs).length ? { corrimientos: cs } : {}),
+    ...(meta95 ? { goalKg: 95 } : {}),
+    ...(semanaDeFabrica ? { diasEntreno: train.plan.days } : {}),
+  };
+  const { corrimientos: _c, ...resto } = plan;
+  void _c;
+  return {
+    plan: { ...resto, versionPlan: 'v13', ...(Object.keys(respaldo).length > 1 ? { respaldoV13: respaldo } : {}) } as PlanState,
+    train: { ...train, ...(meta95 ? { goalKg: 80 } : {}), ...(semanaDeFabrica ? { plan: defaultPlan() } : {}) },
+  };
 }

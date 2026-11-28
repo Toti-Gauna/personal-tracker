@@ -16,7 +16,9 @@ import { addDays, daysBetween } from './time';
 /** A partir de cuántos días de atraso se avisa. */
 export const UMBRAL_ATRASO_DIAS = 7;
 
-export interface PistaSugerida { pista: PistaFondo; diasRecuperados: number; horas: number }
+/** v13: las dos pistas comparten un bloque de 2 h, así que la hora solo vuelve a la principal si se pausan las dos (o si la otra no tiene nada activo ese día). */
+export type PausaSugerida = PistaFondo | 'ambas';
+export interface PistaSugerida { pista: PausaSugerida; diasRecuperados: number; horas: number }
 export interface AtrasoPrincipal {
   /** Días de atraso acumulado del fin del plan contra el plan v12.4 (los corrimientos ya confirmados cuentan). Negativo: adelantado. */
   dias: number;
@@ -28,23 +30,26 @@ export interface AtrasoPrincipal {
   bloque?: { id: string; nombre: string };
   /** ¿Pasa el umbral (más de 7 días)? */
   excede: boolean;
-  /** Qué pausar y cuánto recupera, en el orden: primero lo comercial, después lo secundario. Solo las pistas con algo activo desde hoy. */
+  /** Qué pausar y cuánto recupera: pausar las dos (2 h por día), y después cada una sola, si vuelve algo. Solo lo que recupera horas desde hoy. */
   sugerencias: PistaSugerida[];
 }
 
-/** La hora de la pista que vuelve a la principal si se pausa desde `desde` hasta `hasta`, y cuántos días de foco eso compra. */
-export function recuperaPausando(pista: PistaFondo, desde: string, hasta: string): { horas: number; dias: number } {
+/**
+ * Las horas que vuelven a la principal si se pausa(n) desde `desde` hasta `hasta`, y cuántos días de foco eso compra. v13: pausar las dos
+ * devuelve las 2 h del bloque de fondo de cada día; pausar una sola solo devuelve algo los días en que es la única con algo activo.
+ */
+export function recuperaPausando(pista: PausaSugerida, desde: string, hasta: string): { horas: number; dias: number } {
   const cfg = { t0: PLAN_EXT.t0, inicioTrabajo: '2126-10-23' };
+  const pausadas: PistaFondo[] = pista === 'ambas' ? ['secundaria', 'comercial'] : [pista];
   let extra = 0;
   let total = 0;
   let n = 0;
   for (let d = desde; d <= hasta; d = addDays(d, 1)) {
-    if (!pistasActivas(d).includes(pista)) { const h = horasDelDia(d, cfg); if (h > 0) { total += h; n++; } continue; }
-    extra += horasDelDia(d, { ...cfg, pausadas: [pista] }) - horasDelDia(d, cfg);
     const h = horasDelDia(d, cfg);
+    extra += horasDelDia(d, { ...cfg, pausadas }) - h;
     if (h > 0) { total += h; n++; }
   }
-  const promedio = n ? total / n : 9;
+  const promedio = n ? total / n : 5;
   return { horas: Math.round(extra * 10) / 10, dias: Math.floor(extra / promedio) };
 }
 
@@ -66,7 +71,7 @@ export function atrasoPrincipal(arbol: PeriodoMedido[], cal: Parameters<typeof s
   const dias = daysBetween(finPlan, finEstimado);
   const excede = dias > UMBRAL_ATRASO_DIAS;
   const sugerencias: PistaSugerida[] = excede
-    ? (['comercial', 'secundaria'] as const).flatMap((pista) => { const r = recuperaPausando(pista, hoy, finEstimado); return r.horas > 0 ? [{ pista, diasRecuperados: r.dias, horas: r.horas }] : []; })
+    ? (['ambas', 'comercial', 'secundaria'] as const).flatMap((pista) => { const r = recuperaPausando(pista, hoy, finEstimado); return r.horas > 0 ? [{ pista, diasRecuperados: r.dias, horas: r.horas }] : []; })
     : [];
   return { dias, finPlan, finEstimado, ...(bloque ? { bloque } : {}), excede, sugerencias };
 }

@@ -5,6 +5,7 @@
 import { CLIP, MESES_CLIP, COLOR_CLIP, faseDe, mesDe, mesPlan } from '../../data/clipping';
 import { mesContraMeta } from '../../data/clipping-metricas';
 import { PLAN, SEMANAS, fechaCorta, fechaHito, hitoSemana, proximasEntregas, proyectos, type Entrega } from '../../data/plan';
+import { PLAN_EXT } from '../../data/plan-extendido';
 import { RAMA_NOMBRE } from '../../data/ramas';
 import { cierreProyecto, semanasGanadas } from '../../data/puertas';
 import { sprintActual } from '../../data/sprint';
@@ -119,7 +120,7 @@ export default function RutaV2({ day }: PropsV2) {
         <div className="capa-1 s-lista">
           {sprint && <Fila icono="cohete" titulo={`Búsqueda intensiva · día ${sprint.dia} de 14${sprint.numero > 1 ? ` · sprint ${sprint.numero}` : ''}`} nota="Remoto de USD 3.000 a 5.000. Handyx y ventas en stand-by." href="#/metas/sprint" />}
           <Fila icono="reloj" titulo={`${colchon} ${Math.abs(ganadas.total) === 1 ? 'semana' : 'semanas'} de colchón`} nota={`${ganadas.base} de la etapa 1${ganadas.proyectos ? ` · ${ganadas.proyectos > 0 ? '+' : ''}${ganadas.proyectos} por proyectos` : ''}${ganadas.puertas ? ` · −${ganadas.puertas} por puertas` : ''}`} href="#/metas/proyecto" />
-          <Fila icono="plan" titulo="Las 4 etapas" nota="Hoy sos, alertas y decisiones" href="#/metas/etapas" />
+          <Fila icono="plan" titulo={PLAN_EXT.etapas.length === 1 ? 'La etapa' : `Las ${PLAN_EXT.etapas.length} etapas`} nota="Hoy sos, alertas y decisiones" href="#/metas/etapas" />
           <Fila icono="mapa" titulo="El mapa por ramas" nota="Qué depende de qué" href="#/metas/mapa" />
         </div>
       </Grupo>

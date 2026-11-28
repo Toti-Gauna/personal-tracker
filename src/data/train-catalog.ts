@@ -36,11 +36,12 @@ export const REST_DAY = 'descanso';
 export const REST_DAY_MIN = 45;
 
 /**
- * Lunes a domingo. PPL + Upper/Lower: lunes Pull, martes Legs, miércoles Push, jueves Upper y viernes
- * Lower; sábado y domingo son libres. 'pull', 'legs' y 'push' son el día: cada semana toca la A o la B.
+ * Lunes a domingo. v13, PPL + Upper/Lower: lunes Push, martes Pull, miércoles Legs, jueves Upper y viernes
+ * Lower; sábado y domingo son libres (amigos y familia). 'push', 'pull' y 'legs' son el día: cada semana toca la A o la B.
+ * (Hasta v12.4: lunes Pull, martes Legs y miércoles Push.)
  */
 export const PLANS: Record<'ppl' | 'full', (string | null)[]> = {
-  ppl: ['pull', 'legs', 'push', 'upper', 'lower', null, null],
+  ppl: ['push', 'pull', 'legs', 'upper', 'lower', null, null],
   full: ['full', REST_DAY, 'full', REST_DAY, 'full', REST_DAY, REST_DAY],
 };
 
@@ -82,7 +83,7 @@ export const emptyTrain = (): TrainState => ({
   runs: [],
   medidas: [],
   pesoPreguntado: [],
-  goalKg: 95,
+  goalKg: 80,
   active: null,
   leftovers: {},
   lastId: null,
