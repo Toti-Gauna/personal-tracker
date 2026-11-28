@@ -1,6 +1,6 @@
 /**
  * Trazo 2.0 · las rutas de #/metas/… que son de un bloque o de fondo, en un solo trozo que se carga cuando hace falta:
- * proyecto/<id>, cert/<id>, ventana/<id>, pista/<tipo>, fondo, fondo/<id>, iman/<id>, open-source y (v13) videos, revision y anio-2.
+ * proyecto/<id>, cert/<id>, ventana/<id>, pista/<tipo>, fondo, fondo/<id>, iman/<id>, open-source y (v13) videos, trimestral y anio-2.
  */
 import { Anio2V2 } from './Anio2V2';
 import { CertV2 } from './CertV2';
@@ -25,7 +25,7 @@ export default function Rutas({ param, hoy }: { param: string; hoy: string }) {
   if (seccion === 'iman') return <ImanV2 key={id} id={id} hoy={hoy} />;
   if (seccion === 'open-source') return <OpenSourceV2 hoy={hoy} />;
   if (seccion === 'videos') return <VideosV2 hoy={hoy} />;
-  if (seccion === 'revision') return <RevisionV2 hoy={hoy} />;
+  if (seccion === 'trimestral') return <RevisionV2 hoy={hoy} />;
   if (seccion === 'anio-2') return <Anio2V2 hoy={hoy} />;
   return null;
 }

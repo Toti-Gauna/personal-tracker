@@ -1,5 +1,5 @@
 /**
- * Trazo 2.0 · v13 · Revisión trimestral (#/metas/revision): 28 feb, 31 may, 31 ago y 29 nov de 2027. Muestra el peso contra el que
+ * Trazo 2.0 · v13 · Revisión trimestral (#/metas/trimestral): 28 feb, 31 may, 31 ago y 29 nov de 2027. Muestra el peso contra el que
  * toca, las postulaciones, las entrevistas, las ofertas, los videos publicados y las horas por pista del período, y deja una nota.
  * El 31 may se mira la primera oferta y el 31 ago el contrato firmado: son fechas de revisión, no predicciones.
  */

@@ -106,7 +106,7 @@ export function Centro({ hoy }: { hoy: string }) {
           <ChequeoPetria hoy={hoy} />
           <ExamenesFuera hoy={hoy} />
           <Fila icono="play" titulo="Videos" nota="Dos por semana, martes y jueves" href="#/metas/videos" />
-          <Fila icono="peso" titulo="Revisión trimestral" nota="Peso, ofertas, videos y horas" href="#/metas/revision" />
+          <Fila icono="peso" titulo="Revisión trimestral" nota="Peso, ofertas, videos y horas" href="#/metas/trimestral" />
           <ModoEmpleo hoy={hoy} />
           <InvitacionEntrevista hoy={hoy} />
           <VentanaHoras hoy={hoy} />
