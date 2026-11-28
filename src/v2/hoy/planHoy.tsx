@@ -8,7 +8,11 @@ import { recordatoriosActivos } from '../../data/certs-v12';
 import { alertasCompras } from '../../data/compras';
 import { ESTADO_COMERCIAL_TXT, fondoEn, metaRevisionSemana, recordatoriosFondo, revisionSemana } from '../../data/fondo';
 import { activoAhora, proximaFechaLimite, vencenHoy, type PeriodoMedido } from '../../data/periodos';
+import { plantillaDeTipo } from '../../data/capacidad';
 import { faseComercial, pistasActivas } from '../../data/pistas-dia';
+import { tramoActivo } from '../../data/plan';
+import { chequeoDelDia, esDiaDePesada, pesoObjetivo } from '../../data/vida';
+import { tareaDeVideo } from '../../data/videos';
 import { addDays, daysBetween } from '../../data/time';
 import type { DayLog } from '../../data/types';
 import { marcarHito } from '../../state/plan';
@@ -28,11 +32,14 @@ export interface AvisoHoy { id: string; titulo: string; texto?: string; href?: s
 const corto = (p: PeriodoMedido) => (p.nivel === 'fase' ? `Fase ${p.id.slice(1)}` : p.nivel === 'version' ? `v${p.id.split(':v')[1]}` : p.nivel === 'lote' ? `Lote ${p.id.split(':lote:')[1]}` : p.nivel === 'hito' ? `Hito ${p.id.split(':hito:')[1]}` : p.nombre);
 const horas = (min: number) => String(Math.round((min / 60) * 10) / 10).replace('.', ',');
 
-/** v12.4 · el aviso del atraso acumulado: cuánto, el nuevo fin estimado y qué pausar primero (lo comercial) y después (lo secundario). */
+/**
+ * v12.4 · el aviso del atraso acumulado: cuánto, el nuevo fin estimado y qué pausar. v13: las dos pistas comparten un bloque de 2 h, así
+ * que la hora solo vuelve a la principal si se pausan las dos (con una sola, no cambia nada salvo los días en que la otra no corre).
+ */
 export function textoAtraso(a: ReturnType<typeof atrasoPrincipal>) {
-  const com = a.sugerencias.find((x) => x.pista === 'comercial');
-  const pausar = a.sugerencias.length
-    ? ` Pausá primero lo comercial${com ? ` (devuelve 1 h por día: unos ${com.diasRecuperados} días hasta el final)` : ''} y, si no alcanza, lo secundario.`
+  const ambas = a.sugerencias.find((x) => x.pista === 'ambas');
+  const pausar = ambas
+    ? ` Pausá lo de fondo (secundaria y comercial): devuelve 2 h por día, unos ${ambas.diasRecuperados} días hasta el final.`
     : '';
   return { titulo: `Vas ${a.dias} días atrasado`, texto: `La principal termina el ${fp(a.finEstimado)} en vez del ${fp(a.finPlan)}.${pausar}` };
 }
@@ -41,6 +48,7 @@ export function textoAtraso(a: ReturnType<typeof atrasoPrincipal>) {
 export function usePlanHoy(day: DayLog) {
   const hoy = day.date;
   const plan = useStore((s) => s.plan);
+  const t0 = useStore((s) => s.settings?.startDate);
   const { arbol, cal } = usePeriodos(hoy);
   const ramas = useAvisosRamas(hoy, day);
   const cadena = activoAhora(arbol, hoy).filter((p) => p.nivel !== 'etapa');
@@ -69,7 +77,13 @@ export function usePlanHoy(day: DayLog) {
     ...recordatoriosFondo(plan, hoy).map((a) => ({ id: `fondo-${a.id}`, titulo: a.texto, href: a.href, accion: { etiqueta: 'Listo', run: () => marcarHito(`v12:recordatorio:${a.id}`, hoy) } })),
   ];
   const comercial = fondo.comercial ? { ...fondo.comercial, marcaVisible: fondo.comercial.marca ?? plan.fondo?.[fondo.comercial.id]?.marca ?? fondo.comercial.sector ?? 'a definir', estado: ESTADO_COMERCIAL_TXT[plan.fondo?.[fondo.comercial.id]?.estado ?? 'planned'] } : null;
-  return { hoy, cadena, vence, prox, fondo, comercial, revision, hoyRev, atraso, avisos };
+  // v13: qué semana rige (proyecto o ventana), la tarea de video del día y el punto de control de peso.
+  const plantilla = plantillaDeTipo(tramoActivo(hoy, t0).tipo);
+  const semana = { plantilla, nombre: plantilla === 'proyecto' ? 'Semana de proyecto' : 'Semana de ventana' };
+  const video = tareaDeVideo(hoy, plantilla === 'ventana', plan.videos);
+  const cheq = chequeoDelDia(hoy);
+  const peso = cheq || esDiaDePesada(hoy) ? { toca: cheq?.kg ?? pesoObjetivo(hoy), control: !!cheq } : null;
+  return { hoy, cadena, vence, prox, fondo, comercial, revision, hoyRev, atraso, avisos, semana, video, peso };
 }
 
 type PlanHoyDatos = ReturnType<typeof usePlanHoy>;
@@ -83,11 +97,14 @@ export function PlanHoy({ p, bimestre }: { p: PlanHoyDatos; bimestre?: string })
   return (
     <Grupo titulo="Plan" extremo={bimestre ? <span className="t-rotulo">{bimestre}</span> : undefined}>
       <div className="capa-1 s-lista">
+        <Fila icono="calendario" titulo={p.semana.nombre} nota={p.semana.plantilla === 'proyecto' ? '5,5 h netas de lunes a viernes y 7,5 el fin de semana' : '4,5 h netas por día, todos los días'} />
         {p.atraso.excede && <Fila icono="alerta" titulo={textoAtraso(p.atraso).titulo} nota={textoAtraso(p.atraso).texto} href="#/metas/periodos" />}
         {activo
           ? <Fila icono="plan" titulo={activo.nombre} nota={p.cadena.slice(0, -1).map(corto).join(' › ') || 'Activo ahora'} href={hrefPeriodo(activo.id)} />
           : <Fila icono="plan" titulo="Sin período activo hoy" nota="Ver el plan" href="#/metas/periodos" />}
         {p.vence.length > 0 && <Fila icono="reloj" titulo="Vencen hoy" valor={p.vence.length} onClick={() => setVerVence(true)} />}
+        {p.video && <Fila icono="play" titulo={p.video.texto} href="#/metas/videos" />}
+        {p.peso && <Fila icono="peso" titulo={p.peso.control ? `Punto de control: ${String(p.peso.toca).replace('.', ',')} kg` : `Pesada del domingo · toca ${String(p.peso.toca).replace('.', ',')} kg`} href="#/entreno-peso" />}
         {p.prox && <Fila icono="calendario" titulo={p.prox.periodo.nombre} nota={`Próximo límite · ${fp(p.prox.fecha)}`} valor={dias === 1 ? '1 día' : `${dias} días`} href={hrefPeriodo(p.prox.periodo.id)} />}
       </div>
       {hayFondo && (
