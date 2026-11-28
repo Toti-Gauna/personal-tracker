@@ -3,7 +3,7 @@
  * que no es proyecto principal). No usan horas de foco ni cuentan para las 72 h de la semana: su tiempo se anota aparte, como
  * tiempo de revisión. Se pausan en el PNPT y el 20–26 dic 2027. Puro.
  */
-import { HORAS_FINDE, HORAS_LV } from './capacidad';
+import { HORAS_FINDE, HORAS_LV, PLANTILLAS } from './capacidad';
 import type { Periodo } from './periodos';
 import { blockDone } from './mejora';
 import { fondoEn, type FondoActivo, type PistaFondo } from './pistas-dia';
@@ -147,10 +147,15 @@ export function solapes<T extends { id: string; inicio: string; fin: string }>(x
   return out;
 }
 
-/** v12.2 · el foco bruto de una semana: 10 h × 5 + 11 h × 2 = 72 h. v12.4: lo de fondo sale de esas horas (ver `capacidadSemana`). */
+/**
+ * v13 · las horas netas de la pista principal en una semana de proyecto: 5,5 h × 5 + 7,5 h × 2 = 42,5 h. (v12.4: el foco bruto de 72 h,
+ * del que salía lo de fondo.) El bloque de fondo de 2 h por día va aparte, adentro de la plantilla (ver `capacidadSemana`).
+ */
 export const CAPACIDAD_SEMANA = (HORAS_LV ?? 10) * 5 + (HORAS_FINDE ?? 11) * 2;
+/** v13 · las horas netas de una semana de ventana: 4,5 h × 7 = 31,5 h. */
+export const CAPACIDAD_VENTANA = PLANTILLAS ? PLANTILLAS.ventana.lv * 5 + PLANTILLAS.ventana.finde * 2 : CAPACIDAD_SEMANA;
 
-/** El tiempo de revisión de fondo de una semana (aparte de las 72 h): total y por tipo. */
+/** El tiempo de revisión de fondo de una semana (va adentro de las 2 h del bloque de fondo): total y por tipo. */
 export function revisionSemana(log: EntradaRevision[] | undefined, lunes: string) {
   const dom = addDays(lunes, 6);
   const xs = (log ?? []).filter((x) => x.fecha >= lunes && x.fecha <= dom);

@@ -25,6 +25,8 @@ export interface BloqueExt {
   extraPlataforma: number;
   /** v2 (ola 24): semanas extra por la capa de arquitectura (microservicios y microfrontends). */
   extraArquitectura: number;
+  /** v13: lo que faltaba al empezar el plan (PetrIA: 138,5 h desde el 29 nov; las ~55 h de antes quedan en el historial). */
+  restante?: { horas: number; desde: string };
   /** Bloques que tienen que ir antes (la ventana que abre el proyecto). */
   dependeDe?: string[];
   /** Propuesta de reemplazo, pendiente de confirmar ("red teaming de agentes"). */
@@ -253,6 +255,17 @@ export interface PlanExtendido {
   archivado?: string;
   /** v12.1: ramas y áreas en pausa (fuera de Hoy y de Metas, con sus datos guardados). */
   pausados?: string[];
+  /** v13: lo que quedó fuera del año 1: mismo orden de v12.4, sin fechas. Nada se borró. */
+  anio2?: Anio2Plan;
+}
+
+/** v13 · el backlog del año 2: bloques, fases, etapas y perfiles que pasan al año siguiente, guardados sin fechas. */
+export interface Anio2Plan {
+  nota: string;
+  etapas: EtapaExt[];
+  fases: FaseV12[];
+  bloques: Omit<BloqueExt, 'fechas'>[];
+  perfilesHito: { despues: string; perfil: string; nota: string }[];
 }
 
 /** v7 · capacidad de programación que no sale de la rutina. */
@@ -270,6 +283,11 @@ export interface CapacidadPlan {
   finde?: number;
   /** v12.1: fechas que nunca se mueven. v12.4: los días libres fijos (la pausa del 20 al 26 dic 2027 y los dos descansos). */
   fijas?: { inicio: string; fin: string; nombre: string }[];
+  /**
+   * v13: dos plantillas de semana con horas netas de la pista principal por día: de proyecto (5,5 de lunes a viernes y 7,5 el fin de
+   * semana = 42,5 por semana) y de ventana (4,5 todos los días = 31,5). El bloque de fondo de 2 h es parte de la plantilla, no se descuenta.
+   */
+  plantillas?: Record<'proyecto' | 'ventana', { lv: number; finde: number }>;
   /** v12.4: horas por día que salen de un bloque principal para otra cosa (Alawys v0.1: 1 h por día de PetrIA, 5 a 11 dic 2026). */
   extras?: { inicio: string; fin: string; horas: number; bloque: string; nombre: string }[];
 }

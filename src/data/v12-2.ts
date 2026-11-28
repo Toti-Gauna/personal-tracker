@@ -172,7 +172,7 @@ export const EXTRAS_FOCO: ExtraFoco[] = ((planRaw.capacidad as { extras?: ExtraF
  */
 export const PAUSAS_FONDO: { id: string; nombre: string; inicio: string; fin: string }[] = [
   // Los días libres van primero: en 20–26 dic 2027, que cae adentro del PNPT, se ve la pausa de fin de año.
-  ...DIAS_LIBRES.map((d, i) => ({ id: `libre-${i + 1}`, nombre: d.nombre === 'Pause' ? 'Pausa de fin de año' : 'Descanso', inicio: d.inicio, fin: d.fin })),
+  ...DIAS_LIBRES.map((d, i) => ({ id: `libre-${i + 1}`, nombre: d.nombre === 'Pause' ? 'Pausa de fin de año' : d.nombre === 'Christmas' ? 'Navidad' : d.nombre === 'New Year' ? 'Año Nuevo' : 'Descanso', inicio: d.inicio, fin: d.fin })),
   ...Object.entries(V122.fondo).filter(([, f]) => f.pausa === 'PNPT').flatMap(([id]) => {
     const b = planRaw.bloques.find((x) => x.id === id);
     return b?.fechas ? [{ id: 'pnpt', nombre: 'PNPT', inicio: b.fechas.inicio, fin: b.fechas.fin }] : [];

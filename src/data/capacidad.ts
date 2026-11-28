@@ -5,7 +5,7 @@
  * de fin de año vale cero, solo en los años que dice el plan (2027 a 2030). Puro.
  */
 import { PLAN_EXT } from './plan-extendido';
-import { esDiaLibre, horasDeFondo, pistasActivas, type PistaFondo } from './pistas-dia';
+import { esDiaLibre, horasExtras, horasPorPista, HORAS_BLOQUE_FONDO, pistasActivas, type PistaFondo } from './pistas-dia';
 import { ajustarDia, blockMin, domingoDe, esConvertible, planRoutine, type DayType } from './routines';
 import { addDays, parseDate } from './time';
 
@@ -13,9 +13,12 @@ import { addDays, parseDate } from './time';
 export const INICIO_TRABAJO_DIAS = PLAN_EXT.capacidad?.inicioTrabajoDias === null ? 36500 : PLAN_EXT.capacidad?.inicioTrabajoDias ?? 56;
 /** v12.1: sin trabajo nuevo en el plan (la rutina es la misma hasta el final). */
 export const SIN_TRABAJO_NUEVO = PLAN_EXT.capacidad?.inicioTrabajoDias === null;
-/** v12.1: horas por día de lunes a viernes y el fin de semana (10 y 11 → 72 por semana). v12.4: de ahí sale lo de fondo. */
-export const HORAS_LV = PLAN_EXT.capacidad?.lv ?? null;
-export const HORAS_FINDE = PLAN_EXT.capacidad?.finde ?? null;
+/** v13 · las dos plantillas de semana: horas netas de la pista principal por día. `null` en un calendario viejo (v12.4 o antes). */
+export type Plantilla = 'proyecto' | 'ventana';
+export const PLANTILLAS = PLAN_EXT.capacidad?.plantillas ?? null;
+/** v13: la plantilla de proyecto (5,5 de lunes a viernes y 7,5 el fin de semana = 42,5 por semana). v12.1: las 10 y 11 h del foco bruto. */
+export const HORAS_LV = PLANTILLAS?.proyecto.lv ?? PLAN_EXT.capacidad?.lv ?? null;
+export const HORAS_FINDE = PLANTILLAS?.proyecto.finde ?? PLAN_EXT.capacidad?.finde ?? null;
 /** v7: horas por día de proyecto antes del trabajo nuevo (8), o null si rige la rutina intensiva. */
 export const HORAS_ANTES_TRABAJO = PLAN_EXT.capacidad?.antesTrabajo ?? null;
 /** v7: años con pausa de diciembre (2027 a 2030); sin lista, todos. */
@@ -47,9 +50,25 @@ export interface CfgCapacidad {
   aniosPausa?: readonly number[];
   /** v12.4: pistas de fondo pausadas a mano: su hora vuelve al foco principal. */
   pausadas?: readonly PistaFondo[];
-  /** v12.4: la capacidad bruta de foco (10 y 11 h), sin descontar lo de fondo. */
+  /** v12.4: la capacidad bruta de foco, sin descontar lo de fondo. v13: la plantilla más las 2 h del bloque de fondo. */
   sinFondo?: boolean;
+  /** v13: qué plantilla rige cada día (por defecto, la del bloque con esa fecha en el plan; con corrimientos confirmados, la del calendario real). */
+  plantillaEn?: (fecha: string) => Plantilla;
+  /** v13: las horas por día de cada plantilla si no son las del plan (la ventana a 5 h cuando el bloque de 12:00 a 14:00 rinde 5 h netas). */
+  plantillas?: Record<Plantilla, { lv: number; finde: number }>;
 }
+
+/** v13 · qué plantilla rige un día según el plan sin corrimientos: la de proyecto en un bloque de proyecto; la de ventana en el resto. */
+const tramosPlantilla = (() => {
+  let t: { inicio: string; fin: string; p: Plantilla }[] | null = null;
+  return () => (t ??= PLAN_EXT.bloques.filter((b) => b.fechas).map((b) => ({ inicio: b.fechas!.inicio, fin: b.fechas!.fin, p: (b.tipo === 'proyecto' ? 'proyecto' : 'ventana') as Plantilla })));
+})();
+export function plantillaDe(fecha: string): Plantilla {
+  return tramosPlantilla().find((t) => t.inicio <= fecha && fecha <= t.fin)?.p ?? 'proyecto';
+}
+/** v13 · las horas netas de la principal que da una plantilla un día (lunes a viernes o fin de semana). */
+export const horasPlantilla = (p: Plantilla, fecha: string, tabla: Record<Plantilla, { lv: number; finde: number }> | null = PLANTILLAS) =>
+  tabla ? tabla[p][esFinde(fecha) ? 'finde' : 'lv'] : 0;
 
 const esFinde = (f: string) => { const d = parseDate(f).getDay(); return d === 0 || d === 6; };
 const lunesDe = (f: string) => addDays(f, -((parseDate(f).getDay() + 6) % 7));
@@ -76,10 +95,19 @@ export function horasDelDia(f: string, c: CfgCapacidad): number {
   if (real != null && c.hoy && f < c.hoy) return real;
   const antes = c.antesTrabajo === undefined ? HORAS_ANTES_TRABAJO : c.antesTrabajo;
   const fin = esFinde(f);
+  // v13: la plantilla del día (proyecto o ventana) en horas netas de la principal. Las 2 h del bloque de fondo ya están adentro de la
+  // plantilla y no se descuentan; vuelven a la principal si no corre ninguna pista de fondo. Las extras del plan (Alawys v0.1) salen de la principal.
+  const tabla = c.plantillas ?? PLANTILLAS;
+  if (tabla && c.antesTrabajo === undefined) {
+    const neto = horasPlantilla((c.plantillaEn ?? plantillaDe)(f), f, tabla);
+    if (c.sinFondo) return neto + HORAS_BLOQUE_FONDO;
+    const devueltas = pistasActivas(f, c.pausadas).length ? 0 : HORAS_BLOQUE_FONDO;
+    return Math.max(0, neto - horasExtras(f) + devueltas);
+  }
   // v12.1: 10 h de lunes a viernes y 11 el fin de semana, todo el plan (sin trabajo nuevo).
   if (HORAS_LV != null && HORAS_FINDE != null && c.antesTrabajo === undefined) {
     const bruto = fin ? HORAS_FINDE : HORAS_LV;
-    return c.sinFondo ? bruto : Math.max(0, bruto - horasDeFondo(f, c.pausadas));
+    return c.sinFondo ? bruto : Math.max(0, bruto - pistasActivas(f, c.pausadas).length - horasExtras(f));
   }
   if (f < c.inicioTrabajo && antes != null) return antes;
   if (f < addDays(c.t0, 7)) return HORAS_SEMANA_PLAN / 7;
@@ -89,7 +117,7 @@ export function horasDelDia(f: string, c: CfgCapacidad): number {
 
 /** v12.4 · el foco de una semana (lunes a domingo) repartido: lo que queda para la principal y lo que se llevan las pistas de fondo. */
 export interface SemanaCapacidad {
-  /** El foco bruto de la semana (72 h, menos los días libres fijos). */
+  /** El foco bruto de la semana: lo de la principal más el bloque de fondo (v13: 56,5 h en una semana de proyecto, 45,5 en una de ventana), menos los días libres. */
   foco: number;
   principal: number;
   secundaria: number;
@@ -101,19 +129,18 @@ export interface SemanaCapacidad {
   diasComercial: number;
 }
 
-export function capacidadSemana(lunes: string, pausadas: readonly PistaFondo[] = []): SemanaCapacidad {
+export function capacidadSemana(lunes: string, pausadas: readonly PistaFondo[] = [], c: Pick<CfgCapacidad, 'plantillaEn' | 'plantillas'> = {}): SemanaCapacidad {
   const out: SemanaCapacidad = { foco: 0, principal: 0, secundaria: 0, comercial: 0, extras: 0, diasSecundaria: 0, diasComercial: 0 };
   for (let i = 0; i < 7; i++) {
     const f = addDays(lunes, i);
     if (esDiaLibre(f)) continue;
-    const bruto = esFinde(f) ? HORAS_FINDE ?? 11 : HORAS_LV ?? 10;
     const pistas = pistasActivas(f, pausadas);
-    const sec = pistas.includes('secundaria') ? 1 : 0;
-    const com = pistas.includes('comercial') ? 1 : 0;
-    const extras = horasDeFondo(f, pausadas) - sec - com;
-    out.foco += bruto; out.secundaria += sec; out.comercial += com; out.extras += extras;
-    out.diasSecundaria += sec; out.diasComercial += com;
-    out.principal += Math.max(0, bruto - sec - com - extras);
+    const por = horasPorPista(f, pausadas);
+    const extras = horasExtras(f);
+    const neto = horasPlantilla((c.plantillaEn ?? plantillaDe)(f), f, c.plantillas ?? PLANTILLAS);
+    out.foco += neto + HORAS_BLOQUE_FONDO; out.secundaria += por.secundaria; out.comercial += por.comercial; out.extras += extras;
+    out.diasSecundaria += pistas.includes('secundaria') ? 1 : 0; out.diasComercial += pistas.includes('comercial') ? 1 : 0;
+    out.principal += Math.max(0, neto - extras + (pistas.length ? 0 : HORAS_BLOQUE_FONDO));
   }
   return out;
 }
