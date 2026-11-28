@@ -1,7 +1,7 @@
 import { puertaBloqueando } from '../data/puertas';
 import { planPropio, setRutinasPropias } from '../data/rutinas-propias';
 import { rutinaParaFecha } from '../data/motor-rutinas';
-import { migrarPlanV12, migrarPlanV124, migrarStudyV12 } from './migrar-v12';
+import { migrarPlanV12, migrarPlanV124, migrarStudyV12, migrarV13 } from './migrar-v12';
 import { papersDelDia, temaDelPost, tesisDePaper } from '../data/papers';
 import { T0_PLAN } from '../data/plan';
 import { INICIO_TRABAJO_DIAS, plantillaDeTipo } from '../data/capacidad';
@@ -90,8 +90,11 @@ export function migrate(parsed: any): State {
   if (settings && settings.plan?.modo === undefined) ({ settings, plan } = aplicarIntensiva(settings, plan, settings.startDate || T0_PLAN));
   // v12.1: aditiva (certs de la v7 a sus ids nuevos, papers y el mazo de LLM); no borra nada.
   plan = migrarPlanV124(migrarPlanV12(plan), dateKey());
+  // v13: el plan de un año (corrimientos limpios, peso objetivo 80 kg y la semana de entreno nueva), con respaldo para deshacerlo.
+  const v13 = migrarV13(plan, train, dateKey());
+  plan = v13.plan;
   const studyV12 = settings ? migrarStudyV12(study, dateKey()) : study;
-  return { ...empty(), ...parsed, settings, study: studyV12, train, ruta, plan, estudioRuta: { ...emptyEstudioRuta(), ...(parsed.estudioRuta ?? {}) }, idiomas: { enlaces: {}, ...(parsed.idiomas ?? {}) }, clipping: migrarClipping(parsed.clipping), profile: migrarPerfil({ seals: {}, seen: Object.keys(parsed.profile?.seals ?? {}), ...(parsed.profile ?? {}) }), goals: migrateGoals(goals ?? seedGoals(parsed.settings?.startDate ?? dateKey())) };
+  return { ...empty(), ...parsed, settings, study: studyV12, train: v13.train, ruta, plan, estudioRuta: { ...emptyEstudioRuta(), ...(parsed.estudioRuta ?? {}) }, idiomas: { enlaces: {}, ...(parsed.idiomas ?? {}) }, clipping: migrarClipping(parsed.clipping), profile: migrarPerfil({ seals: {}, seen: Object.keys(parsed.profile?.seals ?? {}), ...(parsed.profile ?? {}) }), goals: migrateGoals(goals ?? seedGoals(parsed.settings?.startDate ?? dateKey())) };
 }
 
 let state: State = load();

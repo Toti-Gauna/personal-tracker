@@ -480,9 +480,9 @@ const V13 = {
     reglas: ['Public information only', 'No scraping or probing', 'No their code or logos', 'Label "concepto no oficial"', 'Never publish with their brand without permission'],
   },
   recordatorios: [
-    { id: 'v13-peso-q1', fecha: '2027-02-21', texto: 'Weight checkpoint on 28 Feb: 97 kg' },
-    { id: 'v13-peso-q2', fecha: '2027-05-24', texto: 'Weight checkpoint on 31 May: 84 kg' },
-    { id: 'v13-peso-q3', fecha: '2027-06-23', texto: 'Weight checkpoint on 30 Jun: 80 kg' },
+    { id: 'v13-peso-q1', fecha: '2027-02-28', texto: 'Weight checkpoint: 97 kg' },
+    { id: 'v13-peso-q2', fecha: '2027-05-31', texto: 'Weight checkpoint: 84 kg' },
+    { id: 'v13-peso-q3', fecha: '2027-06-30', texto: 'Weight checkpoint: 80 kg' },
     { id: 'v13-ventana-3s', fecha: '2027-01-13', texto: 'Three weeks of window template: how many net hours does each block really give? (decide 4.5 or 5 h/day)' },
     { id: 'v13-oferta-1', fecha: '2027-05-31', texto: 'First-offer check: did you get an offer before 31 May?' },
     { id: 'v13-oferta-2', fecha: '2027-08-31', texto: 'Signed-offer check: signed contract of USD 3–5k before 31 Aug?' },
