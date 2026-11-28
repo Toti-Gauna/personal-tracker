@@ -203,7 +203,7 @@ export interface Plantilla { id: string; nombre: string; grupo: 'v12' | 'archiva
 
 /** Las plantillas: las rutinas de v12.1 (el modo intensivo) y las archivadas (las de antes, con trabajo, día libre y la de las 08:00). */
 export const PLANTILLAS: Plantilla[] = [
-  ...Object.entries(ROUTINES_FILE.dayRoutines).map(([k, d]) => ({ id: `plantilla:${k}`, nombre: d.label, grupo: (k.startsWith('busqueda-intensiva') ? 'v12' : 'archivada') as Plantilla['grupo'], bloques: d.blocks })),
+  ...Object.entries(ROUTINES_FILE.dayRoutines).map(([k, d]) => ({ id: `plantilla:${k}`, nombre: d.label, grupo: (k.startsWith('busqueda-intensiva') || k.startsWith('semana-') ? 'v12' : 'archivada') as Plantilla['grupo'], bloques: d.blocks })),
   { id: 'plantilla:tarde', nombre: ROUTINES_FILE.tarde.label, grupo: 'archivada' as const, bloques: ROUTINES_FILE.tarde.blocks },
 ].sort((a, b) => (a.grupo === b.grupo ? 0 : a.grupo === 'v12' ? -1 : 1));
 

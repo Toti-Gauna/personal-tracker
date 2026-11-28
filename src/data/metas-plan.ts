@@ -3,11 +3,11 @@
  * editar); mes y semana se generan desde el plan para cualquier fecha y el usuario los confirma,
  * los cambia o los borra. Nada se carga 18 meses antes: todo se calcula al abrir el período.
  */
-import { HORAS_ANTES_TRABAJO, HORAS_FINDE, HORAS_LV, horasPorSemana } from './capacidad';
+import { HORAS_ANTES_TRABAJO, HORAS_FINDE, HORAS_LV, PLANTILLAS, horasDelDia, horasPorSemana, plantillaDeTipo } from './capacidad';
 import { fondoParaRutina } from './pistas-dia';
 import { PLAN_EXT } from './plan-extendido';
 import { horasPropiasDia } from './rutinas-propias';
-import { ajustarDia, domingoDe, planRoutine, type DayType } from './routines';
+import { ajustarDia, planRoutine, routineFor, type DayType } from './routines';
 import { IDIOMAS, IDIOMAS_ARCHIVADO, calendarioIdiomas } from './idiomas';
 import { clippingActivo } from './clipping-activo';
 import { mesClipEn, mesDe as mesClipDe, planEntre } from './clipping';
@@ -209,16 +209,23 @@ export function horasRutinaDia(fecha: string, t0 = T0_PLAN): Partial<Record<Rama
   const propia = horasPropiasDia(fecha);
   if (propia) return propia;
   const iso = ((parseDate(fecha).getDay() + 6) % 7) + 1;
-  const t: DayType = iso <= 5 ? 'busqueda-intensiva' : iso === 6 ? 'busqueda-intensiva-finde' : domingoDe('busqueda-intensiva-finde');
   const act = tramoActivo(fecha, t0);
+  // v13: la semana de proyecto o la de ventana, según lo que hace la principal ese día.
+  const t: DayType = routineFor(fecha, { plantilla: plantillaDeTipo(act.tipo) });
   const dia = ajustarDia(planRoutine(t, 'completo'), {
+    diaIso: iso,
     // v12.4: la hora de cada pista de fondo sin nada activo vuelve al bloque 2 de la principal (y en una pausa fija, las dos).
     fondo: fondoParaRutina(fecha),
     ...(act.tipo === 'ventana' ? { ventana: act.id } : { activo: { id: act.id, tipo: act.tipo, nombre: act.nombre } }),
     ...(iso === 2 || iso === 4 ? { postDelDia: true } : {}),
   });
   const out: Partial<Record<RamaOMain, number>> = {};
-  for (const p of dia) if (p.block.rama) out[p.block.rama] = (out[p.block.rama] ?? 0) + p.min / 60;
+  // v13: los bloques de la principal suman más que las horas netas de la plantilla (5,5 h de 6; 4,5 h de 5): se reparten en proporción.
+  // Un día libre fijo vale 0 y las extras (Alawys v0.1) salen de la principal.
+  const bruto = dia.filter((p) => /^prog/.test(p.block.id)).reduce((x, p) => x + p.min / 60, 0);
+  const neto = horasDelDia(fecha, { t0: PLAN_EXT.t0, inicioTrabajo: '2126-10-23' });
+  const k = bruto > 0 && PLANTILLAS ? neto / bruto : 1;
+  for (const p of dia) if (p.block.rama) out[p.block.rama] = (out[p.block.rama] ?? 0) + (p.min / 60) * (/^prog/.test(p.block.id) ? k : 1);
   return out;
 }
 /** Las horas por rama entre dos fechas (inclusive), redondeadas a media hora. */

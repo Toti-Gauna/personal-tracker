@@ -1390,6 +1390,1286 @@
      ]
     }
    ]
+  },
+  "semana-proyecto": {
+   "label": "Lunes a viernes · semana de proyecto",
+   "reemplaza": "weekday",
+   "plantilla": "proyecto",
+   "wake": {
+    "completo": "05:00",
+    "corto": "06:00"
+   },
+   "blocks": [
+    {
+     "id": "rutina",
+     "label": "Despertar, cambiarse y necesidades",
+     "short": "la rutina",
+     "start": "05:00",
+     "end": "05:30",
+     "area": "rutina",
+     "kind": "flex",
+     "focus": false,
+     "rama": "main",
+     "tasks": [
+      "Agua y cama hecha",
+      "Movilidad 10 min"
+     ]
+    },
+    {
+     "id": "prog",
+     "label": "Bloque 1 · deep focus",
+     "short": "el bloque 1",
+     "start": "05:30",
+     "end": "08:30",
+     "area": "ing",
+     "kind": "flex",
+     "focus": true,
+     "rama": "programacion",
+     "tasks": [
+      "Lo del día del bloque activo"
+     ]
+    },
+    {
+     "id": "abi",
+     "label": "Abi + correr o caminar",
+     "short": "Abi",
+     "start": "08:30",
+     "end": "10:00",
+     "area": "salud",
+     "kind": "fixed",
+     "focus": false,
+     "rama": "salud",
+     "tasks": [
+      "Correr o caminar (según el día)",
+      "Ducha",
+      "Audio de recall pasivo"
+     ]
+    },
+    {
+     "id": "trabajo",
+     "label": "Tsoft · pomodoro 1 h 40 / 20",
+     "short": "el trabajo",
+     "start": "10:00",
+     "end": "12:00",
+     "area": "economia",
+     "kind": "fixed",
+     "focus": true,
+     "tasks": [
+      "Tarea principal del trabajo",
+      "Pomodoro de 1 h 40 y pausa de 20 min"
+     ]
+    },
+    {
+     "id": "prog-tarde",
+     "label": "Bloque 2 · deep focus",
+     "short": "el bloque 2",
+     "start": "12:00",
+     "end": "15:00",
+     "area": "ing",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "programacion",
+     "tasks": [
+      "Construir: el lote o el capítulo del día",
+      "PR review"
+     ]
+    },
+    {
+     "id": "fondo-sec",
+     "label": "Secundaria · revisión",
+     "short": "la secundaria",
+     "start": "15:00",
+     "end": "16:00",
+     "area": "ing",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "main",
+     "tasks": [
+      "Revisar lo que construyó Claude Code en la app secundaria",
+      "Arreglar lo que haga falta"
+     ]
+    },
+    {
+     "id": "fondo-com",
+     "label": "Comercial · build o venta",
+     "short": "el slot comercial",
+     "start": "16:00",
+     "end": "17:00",
+     "area": "ing",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "main",
+     "tasks": [
+      "Revisar lo que construyó Claude Code en el slot comercial",
+      "Arreglar o salir a vender, según la fase"
+     ]
+    },
+    {
+     "id": "busqueda",
+     "label": "Búsqueda laboral",
+     "short": "la búsqueda",
+     "start": "17:00",
+     "end": "18:00",
+     "area": "rutina",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "trabajo",
+     "tasks": [
+      "20 min: postulaciones",
+      "20 min: emails y mensajes",
+      "20 min: post de mañana"
+     ]
+    },
+    {
+     "id": "entreno",
+     "label": "Entrenamiento",
+     "short": "el entreno",
+     "start": "18:00",
+     "end": "21:00",
+     "area": "salud",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "salud",
+     "tasks": [
+      "Ir al gimnasio y volver",
+      "Entrenar: la rutina del día",
+      "Estirar"
+     ]
+    },
+    {
+     "id": "recall",
+     "label": "Trazo recall (incl. 20 LLM concepts)",
+     "short": "trazo recall (incl. 20 llm concepts)",
+     "start": "21:00",
+     "end": "21:20",
+     "area": "rutina",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "main",
+     "tasks": [
+      "Cold recall y active recall de lo que pasó la tesis",
+      "Tarjetas vencidas",
+      "20 LLM concepts (~5 min)"
+     ]
+    },
+    {
+     "id": "anki",
+     "label": "Anki",
+     "short": "anki",
+     "start": "21:20",
+     "end": "21:35",
+     "area": "ing",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "matematica",
+     "tasks": [
+      "Mazo de matemática del libro en curso"
+     ]
+    },
+    {
+     "id": "ingles",
+     "label": "2-min English + learning.md",
+     "short": "2-min english + learning.md",
+     "start": "21:35",
+     "end": "21:50",
+     "area": "ing",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "ingles",
+     "tasks": [
+      "Explicar en inglés en 2 minutos lo que hiciste",
+      "Anotar en learning.md"
+     ]
+    },
+    {
+     "id": "leer",
+     "label": "Read tomorrow's lesson",
+     "short": "read tomorrow's lesson",
+     "start": "21:50",
+     "end": "22:00",
+     "area": "rutina",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "main",
+     "tasks": [
+      "Leer la lección de mañana"
+     ]
+    },
+    {
+     "id": "sueno",
+     "label": "Dormir a las 22:00",
+     "short": "dormir",
+     "start": "22:00",
+     "end": "05:00",
+     "area": "rutina",
+     "kind": "fixed",
+     "focus": false,
+     "rama": "salud",
+     "tasks": [
+      "En la cama a las 22:00"
+     ]
+    }
+   ]
+  },
+  "semana-proyecto-finde": {
+   "label": "Sábado · semana de proyecto",
+   "reemplaza": "weekend",
+   "plantilla": "proyecto",
+   "wake": {
+    "completo": "05:00",
+    "corto": "06:00"
+   },
+   "blocks": [
+    {
+     "id": "rutina",
+     "label": "Despertar, cambiarse y necesidades",
+     "short": "la rutina",
+     "start": "05:00",
+     "end": "05:30",
+     "area": "rutina",
+     "kind": "flex",
+     "focus": false,
+     "rama": "main",
+     "tasks": [
+      "Agua y cama hecha",
+      "Movilidad 10 min"
+     ]
+    },
+    {
+     "id": "prog",
+     "label": "Bloque 1 · deep focus",
+     "short": "el bloque 1",
+     "start": "05:30",
+     "end": "08:30",
+     "area": "ing",
+     "kind": "flex",
+     "focus": true,
+     "rama": "programacion",
+     "tasks": [
+      "Lo del día del bloque activo"
+     ]
+    },
+    {
+     "id": "abi",
+     "label": "Abi + caminata",
+     "short": "Abi",
+     "start": "08:30",
+     "end": "10:00",
+     "area": "salud",
+     "kind": "fixed",
+     "focus": false,
+     "rama": "salud",
+     "tasks": [
+      "Caminata",
+      "Ducha",
+      "Audio de recall pasivo"
+     ]
+    },
+    {
+     "id": "prog-2",
+     "label": "Bloque 2 · deep focus",
+     "short": "el bloque 2",
+     "start": "10:00",
+     "end": "15:00",
+     "area": "ing",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "programacion",
+     "tasks": [
+      "Construir: el lote o el capítulo del día",
+      "PR review"
+     ]
+    },
+    {
+     "id": "fondo-sec",
+     "label": "Secundaria · revisión",
+     "short": "la secundaria",
+     "start": "15:00",
+     "end": "16:00",
+     "area": "ing",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "main",
+     "tasks": [
+      "Revisar lo que construyó Claude Code en la app secundaria",
+      "Arreglar lo que haga falta"
+     ]
+    },
+    {
+     "id": "fondo-com",
+     "label": "Comercial · build o venta",
+     "short": "el slot comercial",
+     "start": "16:00",
+     "end": "17:00",
+     "area": "ing",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "main",
+     "tasks": [
+      "Revisar lo que construyó Claude Code en el slot comercial",
+      "Arreglar o salir a vender, según la fase"
+     ]
+    },
+    {
+     "id": "cierre",
+     "label": "Amigos y familia",
+     "short": "amigos y familia",
+     "start": "17:00",
+     "end": "21:00",
+     "area": "rutina",
+     "kind": "fixed",
+     "focus": false,
+     "rama": "main",
+     "tasks": [
+      "Tiempo con amigos y familia"
+     ]
+    },
+    {
+     "id": "recall",
+     "label": "Trazo recall (incl. 20 LLM concepts)",
+     "short": "trazo recall (incl. 20 llm concepts)",
+     "start": "21:00",
+     "end": "21:20",
+     "area": "rutina",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "main",
+     "tasks": [
+      "Cold recall y active recall de lo que pasó la tesis",
+      "Tarjetas vencidas",
+      "20 LLM concepts (~5 min)"
+     ]
+    },
+    {
+     "id": "anki",
+     "label": "Anki",
+     "short": "anki",
+     "start": "21:20",
+     "end": "21:35",
+     "area": "ing",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "matematica",
+     "tasks": [
+      "Mazo de matemática del libro en curso"
+     ]
+    },
+    {
+     "id": "ingles",
+     "label": "2-min English + learning.md",
+     "short": "2-min english + learning.md",
+     "start": "21:35",
+     "end": "21:50",
+     "area": "ing",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "ingles",
+     "tasks": [
+      "Explicar en inglés en 2 minutos lo que hiciste",
+      "Anotar en learning.md"
+     ]
+    },
+    {
+     "id": "leer",
+     "label": "Read tomorrow's lesson",
+     "short": "read tomorrow's lesson",
+     "start": "21:50",
+     "end": "22:00",
+     "area": "rutina",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "main",
+     "tasks": [
+      "Leer la lección de mañana"
+     ]
+    },
+    {
+     "id": "sueno",
+     "label": "Dormir a las 22:00",
+     "short": "dormir",
+     "start": "22:00",
+     "end": "05:00",
+     "area": "rutina",
+     "kind": "fixed",
+     "focus": false,
+     "rama": "salud",
+     "tasks": [
+      "En la cama a las 22:00"
+     ]
+    }
+   ]
+  },
+  "semana-proyecto-domingo": {
+   "label": "Domingo · semana de proyecto",
+   "reemplaza": "weekend",
+   "plantilla": "proyecto",
+   "soloDias": [
+    7
+   ],
+   "wake": {
+    "completo": "05:00",
+    "corto": "06:00"
+   },
+   "blocks": [
+    {
+     "id": "rutina",
+     "label": "Despertar, cambiarse y necesidades",
+     "short": "la rutina",
+     "start": "05:00",
+     "end": "05:30",
+     "area": "rutina",
+     "kind": "flex",
+     "focus": false,
+     "rama": "main",
+     "tasks": [
+      "Agua y cama hecha",
+      "Movilidad 10 min"
+     ]
+    },
+    {
+     "id": "prog",
+     "label": "Bloque 1 · deep focus",
+     "short": "el bloque 1",
+     "start": "05:30",
+     "end": "08:30",
+     "area": "ing",
+     "kind": "flex",
+     "focus": true,
+     "rama": "programacion",
+     "tasks": [
+      "Lo del día del bloque activo"
+     ]
+    },
+    {
+     "id": "abi",
+     "label": "Abi + caminata",
+     "short": "Abi",
+     "start": "08:30",
+     "end": "10:00",
+     "area": "salud",
+     "kind": "fixed",
+     "focus": false,
+     "rama": "salud",
+     "tasks": [
+      "Caminata",
+      "Ducha",
+      "Audio de recall pasivo"
+     ]
+    },
+    {
+     "id": "prog-2",
+     "label": "Bloque 2 · deep focus",
+     "short": "el bloque 2",
+     "start": "10:00",
+     "end": "15:00",
+     "area": "ing",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "programacion",
+     "tasks": [
+      "Construir: el lote o el capítulo del día",
+      "PR review"
+     ]
+    },
+    {
+     "id": "fondo-sec",
+     "label": "Secundaria · revisión",
+     "short": "la secundaria",
+     "start": "15:00",
+     "end": "16:00",
+     "area": "ing",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "main",
+     "tasks": [
+      "Revisar lo que construyó Claude Code en la app secundaria",
+      "Arreglar lo que haga falta"
+     ]
+    },
+    {
+     "id": "fondo-com",
+     "label": "Comercial · build o venta",
+     "short": "el slot comercial",
+     "start": "16:00",
+     "end": "17:00",
+     "area": "ing",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "main",
+     "tasks": [
+      "Revisar lo que construyó Claude Code en el slot comercial",
+      "Arreglar o salir a vender, según la fase"
+     ]
+    },
+    {
+     "id": "cierre",
+     "label": "Amigos y familia",
+     "short": "amigos y familia",
+     "start": "17:00",
+     "end": "20:30",
+     "area": "rutina",
+     "kind": "fixed",
+     "focus": false,
+     "rama": "main",
+     "tasks": [
+      "Tiempo con amigos y familia"
+     ]
+    },
+    {
+     "id": "revision",
+     "label": "Weekly review",
+     "short": "weekly review",
+     "start": "20:30",
+     "end": "21:00",
+     "area": "rutina",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "main",
+     "tasks": [
+      "Horas por pista y tiempo de revisión contra la meta",
+      "Videos de la semana (meta: 2)",
+      "Peso del domingo",
+      "Uso de Claude (%)",
+      "Comprehension debt",
+      "english.md",
+      "Reservas de exámenes"
+     ]
+    },
+    {
+     "id": "recall",
+     "label": "Trazo recall (incl. 20 LLM concepts)",
+     "short": "trazo recall (incl. 20 llm concepts)",
+     "start": "21:00",
+     "end": "21:20",
+     "area": "rutina",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "main",
+     "tasks": [
+      "Cold recall y active recall de lo que pasó la tesis",
+      "Tarjetas vencidas",
+      "20 LLM concepts (~5 min)"
+     ]
+    },
+    {
+     "id": "anki",
+     "label": "Anki",
+     "short": "anki",
+     "start": "21:20",
+     "end": "21:35",
+     "area": "ing",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "matematica",
+     "tasks": [
+      "Mazo de matemática del libro en curso"
+     ]
+    },
+    {
+     "id": "ingles",
+     "label": "2-min English + learning.md",
+     "short": "2-min english + learning.md",
+     "start": "21:35",
+     "end": "21:50",
+     "area": "ing",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "ingles",
+     "tasks": [
+      "Explicar en inglés en 2 minutos lo que hiciste",
+      "Anotar en learning.md"
+     ]
+    },
+    {
+     "id": "leer",
+     "label": "Read tomorrow's lesson",
+     "short": "read tomorrow's lesson",
+     "start": "21:50",
+     "end": "22:00",
+     "area": "rutina",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "main",
+     "tasks": [
+      "Leer la lección de mañana"
+     ]
+    },
+    {
+     "id": "sueno",
+     "label": "Dormir a las 22:00",
+     "short": "dormir",
+     "start": "22:00",
+     "end": "05:00",
+     "area": "rutina",
+     "kind": "fixed",
+     "focus": false,
+     "rama": "salud",
+     "tasks": [
+      "En la cama a las 22:00"
+     ]
+    }
+   ]
+  },
+  "semana-ventana": {
+   "label": "Lunes a viernes · semana de ventana",
+   "reemplaza": "weekday",
+   "plantilla": "ventana",
+   "wake": {
+    "completo": "05:00",
+    "corto": "06:00"
+   },
+   "blocks": [
+    {
+     "id": "rutina",
+     "label": "Despertar, cambiarse y necesidades",
+     "short": "la rutina",
+     "start": "05:00",
+     "end": "05:30",
+     "area": "rutina",
+     "kind": "flex",
+     "focus": false,
+     "rama": "main",
+     "tasks": [
+      "Agua y cama hecha",
+      "Movilidad 10 min"
+     ]
+    },
+    {
+     "id": "prog",
+     "label": "Bloque 1 · deep focus",
+     "short": "el bloque 1",
+     "start": "05:30",
+     "end": "08:30",
+     "area": "ing",
+     "kind": "flex",
+     "focus": true,
+     "rama": "programacion",
+     "tasks": [
+      "Lo del día del bloque activo"
+     ]
+    },
+    {
+     "id": "abi",
+     "label": "Abi + correr o caminar",
+     "short": "Abi",
+     "start": "08:30",
+     "end": "10:00",
+     "area": "salud",
+     "kind": "fixed",
+     "focus": false,
+     "rama": "salud",
+     "tasks": [
+      "Correr o caminar (según el día)",
+      "Ducha",
+      "Audio de recall pasivo"
+     ]
+    },
+    {
+     "id": "trabajo",
+     "label": "Tsoft · pomodoro 1 h 40 / 20",
+     "short": "el trabajo",
+     "start": "10:00",
+     "end": "12:00",
+     "area": "economia",
+     "kind": "fixed",
+     "focus": true,
+     "tasks": [
+      "Tarea principal del trabajo",
+      "Pomodoro de 1 h 40 y pausa de 20 min"
+     ]
+    },
+    {
+     "id": "prog-tarde",
+     "label": "Bloque 2 · deep focus",
+     "short": "el bloque 2",
+     "start": "12:00",
+     "end": "14:00",
+     "area": "ing",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "programacion",
+     "tasks": [
+      "El bloque de hoy: lo del plan de estudio",
+      "Limpiar la casa (~30 min)"
+     ]
+    },
+    {
+     "id": "fondo-sec",
+     "label": "Secundaria · revisión",
+     "short": "la secundaria",
+     "start": "14:00",
+     "end": "15:00",
+     "area": "ing",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "main",
+     "tasks": [
+      "Revisar lo que construyó Claude Code en la app secundaria",
+      "Arreglar lo que haga falta"
+     ]
+    },
+    {
+     "id": "fondo-com",
+     "label": "Comercial · build o venta",
+     "short": "el slot comercial",
+     "start": "15:00",
+     "end": "16:00",
+     "area": "ing",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "main",
+     "tasks": [
+      "Revisar lo que construyó Claude Code en el slot comercial",
+      "Arreglar o salir a vender, según la fase"
+     ]
+    },
+    {
+     "id": "busqueda",
+     "label": "Búsqueda laboral",
+     "short": "la búsqueda",
+     "start": "16:00",
+     "end": "17:00",
+     "area": "rutina",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "trabajo",
+     "tasks": [
+      "20 min: CVs",
+      "20 min: emails y mensajes",
+      "20 min: preparar el post"
+     ]
+    },
+    {
+     "id": "videos",
+     "label": "Videos · grabar",
+     "short": "los videos",
+     "start": "17:00",
+     "end": "18:00",
+     "area": "rutina",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "trabajo",
+     "tasks": [
+      "Grabar el video del día"
+     ]
+    },
+    {
+     "id": "entreno",
+     "label": "Entrenamiento",
+     "short": "el entreno",
+     "start": "18:00",
+     "end": "21:00",
+     "area": "salud",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "salud",
+     "tasks": [
+      "Ir al gimnasio y volver",
+      "Entrenar: la rutina del día",
+      "Estirar"
+     ]
+    },
+    {
+     "id": "recall",
+     "label": "Trazo recall (incl. 20 LLM concepts)",
+     "short": "trazo recall (incl. 20 llm concepts)",
+     "start": "21:00",
+     "end": "21:20",
+     "area": "rutina",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "main",
+     "tasks": [
+      "Cold recall y active recall de lo que pasó la tesis",
+      "Tarjetas vencidas",
+      "20 LLM concepts (~5 min)"
+     ]
+    },
+    {
+     "id": "anki",
+     "label": "Anki",
+     "short": "anki",
+     "start": "21:20",
+     "end": "21:35",
+     "area": "ing",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "matematica",
+     "tasks": [
+      "Mazo de matemática del libro en curso"
+     ]
+    },
+    {
+     "id": "ingles",
+     "label": "2-min English + learning.md",
+     "short": "2-min english + learning.md",
+     "start": "21:35",
+     "end": "21:50",
+     "area": "ing",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "ingles",
+     "tasks": [
+      "Explicar en inglés en 2 minutos lo que hiciste",
+      "Anotar en learning.md"
+     ]
+    },
+    {
+     "id": "leer",
+     "label": "Read tomorrow's lesson",
+     "short": "read tomorrow's lesson",
+     "start": "21:50",
+     "end": "22:00",
+     "area": "rutina",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "main",
+     "tasks": [
+      "Leer la lección de mañana"
+     ]
+    },
+    {
+     "id": "sueno",
+     "label": "Dormir a las 22:00",
+     "short": "dormir",
+     "start": "22:00",
+     "end": "05:00",
+     "area": "rutina",
+     "kind": "fixed",
+     "focus": false,
+     "rama": "salud",
+     "tasks": [
+      "En la cama a las 22:00"
+     ]
+    }
+   ]
+  },
+  "semana-ventana-finde": {
+   "label": "Sábado · semana de ventana",
+   "reemplaza": "weekend",
+   "plantilla": "ventana",
+   "wake": {
+    "completo": "05:00",
+    "corto": "06:00"
+   },
+   "blocks": [
+    {
+     "id": "rutina",
+     "label": "Despertar, cambiarse y necesidades",
+     "short": "la rutina",
+     "start": "05:00",
+     "end": "05:30",
+     "area": "rutina",
+     "kind": "flex",
+     "focus": false,
+     "rama": "main",
+     "tasks": [
+      "Agua y cama hecha",
+      "Movilidad 10 min"
+     ]
+    },
+    {
+     "id": "prog",
+     "label": "Bloque 1 · deep focus",
+     "short": "el bloque 1",
+     "start": "05:30",
+     "end": "08:30",
+     "area": "ing",
+     "kind": "flex",
+     "focus": true,
+     "rama": "programacion",
+     "tasks": [
+      "Lo del día del bloque activo"
+     ]
+    },
+    {
+     "id": "abi",
+     "label": "Abi + caminata",
+     "short": "Abi",
+     "start": "08:30",
+     "end": "10:00",
+     "area": "salud",
+     "kind": "fixed",
+     "focus": false,
+     "rama": "salud",
+     "tasks": [
+      "Caminata",
+      "Ducha",
+      "Audio de recall pasivo"
+     ]
+    },
+    {
+     "id": "prog-2",
+     "label": "Bloque 2 · deep focus",
+     "short": "el bloque 2",
+     "start": "10:00",
+     "end": "12:00",
+     "area": "ing",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "programacion",
+     "tasks": [
+      "El bloque de hoy: lo del plan de estudio"
+     ]
+    },
+    {
+     "id": "videos",
+     "label": "Videos · grabar, editar, subir y corregir",
+     "short": "los videos",
+     "start": "12:00",
+     "end": "15:00",
+     "area": "rutina",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "trabajo",
+     "tasks": [
+      "Grabar y editar con Claude y Clip Studio",
+      "Subir y corregir"
+     ]
+    },
+    {
+     "id": "fondo-sec",
+     "label": "Secundaria · revisión",
+     "short": "la secundaria",
+     "start": "15:00",
+     "end": "16:00",
+     "area": "ing",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "main",
+     "tasks": [
+      "Revisar lo que construyó Claude Code en la app secundaria",
+      "Arreglar lo que haga falta"
+     ]
+    },
+    {
+     "id": "fondo-com",
+     "label": "Comercial · build o venta",
+     "short": "el slot comercial",
+     "start": "16:00",
+     "end": "17:00",
+     "area": "ing",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "main",
+     "tasks": [
+      "Revisar lo que construyó Claude Code en el slot comercial",
+      "Arreglar o salir a vender, según la fase"
+     ]
+    },
+    {
+     "id": "cierre",
+     "label": "Amigos y familia",
+     "short": "amigos y familia",
+     "start": "17:00",
+     "end": "21:00",
+     "area": "rutina",
+     "kind": "fixed",
+     "focus": false,
+     "rama": "main",
+     "tasks": [
+      "Tiempo con amigos y familia"
+     ]
+    },
+    {
+     "id": "recall",
+     "label": "Trazo recall (incl. 20 LLM concepts)",
+     "short": "trazo recall (incl. 20 llm concepts)",
+     "start": "21:00",
+     "end": "21:20",
+     "area": "rutina",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "main",
+     "tasks": [
+      "Cold recall y active recall de lo que pasó la tesis",
+      "Tarjetas vencidas",
+      "20 LLM concepts (~5 min)"
+     ]
+    },
+    {
+     "id": "anki",
+     "label": "Anki",
+     "short": "anki",
+     "start": "21:20",
+     "end": "21:35",
+     "area": "ing",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "matematica",
+     "tasks": [
+      "Mazo de matemática del libro en curso"
+     ]
+    },
+    {
+     "id": "ingles",
+     "label": "2-min English + learning.md",
+     "short": "2-min english + learning.md",
+     "start": "21:35",
+     "end": "21:50",
+     "area": "ing",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "ingles",
+     "tasks": [
+      "Explicar en inglés en 2 minutos lo que hiciste",
+      "Anotar en learning.md"
+     ]
+    },
+    {
+     "id": "leer",
+     "label": "Read tomorrow's lesson",
+     "short": "read tomorrow's lesson",
+     "start": "21:50",
+     "end": "22:00",
+     "area": "rutina",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "main",
+     "tasks": [
+      "Leer la lección de mañana"
+     ]
+    },
+    {
+     "id": "sueno",
+     "label": "Dormir a las 22:00",
+     "short": "dormir",
+     "start": "22:00",
+     "end": "05:00",
+     "area": "rutina",
+     "kind": "fixed",
+     "focus": false,
+     "rama": "salud",
+     "tasks": [
+      "En la cama a las 22:00"
+     ]
+    }
+   ]
+  },
+  "semana-ventana-domingo": {
+   "label": "Domingo · semana de ventana",
+   "reemplaza": "weekend",
+   "plantilla": "ventana",
+   "soloDias": [
+    7
+   ],
+   "wake": {
+    "completo": "05:00",
+    "corto": "06:00"
+   },
+   "blocks": [
+    {
+     "id": "rutina",
+     "label": "Despertar, cambiarse y necesidades",
+     "short": "la rutina",
+     "start": "05:00",
+     "end": "05:30",
+     "area": "rutina",
+     "kind": "flex",
+     "focus": false,
+     "rama": "main",
+     "tasks": [
+      "Agua y cama hecha",
+      "Movilidad 10 min"
+     ]
+    },
+    {
+     "id": "prog",
+     "label": "Bloque 1 · deep focus",
+     "short": "el bloque 1",
+     "start": "05:30",
+     "end": "08:30",
+     "area": "ing",
+     "kind": "flex",
+     "focus": true,
+     "rama": "programacion",
+     "tasks": [
+      "Lo del día del bloque activo"
+     ]
+    },
+    {
+     "id": "abi",
+     "label": "Abi + caminata",
+     "short": "Abi",
+     "start": "08:30",
+     "end": "10:00",
+     "area": "salud",
+     "kind": "fixed",
+     "focus": false,
+     "rama": "salud",
+     "tasks": [
+      "Caminata",
+      "Ducha",
+      "Audio de recall pasivo"
+     ]
+    },
+    {
+     "id": "prog-2",
+     "label": "Bloque 2 · deep focus",
+     "short": "el bloque 2",
+     "start": "10:00",
+     "end": "12:00",
+     "area": "ing",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "programacion",
+     "tasks": [
+      "El bloque de hoy: lo del plan de estudio"
+     ]
+    },
+    {
+     "id": "videos",
+     "label": "Videos · grabar, editar, subir y corregir",
+     "short": "los videos",
+     "start": "12:00",
+     "end": "15:00",
+     "area": "rutina",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "trabajo",
+     "tasks": [
+      "Grabar y editar con Claude y Clip Studio",
+      "Subir y corregir"
+     ]
+    },
+    {
+     "id": "fondo-sec",
+     "label": "Secundaria · revisión",
+     "short": "la secundaria",
+     "start": "15:00",
+     "end": "16:00",
+     "area": "ing",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "main",
+     "tasks": [
+      "Revisar lo que construyó Claude Code en la app secundaria",
+      "Arreglar lo que haga falta"
+     ]
+    },
+    {
+     "id": "fondo-com",
+     "label": "Comercial · build o venta",
+     "short": "el slot comercial",
+     "start": "16:00",
+     "end": "17:00",
+     "area": "ing",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "main",
+     "tasks": [
+      "Revisar lo que construyó Claude Code en el slot comercial",
+      "Arreglar o salir a vender, según la fase"
+     ]
+    },
+    {
+     "id": "cierre",
+     "label": "Amigos y familia",
+     "short": "amigos y familia",
+     "start": "17:00",
+     "end": "20:30",
+     "area": "rutina",
+     "kind": "fixed",
+     "focus": false,
+     "rama": "main",
+     "tasks": [
+      "Tiempo con amigos y familia"
+     ]
+    },
+    {
+     "id": "revision",
+     "label": "Weekly review",
+     "short": "weekly review",
+     "start": "20:30",
+     "end": "21:00",
+     "area": "rutina",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "main",
+     "tasks": [
+      "Horas por pista y tiempo de revisión contra la meta",
+      "Videos de la semana (meta: 2)",
+      "Peso del domingo",
+      "Uso de Claude (%)",
+      "Comprehension debt",
+      "english.md",
+      "Reservas de exámenes"
+     ]
+    },
+    {
+     "id": "recall",
+     "label": "Trazo recall (incl. 20 LLM concepts)",
+     "short": "trazo recall (incl. 20 llm concepts)",
+     "start": "21:00",
+     "end": "21:20",
+     "area": "rutina",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "main",
+     "tasks": [
+      "Cold recall y active recall de lo que pasó la tesis",
+      "Tarjetas vencidas",
+      "20 LLM concepts (~5 min)"
+     ]
+    },
+    {
+     "id": "anki",
+     "label": "Anki",
+     "short": "anki",
+     "start": "21:20",
+     "end": "21:35",
+     "area": "ing",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "matematica",
+     "tasks": [
+      "Mazo de matemática del libro en curso"
+     ]
+    },
+    {
+     "id": "ingles",
+     "label": "2-min English + learning.md",
+     "short": "2-min english + learning.md",
+     "start": "21:35",
+     "end": "21:50",
+     "area": "ing",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "ingles",
+     "tasks": [
+      "Explicar en inglés en 2 minutos lo que hiciste",
+      "Anotar en learning.md"
+     ]
+    },
+    {
+     "id": "leer",
+     "label": "Read tomorrow's lesson",
+     "short": "read tomorrow's lesson",
+     "start": "21:50",
+     "end": "22:00",
+     "area": "rutina",
+     "kind": "fixed",
+     "focus": true,
+     "rama": "main",
+     "tasks": [
+      "Leer la lección de mañana"
+     ]
+    },
+    {
+     "id": "sueno",
+     "label": "Dormir a las 22:00",
+     "short": "dormir",
+     "start": "22:00",
+     "end": "05:00",
+     "area": "rutina",
+     "kind": "fixed",
+     "focus": false,
+     "rama": "salud",
+     "tasks": [
+      "En la cama a las 22:00"
+     ]
+    }
+   ]
   }
  },
  "tarde": {

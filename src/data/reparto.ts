@@ -5,7 +5,7 @@
  * como hábiles. Los absorbedores (la consolidación) no llevan horas: se achican en vez de correr lo que sigue y no bajan de 3 días;
  * si quedarían con menos, quedan en 3 y el atraso corre el fin del plan. Solo calcula: nada cambia hasta que lo confirmes. Puro.
  */
-import { horasDelDia, plantillaDe, type CfgCapacidad, type Plantilla } from './capacidad';
+import { horasDelDia, plantillaDe, plantillaDeTipo, type CfgCapacidad, type Plantilla } from './capacidad';
 import { MIN_ABSORBEDOR, type Corrimiento } from './periodos';
 import { esDiaLibre } from './pistas-dia';
 import { PLAN_EXT, type BloqueExt } from './plan-extendido';
@@ -80,7 +80,7 @@ export function repartirHoras(bloques: BloqueHoras[], desde: string, o: Opciones
 }
 
 /** La plantilla que le toca a un bloque: la de proyecto si es un proyecto; la de ventana en el resto. */
-export const plantillaDeBloque = (b: Pick<BloqueExt, 'tipo'>): Plantilla => (b.tipo === 'proyecto' ? 'proyecto' : 'ventana');
+export const plantillaDeBloque = (b: Pick<BloqueExt, 'tipo'>): Plantilla => plantillaDeTipo(b.tipo);
 
 /** Lo que le falta a un bloque: lo declarado en `restante` (PetrIA: 138,5 h desde el 29 nov) o sus horas, menos lo que ya hiciste. */
 export const horasQueFaltan = (b: Pick<BloqueExt, 'horas' | 'restante'>, hechas = 0): number => Math.max(0, Math.round(((b.restante?.horas ?? b.horas ?? 0) - hechas) * 100) / 100);

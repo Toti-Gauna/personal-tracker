@@ -61,8 +61,10 @@ export interface CfgCapacidad {
 /** v13 · qué plantilla rige un día según el plan sin corrimientos: la de proyecto en un bloque de proyecto; la de ventana en el resto. */
 const tramosPlantilla = (() => {
   let t: { inicio: string; fin: string; p: Plantilla }[] | null = null;
-  return () => (t ??= PLAN_EXT.bloques.filter((b) => b.fechas).map((b) => ({ inicio: b.fechas!.inicio, fin: b.fechas!.fin, p: (b.tipo === 'proyecto' ? 'proyecto' : 'ventana') as Plantilla })));
+  return () => (t ??= PLAN_EXT.bloques.filter((b) => b.fechas).map((b) => ({ inicio: b.fechas!.inicio, fin: b.fechas!.fin, p: plantillaDeTipo(b.tipo) })));
 })();
+/** v13 · la plantilla que le toca a un bloque según su tipo: proyecto, o ventana (cert, inglés, matemática, búsqueda de marca y colchón). */
+export const plantillaDeTipo = (tipo: string): Plantilla => (tipo === 'proyecto' ? 'proyecto' : 'ventana');
 export function plantillaDe(fecha: string): Plantilla {
   return tramosPlantilla().find((t) => t.inicio <= fecha && fecha <= t.fin)?.p ?? 'proyecto';
 }
