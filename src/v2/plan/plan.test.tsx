@@ -208,7 +208,7 @@ describe('Plan 2.0 · un período', () => {
   it('una fase: lo que la cierra se tilda, y muestra con qué salís al mercado', () => {
     const { otra } = abrir('#/metas/periodos/F1');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('AI Full-stack Engineer');
-    expect(screen.getByText(/^Fase 1 · 29 nov – 24 feb 2027$/)).toBeInTheDocument();
+    expect(screen.getByText(/^Fase 1 · 21 nov – 24 feb 2027$/)).toBeInTheDocument();
     const cierre = within(screen.getByRole('region', { name: 'Para cerrarla' }));
     expect(cierre.getAllByRole('checkbox')).toHaveLength(5);
     fireEvent.click(cierre.getAllByRole('checkbox')[2]);

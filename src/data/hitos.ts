@@ -67,7 +67,7 @@ export const HITOS: HitoRama[] = [
   { id: 'trabajo-34', rama: 'trabajo', dia: 34, texto: 'Un proceso en etapa técnica', tipo: 'grande', desde: 'programacion' },
   { id: 'programacion-42', rama: 'programacion', dia: 42, texto: 'P2 · VitalIA arranca', tipo: 'commit' , ancla: { tramo: 'P2', borde: 'inicio' } },
   { id: 'salud-55', rama: 'salud', dia: 55, texto: 'Control de peso y medidas', tipo: 'commit' },
-  { id: 'main-56', rama: 'main', dia: 56, texto: 'T+2 · trabajo remoto de USD 3.000 a 5.000', tipo: 'main' },
+  { id: 'main-56', rama: 'main', dia: 196, texto: 'T+2 · primera oferta (revisión del 31 may)', tipo: 'main' },
   { id: 'handyx-56', rama: 'handyx', dia: 49, texto: 'Vuelve con la rutina con-trabajo (si entró el trabajo)', tipo: 'commit' },
   // Ola 21: los hitos del año 1 de idiomas (roadmap maestro v3), en días desde T0.
   { id: 'ingles-41', rama: 'ingles', dia: 41, texto: 'Measure What Matters: tesis final y 3 min hablados sin leer', tipo: 'commit' },

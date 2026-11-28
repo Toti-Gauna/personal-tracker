@@ -43,7 +43,7 @@ describe('mapa · hitos y stand-by (Ola 8b)', () => {
     const f = filasMapa('2026-11-15', 'trimestre', emptyPlan(), emptyStudy(), '2026-11-16');
     const h = f.filter((x) => x.hitoId);
     // v13: PetrIA cierra el 22 dic y VitalIA el 1 feb (en el primer trimestre); W1 cierra el 11 abr y AgrIA arranca el 13 may y cierra el 31 may (en los siguientes). Los hitos de idiomas (plan de 6 años archivado) y de clipping (pausado) se conservan en el mapa.
-    expect(h).toHaveLength(31);
+    expect(h).toHaveLength(30);
     expect(HITOS).toHaveLength(45);
     expect(h.filter((x) => x.rama === 'ingles').map((x) => x.hitoId)).toEqual(['ingles-83', 'ingles-41']);
     const fechas = h.map((x) => x.fecha);

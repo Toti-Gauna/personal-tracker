@@ -116,9 +116,9 @@ describe('v12.1 · el plan como períodos', () => {
   it('1 etapa (Year 1) y 5 fases; P0 (sus metas de siempre) y PetrIA v0 archivado quedan fuera', () => {
     const a = arbolPlan(cal, { plan });
     expect(a.map((e) => e.nombre)).toEqual(['Etapa 1 · Year 1']);
-    expect(a.map((e) => [e.inicio, e.fin])).toEqual([['2026-11-29', '2027-11-29']]);
+    expect(a.map((e) => [e.inicio, e.fin])).toEqual([['2026-11-21', '2027-11-29']]);
     expect(a.flatMap((e) => e.hijos!.map((f) => f.id))).toEqual(['F1', 'F2', 'F3', 'F4', 'F5']);
-    expect(a[0].hijos!.map((f) => [f.inicio, f.fin])).toEqual([['2026-11-29', '2027-02-24'], ['2027-02-25', '2027-07-01'], ['2027-07-02', '2027-08-13'], ['2027-08-14', '2027-09-23'], ['2027-09-24', '2027-11-22']]);
+    expect(a[0].hijos!.map((f) => [f.inicio, f.fin])).toEqual([['2026-11-21', '2027-02-24'], ['2027-02-25', '2027-07-01'], ['2027-07-02', '2027-08-13'], ['2027-08-14', '2027-09-23'], ['2027-09-24', '2027-11-22']]);
     const ids = [...recorrer(a)].map((p) => p.id);
     expect(ids).not.toContain('P0');
     expect(ids).not.toContain('P1V0');

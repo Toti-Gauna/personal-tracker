@@ -191,11 +191,11 @@ const etapa1 = PE.etapas.find((e) => e.n === 1);
 const etapasViejas = PE.etapas.filter((e) => e.n !== 1);
 const fasesViejas = PE.fases;
 const suma1 = (k) => activos.reduce((s, b) => s + (b[k] ?? 0), 0);
-PE.etapas = [{ ...etapa1, nombre: 'Year 1', inicio: '2026-11-29', fin: '2027-11-29', semanasBase: suma1('base'), semanasExtra: 0, semanasPlataforma: 0, semanasArquitectura: 0 }];
+PE.etapas = [{ ...etapa1, nombre: 'Year 1', inicio: '2026-11-21', fin: '2027-11-29', semanasBase: suma1('base'), semanasExtra: 0, semanasPlataforma: 0, semanasArquitectura: 0 }];
 const faseDe = (id) => fasesViejas.find((f) => f.id === id);
 const mk = (id, base, nombre, inicio, fin) => ({ ...base, id, etapa: 1, nombre, inicio, fin });
 PE.fases = [
-  mk('F1', faseDe('F1'), 'AI Full-stack Engineer', '2026-11-29', '2027-02-24'),
+  mk('F1', faseDe('F1'), 'AI Full-stack Engineer', '2026-11-21', '2027-02-24'),
   mk('F2', faseDe('F2'), 'ML Engineer', '2027-02-25', '2027-07-01'),
   mk('F3', faseDe('F3'), 'Systems / Realtime', '2027-07-02', '2027-08-13'),
   mk('F4', faseDe('F4'), 'DevSecOps / Platform', '2027-08-14', '2027-09-23'),
