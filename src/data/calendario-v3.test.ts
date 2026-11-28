@@ -44,9 +44,10 @@ describe('v13 · calendario con fechas explícitas y capacidad por plantilla (pr
     expect(horasDelDia('2026-11-29', viejo)).toBeCloseTo(6.42, 2);
   });
 
-  it('cada bloque cae en su fecha del plan: PetrIA 193,5 h del 21 nov al 22 dic (P0 y PetrIA v0 ya no son bloques del año 1)', () => {
+  it('cada bloque cae en su fecha del plan: P0 del 16 al 18 nov, PetrIA v0 (archivada) 19–20 nov, PetrIA 193,5 h del 21 nov al 22 dic', () => {
     const c = cal(SIN_TRABAJO);
-    expect(c.some((b) => b.id === 'P0' || b.id === 'P1V0')).toBe(false);
+    expect(c.find((b) => b.id === 'P0')).toMatchObject({ inicio: '2026-11-16', fin: '2026-11-18', horas: 0 });
+    expect(c.find((b) => b.id === 'P1V0')).toMatchObject({ inicio: '2026-11-19', fin: '2026-11-20', horas: 0 });
     expect(c.find((b) => b.id === 'P1')).toMatchObject({ inicio: '2026-11-21', fin: '2026-12-22', horas: 193.5, roadmap: { fin: '2026-12-22' } });
     // Con fechas explícitas, Trazo y el plan coinciden día por día.
     for (const b of c.filter((x) => x.roadmap)) expect(b.fin, b.id).toBe(b.roadmap!.fin);
@@ -77,7 +78,7 @@ describe('v13 · calendario con fechas explícitas y capacidad por plantilla (pr
   it('un factor de calibración no corre las fechas por su cuenta (los atrasos se sugieren y se confirman)', () => {
     const cfg = { t0: T0, inicioTrabajo: SIN_TRABAJO };
     const base = calendarioHoras(PLAN_EXT, { horas: { capacidad: (d) => horasDelDia(d, cfg) } });
-    const lento = calendarioHoras(PLAN_EXT, { horas: { capacidad: (d) => horasDelDia(d, cfg), factor: 1.15, cerrados: ['P1', 'P2'] } });
+    const lento = calendarioHoras(PLAN_EXT, { horas: { capacidad: (d) => horasDelDia(d, cfg), factor: 1.15, cerrados: ['P0', 'P1', 'P2'] } });
     expect(lento.find((b) => b.id === 'P2')).toMatchObject({ inicio: base.find((b) => b.id === 'P2')!.inicio, horas: 102 }); // v13: VitalIA 102 h
     expect(lento.find((b) => b.id === 'P3')).toMatchObject({ inicio: '2027-05-13', fin: '2027-05-31' });
     expect(lento[lento.length - 1].fin).toBe(base[base.length - 1].fin);

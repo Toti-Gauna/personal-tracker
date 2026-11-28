@@ -10,11 +10,11 @@ const T0 = '2026-11-16';
 const copia = () => structuredClone(raw) as unknown as PlanExtendido;
 
 describe('fichas, ventanas y certificaciones (ola 16c)', () => {
-  it('v13: los 7 proyectos del año 1 tienen ficha con perfil (con P0B); las 2 ventanas, libro principal; las 5 cert windows, sus certificaciones', () => {
+  it('v13: los 9 proyectos del año 1 tienen ficha con perfil (con P0, P0B y P1V0); las 2 ventanas, libro principal; las 5 cert windows, sus certificaciones', () => {
     expect(validar(raw)).toEqual([]);
     const bs = PLAN_EXT.bloques;
-    expect(bs.filter((b) => b.tipo === 'proyecto' && b.ficha?.perfil)).toHaveLength(7);
-    expect(bs.filter((b) => b.tipo === 'proyecto').map((b) => b.id)).toEqual(['P1', 'P2', 'P3', 'P4', 'P0B', 'P5', 'P8']);
+    expect(bs.filter((b) => b.tipo === 'proyecto' && b.ficha?.perfil)).toHaveLength(9);
+    expect(bs.filter((b) => b.tipo === 'proyecto').map((b) => b.id)).toEqual(['P0', 'P1V0', 'P1', 'P2', 'P3', 'P4', 'P0B', 'P5', 'P8']);
     expect(bs.filter((b) => b.tipo === 'ventana' && b.mate?.principal.length)).toHaveLength(2);
     // Las certificaciones van agrupadas en cert windows (CW1…CW4 y CW8; CW5–CW7 y CW9+ están en el backlog del año 2), cada una con sus certs (las C1…C13 de la v7 quedan archivadas).
     const cw = bs.filter((b) => b.tipo === 'cert');
@@ -106,26 +106,24 @@ describe('v13 · sin versiones de examen en el año 1: Security+ (Cert V6) qued�
 });
 
 describe('etapas, hoy sos y alertas', () => {
-  it('una sola etapa (el año 1) con sus 57 semanas de calendario (cada bloque cuenta al menos una) y la actual marcada', () => {
+  it('una sola etapa (el año 1) con sus 59 semanas de calendario (cada bloque cuenta al menos una) y la actual marcada', () => {
     const e = lineaEtapas('2027-03-01', T0);
-    expect(e.map((x) => x.semanas)).toEqual([57]);
+    expect(e.map((x) => x.semanas)).toEqual([59]);
     expect(e.map((x) => x.estado)).toEqual(['actual']);
-    // Las fechas del año 1 de la v13 (el fin es el absorbedor de consolidación, el 29 nov 2027; PetrIA arranca el 21 nov 2026).
-    expect(e.map((x) => [x.inicio, x.fin])).toEqual([['2026-11-21', '2027-11-29']]);
-    expect(e[0].bloques).toHaveLength(20);
+    // Las fechas del año 1 de la v13 (el fin es el absorbedor de consolidación, el 29 nov 2027).
+    expect(e.map((x) => [x.inicio, x.fin])).toEqual([['2026-11-16', '2027-11-29']]);
+    expect(e[0].bloques).toHaveLength(22);
     expect(e[0]).toMatchObject({ n: 1, nombre: 'Year 1', perfil: 'Senior ML + DevSecOps + Cloud' });
-    expect(lineaEtapas('2026-11-20', T0).map((x) => x.estado)).toEqual(['proximo']);
+    expect(lineaEtapas('2026-11-15', T0).map((x) => x.estado)).toEqual(['proximo']);
   });
 
   it('hoy sos: el último proyecto cerrado; vas a ser: el que sigue', () => {
     const p = emptyPlan();
-    // El primer bloque es PetrIA (21 nov a 22 dic): antes y durante, vas a ser lo de PetrIA.
-    expect(hoySos('2026-11-17', p, T0)).toMatchObject({ sos: null, vasASer: { perfil: 'Full-stack AI Engineer (energía)', con: 'P1 · PetrIA', fin: '2026-12-22' } });
+    expect(hoySos('2026-11-17', p, T0)).toMatchObject({ sos: null, vasASer: { perfil: 'Sr Full-stack → AI Engineer (RAG multifuente y agentes)' } });
+    // P0 v1 (16 a 18 nov) ya pasó por fechas pero no se cerró: vas a ser lo de PetrIA (21 nov a 22 dic).
     expect(hoySos('2026-11-21', p, T0)).toMatchObject({ sos: null, vasASer: { perfil: 'Full-stack AI Engineer (energía)', con: 'P1 · PetrIA', fin: '2026-12-22' } });
-    // PetrIA ya pasó por fechas pero no se cerró: todavía no sos nada y el que sigue es VitalIA.
-    expect(hoySos('2026-12-30', p, T0)).toMatchObject({ sos: null, vasASer: { perfil: 'AI Engineer en salud (.NET, Azure, seguridad)', con: 'P2 · VitalIA' } });
-    p.proyectos.P1 = { ...proyectoVacio(), examen: { fecha: '2026-12-20', puntaje: 90 }, tecnica: { diseno: true, ejercicios: 6, defensa: '2026-12-21' }, evidencia: { medido: true, validador: true, informe: true } };
-    expect(hoySos('2026-12-30', p, T0)).toMatchObject({ sos: { perfil: 'Full-stack AI Engineer (energía)' }, vasASer: { perfil: 'AI Engineer en salud (.NET, Azure, seguridad)' } });
+    p.proyectos.P0 = { ...proyectoVacio(), examen: { fecha: '2026-11-18', puntaje: 90 }, evidencia: { medido: true, validador: true, informe: true } };
+    expect(hoySos('2026-11-30', p, T0)).toMatchObject({ sos: { perfil: 'Sr Full-stack → AI Engineer (RAG multifuente y agentes)' }, vasASer: { perfil: 'Full-stack AI Engineer (energía)' } });
     // Terminado el año 1 (consolidación del 23 al 29 nov 2027), el hito de la etapa 1 pone el perfil del año.
     expect(hoySos('2027-11-30', emptyPlan(), T0)).toMatchObject({ sos: { perfil: 'Senior ML + DevSecOps + Cloud' }, vasASer: null });
   });

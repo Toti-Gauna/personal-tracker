@@ -87,7 +87,7 @@ describe('metas generadas desde el plan', () => {
     // T+2 es la fecha de revisión de la primera oferta: el 31 de mayo de 2027.
     expect(cierraEnMes('2027-05-01', [], T0).map((x) => [x.fecha, x.rama, x.texto])).toContainEqual(['2027-05-31', 'main', 'T+2 · Primera oferta']);
     // Diciembre de 2027 cierra con T+18 (la semana que termina el 5 dic); no hay PNPT ni pausa del 20–26 dic.
-    expect(cierraEnMes('2027-12-01', [], T0).map((x) => [x.fecha, x.rama, x.texto])).toEqual([['2027-12-05', 'main', 'T+18 · Fin del año 1']]);
+    expect(cierraEnMes('2027-11-01', [], T0).map((x) => [x.fecha, x.rama, x.texto]).filter((x) => x[1] === 'main')).toEqual([['2027-11-29', 'main', 'T+18 · Fin del año 1']]);
     expect(cierraEnMes('2028-01-01', [], T0)).toEqual([]);
   });
 

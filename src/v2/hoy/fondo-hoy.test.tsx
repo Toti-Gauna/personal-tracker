@@ -18,29 +18,33 @@ function dia(fecha: string, hhmm = '09:30') {
 beforeEach(() => { localStorage.clear(); resetState(); register('Toti', 'Abi', '2026-11-16'); location.hash = ''; });
 afterEach(() => { act(() => limpiarCapas()); vi.useRealTimers(); });
 
-describe('Hoy · lo que corre en el fondo (v12.4)', () => {
+describe('Hoy · lo que corre en el fondo (v13)', () => {
   it('la tira "En el fondo" dice la app secundaria con su versión, el slot comercial con su fase y la revisión de hoy', () => {
-    dia('2026-12-14'); // lunes: JulIA v3.0 y el slot #1 (build)
+    dia('2026-12-28'); // lunes de la Cert window 1: Hangar v2.0 y el slot #1 (build 23–29 dic)
     const tira = within(screen.getByLabelText('En el fondo'));
-    expect(tira.getByRole('link', { name: /JulIA v3\.0/ })).toHaveAttribute('href', '#/metas/fondo/julia');
+    expect(tira.getByRole('link', { name: /Hangar v2\.0/ })).toHaveAttribute('href', '#/metas/fondo/hangar');
     expect(tira.getByRole('link', { name: /#1 Aquasol and water parks · build/ })).toHaveAttribute('href', '#/metas/fondo/com-1');
     expect(tira.getByRole('link', { name: /Revisión de hoy 0 de 2 h/ })).toBeInTheDocument();
   });
 
   it('en la venta del slot (día 8) la fase cambia a venta; en un día libre fijo se ve la pausa', () => {
-    dia('2026-12-21');
+    const { unmount } = dia('2026-12-30'); // día 8 del slot #1 (23 dic): empieza la venta
     expect(within(screen.getByLabelText('En el fondo')).getByRole('link', { name: /#1 .*· venta/ })).toBeInTheDocument();
+    unmount();
+    vi.useRealTimers();
+    dia('2026-12-25'); // día libre fijo: la tira dice la pausa
+    expect(within(screen.getByLabelText('En el fondo')).getByText('En pausa · Navidad')).toBeInTheDocument();
   });
 
   it('tildar la hora de la secundaria suma 60 min a la revisión de hoy', () => {
-    const { otra } = dia('2026-12-14');
-    const b = getState().days['2026-12-14'].blocks.find((x) => x.key === 'fondo-sec')!;
-    fireEvent.click(screen.getByRole('button', { name: /^16:00, Secundaria/ }));
+    const { otra } = dia('2026-12-28');
+    const b = getState().days['2026-12-28'].blocks.find((x) => x.key === 'fondo-sec')!;
+    fireEvent.click(screen.getByRole('button', { name: /^14:00, Secundaria/ }));
     const hoja = within(screen.getByRole('dialog'));
     for (const c of hoja.getAllByRole('checkbox')) { fireEvent.click(c); otra(); }
-    expect(getState().days['2026-12-14'].blocks.find((x) => x.key === 'fondo-sec')!.tasks.every((t) => t.done)).toBe(true);
+    expect(getState().days['2026-12-28'].blocks.find((x) => x.key === 'fondo-sec')!.tasks.every((t) => t.done)).toBe(true);
     expect(b.tasks.length).toBeGreaterThan(0);
-    expect(getState().plan.revisionFondo).toEqual([expect.objectContaining({ item: 'julia', min: 60 })]);
+    expect(getState().plan.revisionFondo).toEqual([expect.objectContaining({ item: 'hangar', min: 60 })]);
     otra();
     expect(within(screen.getByLabelText('En el fondo')).getByRole('link', { name: /Revisión de hoy 1 de 2 h/ })).toBeInTheDocument();
   });
@@ -48,17 +52,17 @@ describe('Hoy · lo que corre en el fondo (v12.4)', () => {
 
 describe('Hoy · la alerta de atraso de la principal (más de 7 días)', () => {
   it('al día no hay alerta', () => {
-    dia('2026-11-23');
+    dia('2026-11-30'); // segundo día del plan v13: PetrIA va a 9 días de su fin, el atraso del plan todavía no pasa los 7
     expect(screen.queryByText(/días atrasado/)).toBeNull();
   });
 
-  it('con PetrIA sin avanzar el 20 dic pasa de 7 días: lo dice con el nuevo fin estimado y qué pausar primero', () => {
+  it('con PetrIA sin avanzar el 20 dic pasa de 7 días: lo dice con el nuevo fin estimado y qué pausar', () => {
     dia('2026-12-20');
     const plan = within(screen.getByRole('region', { name: 'Plan' }));
     const fila = plan.getByRole('link', { name: /Vas \d+ días atrasado/ });
-    expect(fila).toHaveTextContent(/termina el .* en vez del 14 dic 2028/);
-    expect(fila).toHaveTextContent(/Pausá primero lo comercial \(devuelve 1 h por día: unos \d+ días hasta el final\)/);
-    expect(fila).toHaveTextContent(/lo secundario/);
+    expect(fila).toHaveTextContent(/termina el .* en vez del 29 nov 2027/);
+    // v13: las dos pistas comparten el bloque de 2 h, así que la hora solo vuelve a la principal si se pausan las dos.
+    expect(fila).toHaveTextContent(/Pausá lo de fondo \(secundaria y comercial\): devuelve 2 h por día, unos \d+ días hasta el final/);
     // También va en la campana de avisos.
     fireEvent.click(screen.getByRole('button', { name: /^Avisos: \d+$/ }));
     expect(within(screen.getByRole('dialog', { name: 'Avisos' })).getByText(/Vas \d+ días atrasado/)).toBeInTheDocument();

@@ -439,9 +439,9 @@ V.fuente = 'docs/prompts/plan-v13.md';
 const hito = (id) => PL.hitos.find((h) => h.id === id);
 const semanaDe = (f) => Math.floor(entre(PL.t0, f) / 7) + 1;
 hito('T+0').titulo = 'Arranca el plan';
-Object.assign(hito('T+2'), { semana: semanaDe('2027-05-31'), titulo: 'Primera oferta', texto: 'Revisión del 31 may: primera oferta antes de esta fecha' });
-Object.assign(hito('T+12'), { semana: semanaDe('2027-08-31'), titulo: 'Contrato firmado', texto: 'Revisión del 31 ago: contrato firmado de USD 3.000 a 5.000 antes de esta fecha' });
-Object.assign(hito('T+18'), { semana: semanaDe('2027-11-29'), titulo: 'Fin del año 1', texto: 'Revisión del 29 nov 2027: cierra el año 1; lo que sigue es el año 2' });
+Object.assign(hito('T+2'), { fecha: '2027-05-31', semana: semanaDe('2027-05-31'), titulo: 'Primera oferta', texto: 'Revisión del 31 may: primera oferta antes de esta fecha' });
+Object.assign(hito('T+12'), { fecha: '2027-08-31', semana: semanaDe('2027-08-31'), titulo: 'Contrato firmado', texto: 'Revisión del 31 ago: contrato firmado de USD 3.000 a 5.000 antes de esta fecha' });
+Object.assign(hito('T+18'), { fecha: '2027-11-29', semana: semanaDe('2027-11-29'), titulo: 'Fin del año 1', texto: 'Revisión del 29 nov 2027: cierra el año 1; lo que sigue es el año 2' });
 PL.semanas = semanaDe('2027-11-29');
 
 // ——— data/v13.json: lo que es nuevo del v13 ———

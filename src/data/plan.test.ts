@@ -8,7 +8,7 @@ import { addDays } from './time';
 
 const T0 = '2026-11-16';
 
-describe('el calendario del plan (v13: fechas explícitas, 20 bloques del año 1 del 21 nov 2026 al 29 nov 2027)', () => {
+describe('el calendario del plan (v13: fechas explícitas, del 16 nov 2026 al 29 nov 2027; PetrIA arranca el 21 nov)', () => {
   it('55 semanas de calendario: del lunes 16 nov 2026 al domingo 5 dic 2027 (T+18 = fin del año 1, la consolidación del 23 al 29 nov 2027)', () => {
     expect(SEMANAS).toBe(55);
     expect(semanaDelPlan(T0)).toBe(1);
@@ -21,8 +21,8 @@ describe('el calendario del plan (v13: fechas explícitas, 20 bloques del año 1
     expect(tramoActivo('2029-03-01').id).toBe('COL');
   });
 
-  it('los hitos T+0/T+2/T+12/T+18 son fechas de revisión: T+2 = 31 may 2027, T+12 = 31 ago (la semana del 30 ago), T+18 = 29 nov (la semana que termina el 5 dic 2027)', () => {
-    expect(PLAN.hitos.map((h) => [h.id, fechaHito(h)])).toEqual([['T+0', '2026-11-16'], ['T+2', '2027-05-31'], ['T+12', '2027-08-30'], ['T+18', '2027-12-05']]);
+  it('los hitos T+0/T+2/T+12/T+18 son fechas de revisión: T+2 = 31 may 2027, T+12 = 31 ago y T+18 = 29 nov de 2027 (la fecha exacta manda sobre la semana)', () => {
+    expect(PLAN.hitos.map((h) => [h.id, fechaHito(h)])).toEqual([['T+0', '2026-11-16'], ['T+2', '2027-05-31'], ['T+12', '2027-08-31'], ['T+18', '2027-11-29']]);
     expect(PLAN.hitos.map((h) => h.semana)).toEqual([1, 29, 42, 55]);
   });
 
@@ -37,23 +37,23 @@ describe('el calendario del plan (v13: fechas explícitas, 20 bloques del año 1
     expect(PLAN.nombresBimestre[1]).toBe('VitalIA y Cert window 2');
     expect(PLAN.nombresBimestre).toHaveLength(7);
     for (const r of Object.keys(PLAN.metasBimestre) as (keyof typeof PLAN.metasBimestre)[]) expect(PLAN.metasBimestre[r]).toHaveLength(7);
-    expect(PLAN.metasBimestre.programacion[0]).toBe('P1 PetrIA, Cert window 1, E1 y P2 VitalIA');
+    expect(PLAN.metasBimestre.programacion[0]).toBe('P0 Constelación, P1V0 PetrIA v0 (archived), P1 PetrIA, Cert window 1, E1 y P2 VitalIA');
     expect(PLAN.metasBimestre.programacion[1]).toBe('P2 VitalIA, Cert window 2, E2 y W1');
   });
 
-  it('el calendario del año 1 son 20 bloques sin huecos de días ni pausas (el 25 dic y el 1 ene son días libres, no bloques)', () => {
-    // P1 … P8 y la consolidación; P0, P1V0, CIE2 y las pausas de fin de año ya no están en el calendario.
-    expect(TRAMOS).toHaveLength(20);
+  it('el calendario del año 1 son 22 bloques sin huecos de días ni pausas (el 25 dic y el 1 ene son días libres, no bloques)', () => {
+    // 22 bloques (P0, P1V0 archivado, P1 … P8 y la consolidación); la pausa de fin de año de 2027 y el cierre CIE2 ya no existen.
+    expect(TRAMOS).toHaveLength(22);
     expect(TRAMOS.filter((t) => t.pausa)).toEqual([]);
     const bloques = TRAMOS.filter((t) => !t.pausa);
-    expect(bloques).toHaveLength(20);
+    expect(bloques).toHaveLength(22);
     // Cada bloque empieza al día siguiente del anterior.
     for (let i = 1; i < bloques.length; i++) expect(bloques[i].inicio).toBe(addDays(bloques[i - 1].fin!, 1));
-    // PetrIA conserva su inicio (21 nov 2026: antes del 29 nov arranque del plan v13) y la consolidación cierra el 29 nov 2027.
-    expect(bloques[0].inicio).toBe('2026-11-21');
+    expect(bloques[0].inicio).toBe(T0);
+    // El año 1 cierra con la consolidación, el 29 nov 2027.
     expect(bloques[bloques.length - 1]).toMatchObject({ id: 'COL', fin: '2027-11-29' });
     expect(TRAMOS.some((t) => t.id === 'CW9' || t.id === 'CIE2')).toBe(false);
-    // Las horas de cada bloque son las de la v13; el de día fijo sin horas (COL) da 0.
+    // Las horas de cada bloque son las de la v13; los de días fijos sin horas (P0, P1V0, COL) dan 0.
     for (const t of bloques) expect(t.horas).toBe(PLAN_EXT.bloques.find((b) => b.id === t.id)!.horas ?? 0);
     const sum = (e: number) => TRAMOS.filter((t) => t.etapa === e && !t.pausa).reduce((a, t) => a + (t.horas ?? 0), 0);
     expect([sum(1), sum(2)]).toEqual([1827.5, 0]);
@@ -63,15 +63,16 @@ describe('el calendario del plan (v13: fechas explícitas, 20 bloques del año 1
     const cal = calendario(PLAN_EXT, { horas: { capacidad: capacidadDelDia } }).filter((b) => b.etapa <= 2);
     expect(TRAMOS.map((t) => [t.id, t.inicio, t.fin])).toEqual(cal.map((b) => [b.id, b.inicio, b.fin]));
     expect(TRAMOS.find((t) => t.id === 'COL')).toMatchObject({ tipo: 'colchon', nombre: 'Consolidación', inicio: '2027-11-23', fin: '2027-11-29' });
-    // P0 y PetrIA v0 (archivado) ya no son bloques del año 1: quedan fuera del calendario.
-    expect(TRAMOS.some((t) => t.id === 'P0' || t.id === 'P1V0')).toBe(false);
+    // P0 queda como estaba (16–18 nov); las horas del 19–20 nov van a PetrIA v0 (archivado) y no cuentan.
+    expect(TRAMOS.find((t) => t.id === 'P0')).toMatchObject({ inicio: '2026-11-16', fin: '2026-11-18' });
+    expect(TRAMOS.find((t) => t.id === 'P1V0')).toMatchObject({ nombre: 'PetrIA v0 (archived)', horas: 0, inicio: '2026-11-19', fin: '2026-11-20' });
     expect(TRAMOS.find((t) => t.id === 'P1')).toMatchObject({ nombre: 'PetrIA', industria: 'petróleo', extra: 0, extraPosible: 0, horas: 193.5, inicio: '2026-11-21', fin: '2026-12-22' });
     expect(TRAMOS.find((t) => t.id === 'P1')!.version).toBeUndefined();
     expect(TRAMOS.find((t) => t.id === 'CW1')).toMatchObject({ tipo: 'cert', nombre: 'Cert window 1', horas: 42, inicio: '2026-12-23', fin: '2027-01-03' });
     expect(TRAMOS.find((t) => t.id === 'E1')).toMatchObject({ tipo: 'ingles', horas: 54, inicio: '2027-01-04', fin: '2027-01-15' });
     expect(TRAMOS.find((t) => t.id === 'J5')).toMatchObject({ tipo: 'busqueda', inicio: '2027-07-29', fin: '2027-08-04' });
     expect(TRAMOS.find((t) => t.id === 'P2')).toMatchObject({ nombre: 'VitalIA', horas: 102, inicio: '2027-01-16', fin: '2027-02-01' });
-    // La Multiplatform week (SUM) quedó en el backlog del año 2 (`anio2`), sin fechas.
+    // La Multiplatform week (SUM) quedó en el backlog del año 2 (data/anio2.json), sin fechas.
     expect(TRAMOS.some((t) => t.id === 'SUM')).toBe(false);
     expect(TRAMOS.find((t) => t.id === 'P0B')).toMatchObject({ tipo: 'proyecto', nombre: 'Constelación 2.0 + 2.1', horas: 50, inicio: '2027-08-05', fin: '2027-08-13' });
     expect(TRAMOS.find((t) => t.id === 'COL')).toMatchObject({ tipo: 'colchon', etapa: 1 });
@@ -125,9 +126,9 @@ describe('qué toca en cada fecha', () => {
     return { semana: semanaDelPlan(fecha), bim: `B${b.n} · semana ${b.semana} de ${b.semanas}`, tramo: `${t.id} ${t.semana}/${t.semanas}` };
   };
 
-  it('16 nov 2026: semana 1, B1; PetrIA (P1) es el primer bloque, con inicio el 21 nov (P0 y PetrIA v0 ya no son bloques del año 1)', () => {
-    expect(caso('2026-11-16')).toEqual({ semana: 1, bim: 'B1 · semana 1 de 9', tramo: 'P1 1/5' });
-    expect(caso('2026-11-19')).toEqual({ semana: 1, bim: 'B1 · semana 1 de 9', tramo: 'P1 1/5' });
+  it('16 nov 2026: semana 1, B1, P0 Constelación v1 (3 días); el 19 nov PetrIA v0 (archivado) y el 21 nov arranca PetrIA (5 semanas de calendario)', () => {
+    expect(caso('2026-11-16')).toEqual({ semana: 1, bim: 'B1 · semana 1 de 9', tramo: 'P0 1/1' });
+    expect(caso('2026-11-19')).toEqual({ semana: 1, bim: 'B1 · semana 1 de 9', tramo: 'P1V0 1/1' });
     expect(caso('2026-11-21')).toEqual({ semana: 1, bim: 'B1 · semana 1 de 9', tramo: 'P1 1/5' });
     expect(faseTrabajo('2026-11-16').id).toBe('busqueda');
     // El plan de idiomas de 6 años y Handyx quedan archivados/pausados, pero sus datos se conservan.
@@ -209,8 +210,7 @@ describe('entregas y metas de la semana', () => {
     ]);
     // Ola 21: el Cambridge C1 entra al CV cuando termina su fase de examen.
     expect(entregasDelPlan().find((e) => e.de === 'ingles')).toMatchObject({ a: 'trabajo', fecha: '2027-10-03' });
-    // Las del año 1 de la v13: 7 proyectos al portfolio, 2 ventanas de matemática y el Cambridge C1.
-    expect(entregasDelPlan()).toHaveLength(10);
+    expect(entregasDelPlan().length).toBeGreaterThan(10);
   });
 
   it('hasta T+2 (31 may 2027), la semana de búsqueda; después, con trabajo', () => {

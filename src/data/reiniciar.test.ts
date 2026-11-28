@@ -97,47 +97,49 @@ describe('Empezar de nuevo · el plan real, empezando hoy (25 nov)', () => {
     const malos = despues.filter((p) => p.estado === 'atrasado' || p.estado === 'vencido').map((p) => `${p.id} ${p.estado}`);
     expect(malos).toEqual([]);
     const p1 = despues.find((p) => p.id === 'P1')!;
-    // v12.4: PetrIA son 22 días (21 nov–12 dic): empezando el 25 nov, termina el 16 dic.
-    expect([p1.inicio, p1.fin]).toEqual(['2026-11-25', '2026-12-16']);
+    // v13: PetrIA son 32 días (21 nov–22 dic): empezando el 25 nov, termina el 27 dic (el 25 dic es un día libre fijo y se saltea).
+    expect([p1.inicio, p1.fin]).toEqual(['2026-11-25', '2026-12-27']);
     // Sus versiones y lotes van con él.
     expect(despues.find((p) => p.id === 'P1:v1.0')!.inicio).toBe('2026-11-25');
-    expect(despues.find((p) => p.id === 'P1:v3.0')!.fin).toBe('2026-12-16');
+    expect(despues.find((p) => p.id === 'P1:v3.0')!.fin).toBe('2026-12-27');
   });
 
-  it('v12.4, sin colchón: la Consolidación y los cierres ya miden 3 días, así que no absorben; el corrimiento sigue y el fin del plan se corre', () => {
+  it('v13, con colchón: la Consolidación (7 días) absorbe el atraso de 4 días: se achica a su mínimo de 3 y conserva su fin; los bloques de antes se corren', () => {
     const { arbol, cs } = calcular();
     const absorbentes = cs.filter((c) => c.absorbe);
-    expect(absorbentes.map((c) => c.id)).toEqual(['COL', 'CIE2', 'CIE3', 'CIE4']);
-    // Cada uno queda en su mínimo de 3 días y conserva su largo; ninguno se achica ni se salta.
+    expect(absorbentes.map((c) => c.id)).toEqual(['COL']);
+    // Queda en su mínimo de 3 días y conserva su fin (el 29 nov 2027): el atraso no llega al final del año 1.
     for (const c of absorbentes) expect(Math.round((Date.parse(c.nuevoFin) - Date.parse(c.nuevoInicio)) / 864e5) + 1, c.id).toBe(3);
-    expect(cs.at(-1)).toMatchObject({ id: 'CIE4', fin: '2028-12-14' });
-    expect(cs.at(-1)!.nuevoFin > '2028-12-14').toBe(true); // 14 dic 2028 es una estimación: sin buffer, el atraso llega al final
+    expect(cs.at(-1)).toMatchObject({ id: 'COL', inicio: '2027-11-23', fin: '2027-11-29', nuevoInicio: '2027-11-27', nuevoFin: '2027-11-29' });
+    expect(cs.find((c) => c.id === 'P8')!.nuevoFin).toBe('2027-11-26'); // el último bloque de antes se corre 4 días
     confirmarCorrimiento(cs, HOY);
     const despues = recorrer(usar().arbol);
-    for (const id of ['W4', 'S1', 'CIE2', 'Q1', 'A7']) {
+    for (const id of ['P2', 'W1', 'P3', 'W2', 'P8']) {
       const a = recorrer(arbol).find((p) => p.id === id)!;
       const d = despues.find((p) => p.id === id)!;
       expect(d.inicio > a.inicio && d.fin > a.fin, id).toBe(true);
     }
+    expect(despues.find((p) => p.id === 'COL')!.fin).toBe('2027-11-29');
   });
 
   it('la certificación y la ventana de matemática también van con su bloque: el examen del plan, el día por día y los hitos', () => {
     const { cs } = calcular();
     confirmarCorrimiento(cs, HOY);
     const plan = getState().plan;
-    const c = certV12('claude-architect')!;
+    // Cert window 2 (AI-103): no pasa por los días libres de Navidad y Año Nuevo, así que se corre entera los mismos días (la CW1 cambia de largo y sus fechas se acomodan en proporción).
+    const c = certV12('ai-103')!;
     const e = estadoCert(c, plan, HOY);
     const delta = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
-    const corrida = delta(PLAN_EXT.bloques.find((b) => b.id === 'CW1')!.fechas!.inicio, plan.corrimientos!.CW1.inicio);
+    const corrida = delta(PLAN_EXT.bloques.find((b) => b.id === 'CW2')!.fechas!.inicio, plan.corrimientos!.CW2.inicio);
     expect(corrida).toBeGreaterThan(0);
     expect(delta(c.examen, e.examen)).toBe(corrida); // el examen del plan se corre con la ventana
     expect(e.cert.plan.map((p) => delta(c.plan[0].fecha, p.fecha))).toEqual(c.plan.map((p) => delta(c.plan[0].fecha, p.fecha) + corrida));
     // Un examen reservado es fijo: no se mueve.
-    const reservado = estadoCert(c, { ...plan, reservas: { [c.id]: { examen: '2026-12-17', reservado: '2026-11-25' } as never } }, HOY);
-    expect(reservado.examen).toBe('2026-12-17');
-    // Los hitos de una ventana de matemática (v12.4: Math W1 empieza el 28 ene 2027).
-    expect(llevarDeBloque(plan.corrimientos, 'W1')('2027-01-28')).toBe(plan.corrimientos!.W1.inicio); // el primer día de la ventana va a su nuevo primer día
-    expect(llevarDeBloque(undefined, 'W1')('2027-01-28')).toBe('2027-01-28'); // sin corrimiento, queda como dice el plan
+    const reservado = estadoCert(c, { ...plan, reservas: { [c.id]: { examen: '2027-02-11', reservado: '2026-11-25' } as never } }, HOY);
+    expect(reservado.examen).toBe('2027-02-11');
+    // Los hitos de una ventana de matemática (v13: Math W1 empieza el 25 feb 2027).
+    expect(llevarDeBloque(plan.corrimientos, 'W1')('2027-02-25')).toBe(plan.corrimientos!.W1.inicio); // el primer día de la ventana va a su nuevo primer día
+    expect(llevarDeBloque(undefined, 'W1')('2027-02-25')).toBe('2027-02-25'); // sin corrimiento, queda como dice el plan
   });
 
   it('lo hecho queda: marcar un lote antes de empezar de nuevo lo deja marcado, y deshacer vuelve las fechas', () => {
