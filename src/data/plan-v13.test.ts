@@ -8,6 +8,20 @@ import { CAPACIDAD_SEMANA, CAPACIDAD_VENTANA } from './fondo';
 import { PLAN_EXT, validar } from './plan-extendido';
 import { bloquesDelAnio, opcionesDelPlan, proponerEmpleo, repartirHoras, repartoDelAnio } from './reparto';
 import { TABLA_PLANTILLAS, V13, pesoObjetivo } from './v13';
+import { examenesFueraDeVentana } from './reservas-v13';
+import { chequeoPetria, sumarDiferencia } from './petria-horas';
+import { faseComercial, fondoEn, horasDeFondo, horasPorPista, pistasActivas } from './pistas-dia';
+import { HERRAMIENTAS, fechasVersion, herramienta, puedePublicarHerramienta } from './herramientas';
+import { puedePublicar } from './iman';
+import { metaRevisionSemana, recordatoriosFondo } from './fondo';
+import { V122 } from './v12-2';
+import { DAY_TYPES, ROUTINES_FILE, ajustarDia, domingoDe, planRoutine, routineFor } from './routines';
+import { chequeoDelDia, estadoPeso, periodoDeRevision, proximaRevision, REVISIONES } from './vida';
+import { nuevaInvitacion, invitacionCompleta, limiteMejora, PASOS_MEJORA } from './invitacion';
+import { migrarV13 } from '../state/migrar-v12';
+import { emptyPlan } from './plan-state';
+import { emptyTrain } from './train-catalog';
+import { estaPublicado, resumenVideos, tareaDeVideo, videoNuevo, type Video } from './videos';
 
 const CFG = { t0: PLAN_EXT.t0, inicioTrabajo: '2126-10-23' };
 const h = (f: string, extra: Partial<Parameters<typeof horasDelDia>[1]> = {}) => horasDelDia(f, { ...CFG, ...extra });
@@ -178,5 +192,206 @@ describe('v13 · metas de vida', () => {
     expect(pesoObjetivo('2027-09-01')).toBe(80);
     expect(pesoObjetivo('2027-01-13')).toBeGreaterThan(97);
     expect(pesoObjetivo('2027-01-13')).toBeLessThan(110);
+  });
+});
+
+describe('v13 · apps secundarias, slots comerciales y sus fases', () => {
+  it('las 11 apps van en orden, con Hangar segunda, y desde el 26 ago la secundaria son pilotos', () => {
+    const ids = V122.secundarias.map((a) => a.id);
+    expect(ids.slice(0, 3)).toEqual(['julia', 'hangar', 'handyx']);
+    expect(V122.secundarias.filter((a) => !a.piloto)).toHaveLength(11);
+    const hangar = V122.secundarias.find((a) => a.id === 'hangar')!;
+    expect([hangar.inicio, hangar.fin]).toEqual(['2026-12-17', '2027-01-06']);
+    expect(hangar.versiones.map((v) => [v.id, v.inicio, v.fin])).toEqual([['1.0', '2026-12-17', '2026-12-23'], ['2.0', '2026-12-24', '2026-12-30'], ['3.0', '2026-12-31', '2027-01-06']]);
+    const p = V122.secundarias.find((a) => a.piloto)!;
+    expect(p.inicio).toBe('2027-08-26');
+    expect(fondoEn('2027-09-15').secundaria.map((x) => x.app.id)).toEqual(['pilotos']);
+  });
+  it('los 8 slots: el build son los primeros 7 días y la venta el resto; el #6 es solo build', () => {
+    expect(V122.comerciales).toHaveLength(8);
+    const [c1, , , , , c6, c7, c8] = V122.comerciales;
+    expect([c1.inicio, c1.fin, c1.build.fin, c1.venta?.inicio]).toEqual(['2026-12-23', '2027-01-15', '2026-12-29', '2026-12-30']);
+    expect(c6.venta).toBeNull();
+    expect(faseComercial(c6, '2027-08-04')).toBe('build');
+    expect([c7.build.inicio, c7.build.fin, c7.venta?.inicio, c7.venta?.fin]).toEqual(['2027-09-05', '2027-09-11', '2027-09-12', '2027-09-23']);
+    expect([c8.build.fin, c8.venta?.inicio, c8.venta?.fin]).toEqual(['2027-09-30', '2027-10-01', '2027-11-08']);
+    expect(faseComercial(c8, '2027-09-30')).toBe('build');
+    expect(faseComercial(c8, '2027-10-01')).toBe('venta');
+  });
+  it('el bloque de fondo es de 2 h: 1 h cada pista con las dos, 2 h con una sola, y nada sin pistas', () => {
+    expect(pistasActivas('2027-03-10')).toEqual(['secundaria', 'comercial']);
+    expect(horasPorPista('2027-03-10')).toEqual({ secundaria: 1, comercial: 1 });
+    expect(horasPorPista('2027-03-10', ['comercial'])).toEqual({ secundaria: 2, comercial: 0 });
+    expect(horasDeFondo('2027-03-10', ['secundaria', 'comercial'])).toBe(0);
+    expect(horasDeFondo('2026-12-25')).toBe(0);
+  });
+  it('la meta de revisión de la semana sigue el reparto de las 2 h', () => {
+    expect(metaRevisionSemana('2027-03-08')).toMatchObject({ walkthroughMin: 7 * 60, comercialMin: 7 * 60 });
+    expect(metaRevisionSemana('2027-03-08', ['comercial'])).toMatchObject({ walkthroughMin: 14 * 60, comercialMin: 0 });
+  });
+});
+
+describe('v13 · puertas: Imán y "la necesita" (needed by)', () => {
+  it('el lanzamiento (v3.0) pide los 8 puntos del Imán; antes del lanzamiento, no', () => {
+    expect(puedePublicar({ version: '1.0', lanzamiento: '3.0' }).ok).toBe(true);
+    const r = puedePublicar({ version: '3.0', lanzamiento: '3.0' });
+    expect(r.ok).toBe(false);
+    expect(r.faltan.filter((x) => x.startsWith('Imán')).length).toBe(8);
+  });
+  it('una herramienta extraída no se publica sin el segundo ítem que la necesita', () => {
+    const h = herramienta('showcase-kit')!;
+    expect(h.kind).toBe('extracted');
+    const v = h.versiones[0];
+    const sin = puedePublicarHerramienta(h, v, { hitos: {}, fondo: {} } as never);
+    expect(sin.ok).toBe(false);
+    expect(sin.faltan).toContain('La necesita: el segundo ítem que la usa');
+    const con = puedePublicarHerramienta(h, v, { hitos: {}, fondo: { [h.id]: { necesitadoPor: 'com-2' } } } as never);
+    expect(con.faltan).not.toContain('La necesita: el segundo ítem que la usa');
+  });
+  it('las fechas de las herramientas son las del doc, con preview-sandbox nueva y las del año 2 afuera', () => {
+    const fecha = (id: string) => { const h = herramienta(id)!; return fechasVersion(h.versiones[0])?.fin; };
+    expect(fecha('bkt')).toBe('2026-12-16');
+    expect(fecha('showcase-kit')).toBe('2027-02-08');
+    expect(fecha('captions')).toBe('2027-02-10');
+    expect(fecha('seat-picker')).toBe('2027-03-03');
+    expect(fecha('voice-agent')).toBe('2027-04-18');
+    expect(fecha('preview-sandbox')).toBe('2027-08-11');
+    expect(fecha('notify')).toBe('2027-09-04');
+    expect(fecha('chatbot-scan')).toBe('2027-11-22');
+    for (const id of ['llm-router', 'evals-action', 'usage-meter', 'tour3d']) expect(herramienta(id)).toBeUndefined();
+    expect(HERRAMIENTAS.find((h) => h.id === 'mcp-ar')?.versiones.map((v) => v.id)).not.toContain('v2');
+  });
+});
+
+describe('v13 · la rutina de cada semana', () => {
+  it('el día toma la rutina de la semana de proyecto o de ventana, y hay una variante del domingo', () => {
+    expect(routineFor('2027-07-12', { plantilla: 'proyecto' })).toBe('semana-proyecto');
+    expect(routineFor('2027-07-17', { plantilla: 'proyecto' })).toBe('semana-proyecto-finde');
+    expect(routineFor('2027-07-18', { plantilla: 'proyecto' })).toBe('semana-proyecto-domingo');
+    expect(routineFor('2027-03-10', { plantilla: 'ventana' })).toBe('semana-ventana');
+    expect(routineFor('2027-03-14', { plantilla: 'ventana' })).toBe('semana-ventana-domingo');
+    expect(domingoDe('semana-ventana-finde')).toBe('semana-ventana-domingo');
+    expect(DAY_TYPES.filter((t) => ROUTINES_FILE.dayRoutines[t].plantilla)).toHaveLength(6);
+  });
+  it('los seis días cubren las 24 h y respetan los horarios del doc', () => {
+    const horario = (t: Parameters<typeof planRoutine>[0], id: string) => { const b = ROUTINES_FILE.dayRoutines[t].blocks.find((x) => x.id === id)!; return `${b.start}-${b.end}`; };
+    expect(horario('semana-proyecto', 'prog')).toBe('05:30-08:30');
+    expect(horario('semana-proyecto', 'abi')).toBe('08:30-10:00');
+    expect(horario('semana-proyecto', 'trabajo')).toBe('10:00-12:00');
+    expect(horario('semana-proyecto', 'prog-tarde')).toBe('12:00-15:00');
+    expect(horario('semana-proyecto', 'fondo-sec')).toBe('15:00-16:00');
+    expect(horario('semana-proyecto', 'busqueda')).toBe('17:00-18:00');
+    expect(horario('semana-proyecto', 'entreno')).toBe('18:00-21:00');
+    expect(horario('semana-ventana', 'prog-tarde')).toBe('12:00-14:00');
+    expect(horario('semana-ventana', 'fondo-sec')).toBe('14:00-15:00');
+    expect(horario('semana-ventana', 'busqueda')).toBe('16:00-17:00');
+    expect(horario('semana-ventana', 'videos')).toBe('17:00-18:00');
+    expect(horario('semana-ventana-finde', 'videos')).toBe('12:00-15:00');
+    expect(horario('semana-proyecto-finde', 'fondo-sec')).toBe('15:00-16:00');
+    expect(horario('semana-ventana-domingo', 'revision')).toBe('20:30-21:00');
+    expect(ROUTINES_FILE.dayRoutines['semana-proyecto'].blocks.some((b) => b.id === 'videos')).toBe(false);
+    for (const t of DAY_TYPES.filter((x) => ROUTINES_FILE.dayRoutines[x].plantilla)) {
+      const min = planRoutine(t, 'completo').reduce((s, p) => s + p.min, 0);
+      expect(min, t).toBe(24 * 60);
+    }
+  });
+  it('el cierre de 21:00 a 22:00 junta recall (20), Anki (15), inglés (15) y leer mañana (10)', () => {
+    const cierre = ROUTINES_FILE.dayRoutines['semana-proyecto'].blocks.filter((b) => ['recall', 'anki', 'ingles', 'leer'].includes(b.id));
+    expect(cierre.map((b) => `${b.start}-${b.end}`)).toEqual(['21:00-21:20', '21:20-21:35', '21:35-21:50', '21:50-22:00']);
+  });
+  it('el bloque de fondo se reparte entre las pistas activas: dos de 1 h, una de 2 h, o vuelve a la principal', () => {
+    const base = planRoutine('semana-proyecto', 'completo');
+    const ids = (xs: ReturnType<typeof ajustarDia>) => xs.filter((p) => /fondo/.test(p.block.id)).map((p) => `${p.block.id}:${p.min}`);
+    expect(ids(ajustarDia(base, { fondo: { secundaria: { nombre: 'JulIA v1.0' }, comercial: { nombre: '#1 Aquasol', fase: 'build' } } }))).toEqual(['fondo-sec:60', 'fondo-com:60']);
+    expect(ids(ajustarDia(base, { fondo: { secundaria: { nombre: 'JulIA v1.0' }, comercial: false } }))).toEqual(['fondo-sec:120']);
+    expect(ids(ajustarDia(base, { fondo: { secundaria: false, comercial: { nombre: '#1', fase: 'venta' } } }))).toEqual(['fondo-com:120']);
+    const ninguna = ajustarDia(base, { fondo: { secundaria: false, comercial: false } });
+    expect(ids(ninguna)).toEqual(['prog-fondo-sec:120']);
+    expect(ninguna.find((p) => p.block.id === 'prog-fondo-sec')?.start).toBe('15:00');
+  });
+  it('Abi corre lunes, martes y jueves y camina rápido miércoles y viernes', () => {
+    const abi = (iso: number) => ajustarDia(planRoutine('semana-proyecto', 'completo'), { diaIso: iso }).find((p) => p.block.id === 'abi')!.block;
+    for (const d of [1, 2, 4]) expect(abi(d).label).toBe('Abi + correr');
+    for (const d of [3, 5]) expect(abi(d).label).toBe('Abi + caminata rápida');
+  });
+});
+
+describe('v13 · migración del plan de un año', () => {
+  const plan = { ...emptyPlan(), versionPlan: 'v12.4', corrimientos: { P1: { inicio: '2026-12-01', fin: '2026-12-10', confirmado: '2026-11-25' } } };
+  it('limpia los corrimientos, pasa la meta de 95 a 80 kg y la semana de fábrica a Push, Pull, Legs; todo queda en el respaldo', () => {
+    const viejo = { ...emptyTrain(), goalKg: 95, plan: { template: 'ppl' as const, days: ['pull', 'legs', 'push', 'upper', 'lower', null, null] } };
+    const r = migrarV13(plan, viejo, '2026-11-29');
+    expect(r.plan.versionPlan).toBe('v13');
+    expect(r.plan.corrimientos).toBeUndefined();
+    expect(r.plan.respaldoV13).toMatchObject({ fecha: '2026-11-29', goalKg: 95, diasEntreno: ['pull', 'legs', 'push', 'upper', 'lower', null, null], corrimientos: plan.corrimientos });
+    expect(r.train.goalKg).toBe(80);
+    expect(r.train.plan.days).toEqual(['push', 'pull', 'legs', 'upper', 'lower', null, null]);
+  });
+  it('respeta lo que cambiaste: una meta propia y una semana propia no se tocan; corre una sola vez', () => {
+    const propio = { ...emptyTrain(), goalKg: 88, plan: { template: 'propia' as const, days: ['push', null, 'legs', null, 'pull', null, null] } };
+    const r = migrarV13({ ...plan, corrimientos: {} }, propio, '2026-11-29');
+    expect(r.train.goalKg).toBe(88);
+    expect(r.train.plan.days).toEqual(propio.plan.days);
+    expect(r.plan.respaldoV13).toBeUndefined();
+    const otra = migrarV13(r.plan, r.train, '2026-12-01');
+    expect(otra.plan).toBe(r.plan);
+  });
+});
+
+describe('v13 · videos, peso, revisiones y la invitación de 48 h', () => {
+  const v = (estado: Video['estado'], extra: Partial<Video> = {}): Video => ({ ...videoNuevo(`x${estado}`, 'Un video', '2027-01-01'), estado, ...extra });
+  it('la meta son 2 por semana y salen martes y jueves; el martes toca subir el editado', () => {
+    expect(resumenVideos([v('subido', { fecha: '2027-03-09' }), v('corregido', { fecha: '2027-03-11' }), v('editado')], '2027-03-10')).toMatchObject({ publicados: 2, meta: 2, listos: 1 });
+    expect(estaPublicado(v('idea'))).toBe(false);
+    expect(tareaDeVideo('2027-03-09', true, [v('editado')])).toMatchObject({ tono: 'subir' });
+    expect(tareaDeVideo('2027-03-09', true, [])).toMatchObject({ tono: 'falta' });
+    expect(tareaDeVideo('2027-03-10', true, [])).toMatchObject({ tono: 'grabar' });
+    expect(tareaDeVideo('2027-03-13', true, [])?.texto).toMatch(/3 h/);
+    expect(tareaDeVideo('2027-03-10', false, [])).toBeNull();
+  });
+  it('el peso: puntos de control el 28 feb, 31 may y 30 jun; el domingo se pesa', () => {
+    expect(chequeoDelDia('2027-02-28')?.kg).toBe(97);
+    expect(chequeoDelDia('2027-03-01')).toBeUndefined();
+    expect(estadoPeso(99, '2027-02-28')).toMatchObject({ objetivo: 97, diferencia: 2, alDia: false });
+    expect(estadoPeso(96, '2027-02-28').alDia).toBe(true);
+  });
+  it('las cuatro revisiones trimestrales y el período que cierra cada una', () => {
+    expect(REVISIONES.map((r) => r.fecha)).toEqual(['2027-02-28', '2027-05-31', '2027-08-31', '2027-11-29']);
+    expect(proximaRevision('2027-03-01')?.fecha).toBe('2027-05-31');
+    expect(periodoDeRevision(REVISIONES[1])).toEqual({ desde: '2027-03-01', hasta: '2027-05-31' });
+    expect(periodoDeRevision(REVISIONES[0]).desde).toBe('2026-11-29');
+  });
+  it('los recordatorios: revisión trimestral, brief del slot #1 el 16 dic y marca el 9 dic', () => {
+    const plan = { hitos: {}, fondo: {} } as never;
+    expect(recordatoriosFondo(plan, '2027-02-28').some((r) => r.id === 'v13-revision-2027-02-28')).toBe(true);
+    expect(recordatoriosFondo(plan, '2026-12-16').some((r) => r.id === 'brief-com-1')).toBe(true);
+    expect(recordatoriosFondo(plan, '2026-12-09').some((r) => r.id === 'marca-com-1')).toBe(true);
+  });
+  it('la invitación a entrevista arma la lista de 48 h con sus 4 pasos y vence a los 2 días', () => {
+    const i = nuevaInvitacion('i1', { empresa: 'Acme', rol: 'AI Engineer' }, '2027-03-01');
+    expect(PASOS_MEJORA).toHaveLength(4);
+    expect(limiteMejora(i)).toBe('2027-03-03');
+    expect(limiteMejora({ ...i, entrevista: '2027-03-02' })).toBe('2027-03-02');
+    expect(invitacionCompleta(i)).toBe(false);
+    expect(invitacionCompleta({ hechos: Object.fromEntries(PASOS_MEJORA.map((p) => [p.id, true])) })).toBe(true);
+  });
+});
+
+describe('v13 · horas de PetrIA y exámenes reservados', () => {
+  it('sin nada registrado faltan las ~55 h; sumarlas las reparte en 8 días sin tocar lo que ya había', () => {
+    const c = chequeoPetria({}, undefined);
+    expect(c).toMatchObject({ registradas: 0, esperadas: 55, falta: 55 });
+    const m = sumarDiferencia({}, undefined, 55);
+    expect(Object.keys(m)).toHaveLength(8);
+    expect(Object.values(m).reduce((s, x) => s + (x.programacion ?? 0), 0)).toBeCloseTo(55, 1);
+    const con = chequeoPetria({}, m);
+    expect(con.falta).toBe(0);
+  });
+  it('un examen reservado fuera de su ventana se avisa y no se mueve; adentro, no', () => {
+    const fuera = examenesFueraDeVentana({ reservas: { 'claude-architect': { examen: '2026-12-17', reservado: '2026-11-20' } }, corrimientos: undefined } as never);
+    expect(fuera).toHaveLength(1);
+    expect(fuera[0]).toMatchObject({ cert: 'claude-architect', examen: '2026-12-17', bloque: 'CW1', antes: true });
+    const dentro = examenesFueraDeVentana({ reservas: { 'claude-architect': { examen: '2026-12-28', reservado: '2026-11-20' } } } as never);
+    expect(dentro).toHaveLength(0);
   });
 });

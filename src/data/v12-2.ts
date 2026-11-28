@@ -72,6 +72,8 @@ export interface Secundaria {
   versiones: VersionSecundaria[];
   /** v12.4: se genera con Alawys (todas menos JulIA, que arranca antes). */
   conAlawys?: boolean;
+  /** v13: desde el 26 ago 2027 la pista secundaria son "pilotos": una prueba externa de lo que ya se construyó. */
+  piloto?: boolean;
 }
 
 export interface Comercial {
