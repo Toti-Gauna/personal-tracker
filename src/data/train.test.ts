@@ -129,9 +129,10 @@ describe('ola 19 · las rutinas de Toti', () => {
   });
 
   it('la semana es PPL + Upper/Lower de lunes a viernes; sábado y domingo, libres', () => {
-    expect(t.plan.days).toEqual(['pull', 'legs', 'push', 'upper', 'lower', null, null]);
+    // v13: lunes Push, martes Pull, miércoles Legs, jueves Upper y viernes Lower.
+    expect(t.plan.days).toEqual(['push', 'pull', 'legs', 'upper', 'lower', null, null]);
     const semana = (lunes: string) => [0, 1, 2, 3, 4, 5, 6].map((i) => { const p = plannedFor(t, `2026-${lunes}`.replace(/\d+$/, String(Number(lunes.slice(3)) + i).padStart(2, '0'))); return p.routine?.name ?? (p.libre ? 'libre' : '?'); });
-    expect(semana('11-16')).toEqual(['Pull A', 'Legs A', 'Push A', 'Upper', 'Lower', 'libre', 'libre']);
+    expect(semana('11-16')).toEqual(['Push A', 'Pull A', 'Legs A', 'Upper', 'Lower', 'libre', 'libre']);
   });
 
   it('A y B se alternan por semana: impares del plan, A; pares, B', () => {

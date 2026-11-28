@@ -43,8 +43,10 @@ describe('Estudio 2.0 · el metro', () => {
     const ls = renderHook(() => useLineas(HOY)).result.current;
     expect(ls.map((l) => l.id)).toEqual(['mate', 'idiomas', 'prog']);
     expect(ls.map((l) => l.href)).toEqual(['#/estudio/mate', '#/estudio/idiomas', '#/estudio/prog']);
+    // v13: Matemática son las dos ventanas del año 1 (W1 y W2) y Programación, los siete proyectos (P1 a P5, P0B y P8).
+    expect(ls.map((l) => l.estaciones.length)).toEqual([2, 6, 7]);
     for (const l of ls) {
-      expect(l.estaciones.length).toBeGreaterThan(3);
+      expect(l.estaciones.length).toBeGreaterThanOrEqual(2);
       expect(l.estaciones.filter((e) => e.estado === 'actual')).toHaveLength(1);
       expect(l.hechas).toBe(l.estaciones.filter((e) => e.estado === 'hecha').length);
       expect(l.ahora.length).toBeGreaterThan(2);
@@ -101,7 +103,7 @@ describe('Matemática y el libro', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Matemática');
     expect(screen.getByText('Hoy sos')).toBeTruthy();
     expect(within(screen.getByRole('region', { name: 'Tus libros' })).getByRole('link', { name: /^Aritmética/ }).getAttribute('href')).toBe('#/estudio/mate/libro/conamat');
-    expect(container.querySelectorAll('.es-vertical').length).toBeGreaterThanOrEqual(3);
+    expect(container.querySelectorAll('.es-vertical').length).toBeGreaterThanOrEqual(1); // v13: una sola etapa, un solo metro
     expect(container.querySelectorAll('.es-vertical > li.actual')).toHaveLength(1);
     expect(container.querySelector('.es-vertical a')!.getAttribute('href')).toMatch(/^#\/estudio\/mate\/[A-Za-z0-9]+$/);
   });

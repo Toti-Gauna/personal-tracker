@@ -621,7 +621,7 @@ describe('Adaptar hoy · partir de otra rutina', () => {
     render(<>{<RutinasV2 {...props('#/ajustes-rutinas/hoy')} />}{capas}</>);
     expect(screen.queryByText(/mock interview/)).toBeNull(); // la de un lunes no tiene la demo del sábado
     fireEvent.click(boton(/^Partir de/));
-    fireEvent.click(within(dialogo()).getByRole('radio', { name: /^Sábado/ }));
+    fireEvent.click(within(dialogo()).getByRole('radio', { name: /^Sábado · plan v12\.1/ })); // v13 suma 'Sábado · semana de proyecto' y '… de ventana'; la de la demo con mock interview es la del plan v12.1
     expect(boton(/^Partir de Sábado/)).toBeInTheDocument();
     expect(screen.getAllByText(/mock interview/).length).toBeGreaterThan(0);
     // Volver a "La de hoy" deja la vista previa como estaba.
@@ -666,12 +666,13 @@ describe('Importar', () => {
 
   it('las metas por bloque se validan, muestran lo que agrega y conservan lo tildado', () => {
     render(<>{<ImportarV2 {...props('#/importar')} />}{capas}</>);
-    pegar(EJEMPLO_BLOQUE);
+    // v13: el ejemplo trae el bloque P0, que ya no está en el plan; se pega el mismo ejemplo apuntando a PetrIA (P1).
+    pegar(EJEMPLO_BLOQUE.replace('"bloque": "P0"', '"bloque": "P1"'));
     expect(estado()).toHaveTextContent('Formato válido');
     expect(screen.queryByRole('radiogroup', { name: 'Rama' })).toBeNull();
     expect(screen.getByRole('region', { name: 'Qué cambia' })).toHaveTextContent('Agrega 2');
     fireEvent.click(boton('Importar las metas'));
-    expect(getState().plan.metasBloque!.P0.map((m) => m.id)).toContain('p0-hub');
+    expect(getState().plan.metasBloque!.P1.map((m) => m.id)).toContain('p0-hub');
     expect(screen.getByText('Listo · repartido')).toBeInTheDocument();
   });
 

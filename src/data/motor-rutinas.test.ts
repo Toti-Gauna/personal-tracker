@@ -83,8 +83,12 @@ describe('ola 34 · motor de rutinas', () => {
     expect(rutinaParaFecha('2026-12-11', as, [r('semana')])?.id).toBe('semana');
   });
 
-  it('plantillas: primero las de v12.1, después las archivadas', () => {
-    expect(PLANTILLAS.filter((p) => p.grupo === 'v12').map((p) => p.id)).toEqual(['plantilla:busqueda-intensiva', 'plantilla:busqueda-intensiva-finde', 'plantilla:busqueda-intensiva-domingo']);
+  it('plantillas: primero las del plan (v12.1 y las dos semanas de v13, de proyecto y de ventana), después las archivadas', () => {
+    expect(PLANTILLAS.filter((p) => p.grupo === 'v12').map((p) => p.id)).toEqual([
+      'plantilla:busqueda-intensiva', 'plantilla:busqueda-intensiva-finde', 'plantilla:busqueda-intensiva-domingo',
+      'plantilla:semana-proyecto', 'plantilla:semana-proyecto-finde', 'plantilla:semana-proyecto-domingo',
+      'plantilla:semana-ventana', 'plantilla:semana-ventana-finde', 'plantilla:semana-ventana-domingo',
+    ]);
     expect(PLANTILLAS.filter((p) => p.grupo === 'archivada').map((p) => p.id)).toEqual(expect.arrayContaining(['plantilla:weekday', 'plantilla:con-trabajo', 'plantilla:libre', 'plantilla:tarde']));
     expect(PLANTILLAS[0].grupo).toBe('v12');
   });

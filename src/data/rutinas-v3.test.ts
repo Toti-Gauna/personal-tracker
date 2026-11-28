@@ -43,13 +43,13 @@ describe('ola 27 · rutinas v3', () => {
     expect(h.prog).toEqual(['05:30', 180]);
   });
 
-  it('el domingo (v12.1) tiene la revisión semanal de 15:45 a 17:00 y el sábado la demo; con trabajo, el cierre suma la revisión y la mini-tesis', () => {
+  it('el domingo (v13) tiene la revisión semanal de 20:30 a 21:00 y el sábado de 17:00 a 21:00 es de amigos y familia; con trabajo, el cierre suma la revisión y la mini-tesis', () => {
     startDay('completo', '04:00', '2026-11-22');
     const dom = getState().days['2026-11-22'].blocks;
-    expect(dom.find((b) => b.key === 'revision')).toMatchObject({ start: '15:45', min: 75, rama: 'main' });
+    expect(dom.find((b) => b.key === 'revision')).toMatchObject({ start: '20:30', min: 30, rama: 'main' });
     expect(dom.find((b) => b.key === 'cierre')!.tasks.map((t) => t.t)).not.toContain('Revisión semanal (30 min)');
     startDay('completo', '04:00', '2026-11-21');
-    expect(getState().days['2026-11-21'].blocks.find((b) => b.key === 'demo')).toMatchObject({ start: '15:45', min: 75, rama: 'trabajo' });
+    expect(getState().days['2026-11-21'].blocks.find((b) => b.key === 'cierre')).toMatchObject({ start: '17:00', min: 240, rama: 'main', title: 'Amigos y familia' });
     // La rutina con trabajo (archivada) solo rige si cargás una fecha.
     setPlanSettings({ t2: '2027-01-04' });
     startDay('completo', '04:00', '2027-01-10');
@@ -77,9 +77,9 @@ describe('ola 27 · rutinas v3', () => {
   it('con una entrevista en 48 h, el último bloque de programación pasa a preparación', () => {
     getState().plan.entrevistas.push({ id: 'e', fecha: '2026-11-20', rol: 'AI Engineer', empresa: 'Acme', modalidad: 'remoto', prep: {} });
     const dia = (d: string) => { startDay('completo', '04:00', d); return getState().days[d].blocks; };
-    // El último bloque de proyecto del día es la hora de las 17:00 (el 18 nov no corre nada de fondo: vuelve a la principal).
-    expect(dia('2026-11-18').find((b) => b.key === 'prog-fondo-com')!.title).toMatch(/^Preparación de la entrevista/);
-    expect(dia('2026-11-17').find((b) => b.key === 'prog-fondo-com')!.title).not.toMatch(/Preparación/);
+    // El último bloque de proyecto del día es el bloque de fondo de las 15:00 a 17:00 (el 18 nov no corre nada de fondo: vuelve a la principal).
+    expect(dia('2026-11-18').find((b) => b.key === 'prog-fondo-sec')!.title).toMatch(/^Preparación de la entrevista/);
+    expect(dia('2026-11-17').find((b) => b.key === 'prog-fondo-sec')!.title).not.toMatch(/Preparación/);
     expect(buildBlocks(planDay('2026-11-18', 'completo', undefined, 'busqueda-intensiva')).length).toBeGreaterThan(5);
   });
 });
@@ -94,9 +94,10 @@ describe('ola 27 · control, alertas y deuda de matemática', () => {
     expect(diaIntensivo('2026-11-30', c)).toBe(10);
     expect(diaIntensivo('2026-12-10', c)).toBe(20);
     expect(diaIntensivo('2027-01-04', c)).toBe(0);
-    // Nada registrado: 0 % de lo planificado (9 días de foco: 10 h entre semana y 11 el fin de semana, menos la hora de JulIA desde el 26 nov).
+    // Nada registrado: 0 % de lo planificado (9 días de foco del 21 al 29 nov, semana de proyecto: 7,5 h entre semana y 9,5 el fin de semana con las 2 h de fondo devueltas
+    // a la principal; desde el 26 nov, con JulIA en el bloque de fondo, 5,5 y 7,5 h).
     const h = controlHoras('2026-11-30', {}, c)!;
-    expect(h).toMatchObject({ dia: 10, reales: 0, debajo: true, planificadas: 90 });
+    expect(h).toMatchObject({ dia: 10, reales: 0, debajo: true, planificadas: 67.5 });
     const a = alertaHorasIntensivo('2026-11-30', {}, c)!;
     expect(a.titulo).toMatch(/Día 10 del modo intensivo: 0 %/);
     expect(ordenDeRecortes()).toEqual([]);

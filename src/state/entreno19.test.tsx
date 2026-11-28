@@ -28,7 +28,8 @@ describe('ola 19 · lo guardado de antes pasa a las rutinas nuevas sin perder na
     // Upper y Lower nuevas reemplazan a las de la ola 5 (que quedan archivadas con lo suyo).
     expect(s.routines.find((r) => r.id === 'upper')!.exercises).toHaveLength(8);
     expect(s.routines.find((r) => r.id === 'lower')!.exercises).toHaveLength(8);
-    expect(s.plan.days).toEqual(['pull', 'legs', 'push', 'upper', 'lower', null, null]);
+    // v13: lunes Push, martes Pull, miércoles Legs, jueves Upper y viernes Lower.
+    expect(s.plan.days).toEqual(['push', 'pull', 'legs', 'upper', 'lower', null, null]);
     // El historial sigue apuntando a la rutina archivada.
     expect(s.sessions[0].routineId).toBe('viejo-legs');
     expect(s.leftovers).toEqual({ 'viejo-legs': ['legs-x'] });
@@ -47,7 +48,7 @@ describe('ola 19 · lo guardado de antes pasa a las rutinas nuevas sin perder na
 });
 
 describe('ola 19 · la sesión: calentamiento, RIR y el día', () => {
-  const D = '2026-11-17'; // martes de la semana 1: Legs A
+  const D = '2026-11-17'; // martes de la semana 1: Pull A (v13: lunes Push, martes Pull, miércoles Legs)
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 10, 17, 18, 0));
@@ -95,24 +96,24 @@ describe('ola 19 · la sesión: calentamiento, RIR y el día', () => {
     expect(t().active!.sets[0]).toMatchObject({ ex: 'dead-hang', kg: 0, reps: 30 });
   });
 
-  it('el cierre de las 20:00 a 21:00 estira los músculos de la rutina del día', () => {
-    const cierre = day(D).blocks.find((b) => b.key === 'cierre')!;
-    expect(cierre.title).toBe('Descanso');
-    expect(cierre.tasks.map((x) => x.t)).toEqual(['Cena y ducha', 'Estirar: cuádriceps, aductores, glúteos y gemelos', 'Recall en frío (20 min): lo construido hoy', 'Cerrar el día en 5 min']);
+  it('el entreno de 18:00 a 21:00 estira los músculos de la rutina del día', () => {
+    const entreno = day(D).blocks.find((b) => b.key === 'entreno')!;
+    expect(entreno.title).toBe('Entrenamiento');
+    expect(entreno.tasks.map((x) => x.t)).toEqual(['Ir al gimnasio y volver', 'Entrenar: la rutina del día', 'Estirar: espalda, bíceps, antebrazo y dorsal']);
   });
 
   it('el jueves se estira lo de Upper y el viernes lo de Lower; el sábado no hay entreno que estirar', () => {
     startDay('completo', '04:00', '2026-11-19');
     startDay('completo', '04:00', '2026-11-20');
-    expect(day('2026-11-19').blocks.find((b) => b.key === 'cierre')!.tasks[1].t).toBe('Estirar: pecho, hombros, espalda, bíceps y tríceps');
-    expect(day('2026-11-20').blocks.find((b) => b.key === 'cierre')!.tasks[1].t).toBe('Estirar: cuádriceps, isquiotibiales, glúteos, aductores y gemelos');
+    expect(day('2026-11-19').blocks.find((b) => b.key === 'entreno')!.tasks[2].t).toBe('Estirar: pecho, hombros, espalda, bíceps y tríceps');
+    expect(day('2026-11-20').blocks.find((b) => b.key === 'entreno')!.tasks[2].t).toBe('Estirar: cuádriceps, isquiotibiales, glúteos, aductores y gemelos');
   });
 
-  it('el entreno del modo intensivo son 2 h con las caminatas: 30 min de ida, 1 h de rutina y 30 de vuelta', () => {
+  it('el entreno (v13) son 3 h de 18:00 a 21:00: ir al gimnasio y volver, la rutina del día y el estiramiento', () => {
     const e = day(D).blocks.find((b) => b.key === 'entreno')!;
     expect(e.start).toBe('18:00');
-    expect(e.min).toBe(120);
-    expect(e.tasks.map((x) => x.t)).toEqual(['Caminar 30 min de ida', 'Entrenar: la rutina del día (1 h)', 'Caminar 30 min de vuelta']);
+    expect(e.min).toBe(180);
+    expect(e.tasks.map((x) => x.t)).toEqual(['Ir al gimnasio y volver', 'Entrenar: la rutina del día', 'Estirar: espalda, bíceps, antebrazo y dorsal']);
   });
 });
 

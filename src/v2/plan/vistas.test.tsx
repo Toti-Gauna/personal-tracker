@@ -14,7 +14,7 @@ import { RADIO_0, caminoPlano, constelacion, puntoEn, reparto, tramo } from './c
 import { acotar, anchoDe, carriles, diaEn, empezados, escalaDe, limitesPpd, marcasEje, ppdDe, scrollAlEscalar, tipoDe, xDe, zoomCercano } from './linea-datos';
 import PlanV2 from './PlanV2';
 
-const HOY = '2026-11-23'; // lunes; PetrIA (P1) corre del 21 nov al 12 dic (v12.4)
+const HOY = '2026-11-30'; // lunes; PetrIA (P1) corre del 21 nov (el inicio se mantiene) al 22 dic (v13)
 const Pantalla = ({ hash, hoy = HOY }: { hash: string; hoy?: string }) => (
   <><PlanV2 ruta={leerRuta(hash)} day={getState().days[HOY]} today={hoy} /><GlobalV2 activa="metas" pendientes={0} conBarra={false} conMini={false} /></>
 );

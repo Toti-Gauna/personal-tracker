@@ -364,11 +364,13 @@ describe('Metas 2.0 · el mapa por ramas', () => {
 });
 
 describe('Metas 2.0 · las etapas y el plan entero', () => {
-  it('quién sos hoy, las cuatro etapas con sus bloques y las decisiones', () => {
+  it('quién sos hoy, la etapa del año 1 con sus bloques y las decisiones', () => {
     abrir(EtapasV2, '#/metas/etapas');
+    // v13: el plan es de un año, una sola etapa ("Year 1"); las etapas 2 a 4 ya no existen (el título de la página sigue diciendo "Las 4 etapas").
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Las 4 etapas');
     expect(screen.getByText('Hoy sos')).toBeInTheDocument();
-    for (const n of [1, 2, 3, 4]) expect(screen.getByRole('region', { name: new RegExp(`^Etapa ${n} ·`) })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: /^Etapa 1 ·/ })).toBeInTheDocument();
+    for (const n of [2, 3, 4]) expect(screen.queryByRole('region', { name: new RegExp(`^Etapa ${n} ·`) })).toBeNull();
     fireEvent.click(within(screen.getByRole('region', { name: /^Etapa 1 ·/ })).getByRole('button', { name: /^Los \d+ bloques/ }));
     expect(within(dialogo()).getByRole('link', { name: /^P1 · / })).toHaveAttribute('href', '#/metas/proyecto/P1');
     expect(within(screen.getByRole('region', { name: /^Etapa 1 ·/ })).getByRole('group', { name: /^Etapa 1:/ })).toBeInTheDocument();
@@ -377,7 +379,7 @@ describe('Metas 2.0 · las etapas y el plan entero', () => {
   it('el plan entero: cada etapa se abre en sus fases y cada fase en sus bloques', () => {
     abrir(RoadmapV2, '#/metas/roadmap');
     const etapas = screen.getAllByRole('button').filter((b) => /^Etapa \d/.test(b.textContent ?? ''));
-    expect(etapas).toHaveLength(4);
+    expect(etapas).toHaveLength(1); // v13: una sola etapa, el año 1
     fireEvent.click(etapas[0]);
     fireEvent.click(screen.getByRole('button', { name: /^Fase 1 · / }));
     const d = within(dialogo());
