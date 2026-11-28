@@ -24,7 +24,7 @@
     },
     {
      "id": "1.1",
-     "inicio": "2026-12-05",
+     "inicio": "2026-11-26",
      "fin": "2026-12-05",
      "deadline": "2026-12-12",
      "linea": "Herramientas: valor del pozo, declinación y lector de partes; IA: 40–60 evals, tope de costo, router y caché; Plataforma: Keycloak y multiempresa; Calidad y frontend: Pact, Playwright, accesibilidad, Lighthouse, ES/EN; Operación y seguridad: OpenTelemetry + k6, MCP, modelo de amenazas",

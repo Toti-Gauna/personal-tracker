@@ -106,7 +106,7 @@ for (const linea of sec7.split('\n')) {
   let pv = r.inicio;
   for (const p of partes.slice(iR + 1)) {
     const v = p.match(/^(\d\.\d)\s+(.+)$/);
-    if (v) { const rv = rango(v[2], pv); const inicio = rv.inicio ?? pv; it.versiones.push({ id: v[1], inicio, fin: rv.fin, soloFin: !rv.inicio }); pv = suma(rv.fin, 1); continue; }
+    if (v) { const rv = rango(v[2], pv); const inicio = rv.inicio ?? pv; /* "→5 Dec": solo el fin cambia, el inicio queda como estaba */ it.versiones.push({ id: v[1], inicio, fin: rv.fin, soloFin: !rv.inicio || /^→/.test(v[2].trim()) }); pv = suma(rv.fin, 1); continue; }
     const h = p.match(/^(.+?)\s+(\d{1,2}.*?)\s*\((\d+) h\)$/);
     if (h) { const rh = rango(h[2], pv); it.hitos.push({ nombre: h[1], inicio: rh.inicio, fin: rh.fin, horas: Number(h[3]) }); pv = suma(rh.fin, 1); }
   }

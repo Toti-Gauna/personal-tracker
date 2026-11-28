@@ -127,11 +127,11 @@ describe('v12.1 · el plan como períodos', () => {
     expect(ids).toContain('W1:hito:1');
   });
 
-  it('activo el 30 nov: Fase 1 › PetrIA › v1.0 › lote 1.7; con los lotes 0.x y 1.1 a 1.6 hechos vence hoy el 1.7 (el año 1 arranca el 29 nov)', () => {
+  it('activo el 30 nov: Fase 1 › PetrIA › v1.1 › lote 2.1; con los lotes 0.x y 1.1 a 1.6 hechos, el 1.7 de la v1.0 ya quedó atrás', () => {
     const hechos = ['0.0', '0.1', '0.2', '1.1', '1.2', '1.3', '1.4', '1.5', '1.6'];
     const hitos = Object.fromEntries(hechos.map((l) => [claveHito.lote('P1', l), { hecho: '2026-11-29' }]));
     const a = arbolPlan(cal, { plan: { hitos, versiones: {} } }).map((p) => medir(p, '2026-11-30'));
-    expect(activoAhora(a, '2026-11-30').map((p) => p.id)).toEqual(['etapa-1', 'F1', 'P1', 'P1:v1.0', 'P1:lote:1.7']);
+    expect(activoAhora(a, '2026-11-30').map((p) => p.id)).toEqual(['etapa-1', 'F1', 'P1', 'P1:v1.1', 'P1:lote:2.1']);
     expect(vencenHoy(a, '2026-11-30').map((p) => p.id)).toContain('P1:lote:1.7');
     expect(proximaFechaLimite(a, '2026-11-30', ['version'])).toMatchObject({ periodo: { id: 'P1:v1.0' }, fecha: '2026-12-01' });
   });
@@ -142,8 +142,8 @@ describe('v12.1 · el plan como períodos', () => {
     // v13: PetrIA 21 nov–22 dic 2026 (conserva su inicio; quedan 138,5 h desde el 29 nov); las fechas límite no cambian (3.0: 5 ene 2027).
     expect(p1).toMatchObject({ inicio: '2026-11-21', fin: '2026-12-22', deadline: '2027-01-05', horasPlan: 193.5 });
     expect(p1.hijos!.map((v) => v.id)).toEqual(['P1:v1.0', 'P1:v1.1', 'P1:v2.0', 'P1:v3.0']);
-    // v13: versiones 1.0 21–25 nov · 1.1 hasta el 5 dic · 2.0 6–13 dic · 3.0 14–22 dic; fechas límite sin cambios (1 dic, 12 dic, 22 dic, 5 ene).
-    expect(p1.hijos!.map((v) => [v.inicio, v.fin, v.deadline])).toEqual([['2026-11-21', '2026-11-25', '2026-12-01'], ['2026-12-05', '2026-12-05', '2026-12-12'], ['2026-12-06', '2026-12-13', '2026-12-22'], ['2026-12-14', '2026-12-22', '2027-01-05']]);
+    // v13: versiones 1.0 21–25 nov · 1.1 26 nov–5 dic · 2.0 6–13 dic · 3.0 14–22 dic; fechas límite sin cambios (1 dic, 12 dic, 22 dic, 5 ene).
+    expect(p1.hijos!.map((v) => [v.inicio, v.fin, v.deadline])).toEqual([['2026-11-21', '2026-11-25', '2026-12-01'], ['2026-11-26', '2026-12-05', '2026-12-12'], ['2026-12-06', '2026-12-13', '2026-12-22'], ['2026-12-14', '2026-12-22', '2027-01-05']]);
     const pub = arbolPlan(cal, { plan: { hitos: {}, versiones: { P1: { '1.0': { publicada: '2026-11-25' } } } } });
     const m = medir([...recorrer(pub)].find((p) => p.id === 'P1')!, '2026-11-26');
     // v12.2: por horas planificadas: 47 de 193,5.
