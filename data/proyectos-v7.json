@@ -249,8 +249,8 @@
     {
      "id": "1.1",
      "nombre": "Producto",
-     "inicio": "2026-11-26",
-     "fin": "2026-11-30",
+     "inicio": "2026-12-05",
+     "fin": "2026-12-05",
      "deadline": "2026-12-12",
      "horas": 48.5,
      "alcance": [
@@ -264,8 +264,8 @@
     {
      "id": "2.0",
      "nombre": "Plataforma",
-     "inicio": "2026-12-01",
-     "fin": "2026-12-05",
+     "inicio": "2026-12-06",
+     "fin": "2026-12-13",
      "deadline": "2026-12-22",
      "horas": 40,
      "alcance": [
@@ -278,8 +278,8 @@
     {
      "id": "3.0",
      "nombre": "Producción",
-     "inicio": "2026-12-06",
-     "fin": "2026-12-12",
+     "inicio": "2026-12-14",
+     "fin": "2026-12-22",
      "deadline": "2027-01-05",
      "horas": 58,
      "alcance": [
@@ -436,8 +436,8 @@
     {
      "id": "1.0",
      "nombre": "MVP",
-     "inicio": "2026-12-28",
-     "fin": "2026-12-30",
+     "inicio": "2027-01-16",
+     "fin": "2027-01-19",
      "alcance": [
       "FHIR con Synthea",
       "motor con 8–10 reglas",
@@ -451,8 +451,8 @@
     {
      "id": "1.1",
      "nombre": "Producto",
-     "inicio": "2026-12-31",
-     "fin": "2027-01-02",
+     "inicio": "2027-01-20",
+     "fin": "2027-01-24",
      "alcance": [
       "conciliación",
       "HL7 a FHIR",
@@ -469,8 +469,8 @@
     {
      "id": "2.0",
      "nombre": "Plataforma",
-     "inicio": "2027-01-03",
-     "fin": "2027-01-05",
+     "inicio": "2027-01-25",
+     "fin": "2027-01-28",
      "alcance": [
       "avisos por WhatsApp y email",
       "llamada de recordatorio",
@@ -484,8 +484,8 @@
     {
      "id": "3.0",
      "nombre": "Producción",
-     "inicio": "2027-01-06",
-     "fin": "2027-01-08",
+     "inicio": "2027-01-29",
+     "fin": "2027-02-01",
      "alcance": [
       "100 mil pacientes",
       "1 M de mensajes",
@@ -616,8 +616,8 @@
     {
      "id": "1.0",
      "nombre": "MVP",
-     "inicio": "2027-03-13",
-     "fin": "2027-03-15",
+     "inicio": "2027-05-13",
+     "fin": "2027-05-17",
      "alcance": [
       "ingesta",
       "modelo de rinde con predicción conforme",
@@ -630,8 +630,8 @@
     {
      "id": "1.1",
      "nombre": "Producto",
-     "inicio": "2027-03-16",
-     "fin": "2027-03-19",
+     "inicio": "2027-05-18",
+     "fin": "2027-05-23",
      "alcance": [
       "margen P10–P90",
       "simulador",
@@ -646,8 +646,8 @@
     {
      "id": "2.0",
      "nombre": "Plataforma",
-     "inicio": "2027-03-20",
-     "fin": "2027-03-22",
+     "inicio": "2027-05-24",
+     "fin": "2027-05-27",
      "alcance": [
       "WhatsApp con audio",
       "email",
@@ -662,8 +662,8 @@
     {
      "id": "3.0",
      "nombre": "Producción",
-     "inicio": "2027-03-23",
-     "fin": "2027-03-25",
+     "inicio": "2027-05-28",
+     "fin": "2027-05-31",
      "alcance": [
       "recálculo masivo",
       "backfills",
@@ -785,8 +785,8 @@
     {
      "id": "1.0",
      "nombre": "MVP",
-     "inicio": "2027-04-14",
-     "fin": "2027-04-18",
+     "inicio": "2027-07-02",
+     "fin": "2027-07-09",
      "alcance": [
       "SGP4",
       "satélites argentinos",
@@ -798,8 +798,8 @@
     {
      "id": "1.1",
      "nombre": "Producto",
-     "inicio": "2027-04-19",
-     "fin": "2027-04-22",
+     "inicio": "2027-07-10",
+     "fin": "2027-07-15",
      "alcance": [
       "decodificador CCSDS en WebAssembly con benchmark",
       "calculadora de enlace",
@@ -812,8 +812,8 @@
     {
      "id": "2.0",
      "nombre": "Plataforma",
-     "inicio": "2027-04-23",
-     "fin": "2027-04-26",
+     "inicio": "2027-07-16",
+     "fin": "2027-07-20",
      "alcance": [
       "AR",
       "alertas por WhatsApp",
@@ -826,8 +826,8 @@
     {
      "id": "3.0",
      "nombre": "Producción",
-     "inicio": "2027-04-27",
-     "fin": "2027-05-01",
+     "inicio": "2027-07-21",
+     "fin": "2027-07-28",
      "alcance": [
       "estación real en SatNOGS",
       "rotor real",
@@ -935,8 +935,8 @@
     {
      "id": "2.0",
      "nombre": "Con IA",
-     "inicio": "2027-05-16",
-     "fin": "2027-05-18",
+     "inicio": "2027-08-05",
+     "fin": "2027-08-08",
      "alcance": [
       "RAG con citas y evals (READMEs, ADRs, código, `learning.md`)",
       "modo reclutador",
@@ -948,8 +948,8 @@
     {
      "id": "2.1",
      "nombre": "Completa",
-     "inicio": "2027-05-19",
-     "fin": "2027-05-21",
+     "inicio": "2027-08-09",
+     "fin": "2027-08-13",
      "alcance": [
       "voz",
       "CV en AR",
@@ -1083,8 +1083,8 @@
     {
      "id": "1.0",
      "nombre": "MVP",
-     "inicio": "2027-05-22",
-     "fin": "2027-05-25",
+     "inicio": "2027-08-14",
+     "fin": "2027-08-20",
      "alcance": [
       "gemelo con SCADA simulado por Modbus",
       "niveles en vivo",
@@ -1096,8 +1096,8 @@
     {
      "id": "1.1",
      "nombre": "Producto",
-     "inicio": "2027-05-26",
-     "fin": "2027-05-28",
+     "inicio": "2027-08-21",
+     "fin": "2027-08-24",
      "alcance": [
       "detector de ataques",
       "pérdidas en ductos",
@@ -1111,8 +1111,8 @@
     {
      "id": "2.0",
      "nombre": "Plataforma",
-     "inicio": "2027-05-29",
-     "fin": "2027-06-01",
+     "inicio": "2027-08-25",
+     "fin": "2027-08-30",
      "alcance": [
       "WhatsApp con botones",
       "llamada",
@@ -1127,8 +1127,8 @@
     {
      "id": "3.0",
      "nombre": "Producción",
-     "inicio": "2027-06-02",
-     "fin": "2027-06-04",
+     "inicio": "2027-08-31",
+     "fin": "2027-09-04",
      "alcance": [
       "tanque real por RS485",
       "10 mil lecturas por segundo",
@@ -1238,8 +1238,6 @@
     {
      "id": "1.0",
      "nombre": "MVP",
-     "inicio": "2027-08-06",
-     "fin": "2027-08-09",
      "alcance": [
       "datos sintéticos",
       "modelo PyTorch",
@@ -1252,8 +1250,6 @@
     {
      "id": "1.1",
      "nombre": "Producto",
-     "inicio": "2027-08-10",
-     "fin": "2027-08-12",
      "alcance": [
       "orden de trabajo",
       "RAG de manuales",
@@ -1268,8 +1264,6 @@
     {
      "id": "2.0",
      "nombre": "Plataforma",
-     "inicio": "2027-08-13",
-     "fin": "2027-08-15",
      "alcance": [
       "daños en 3D",
       "AR",
@@ -1284,8 +1278,6 @@
     {
      "id": "3.0",
      "nombre": "Producción",
-     "inicio": "2027-08-16",
-     "fin": "2027-08-19",
      "alcance": [
       "GPU con autoescalado",
       "batching",
@@ -1391,8 +1383,6 @@
     {
      "id": "1.0",
      "nombre": "MVP",
-     "inicio": "2027-08-23",
-     "fin": "2027-08-24",
      "alcance": [
       "Sentinel-2",
       "índices",
@@ -1404,8 +1394,6 @@
     {
      "id": "1.1",
      "nombre": "Producto",
-     "inicio": "2027-08-25",
-     "fin": "2027-08-27",
      "alcance": [
       "dosis variable",
       "pérdida en USD",
@@ -1418,8 +1406,6 @@
     {
      "id": "2.0",
      "nombre": "Plataforma",
-     "inicio": "2027-08-28",
-     "fin": "2027-08-30",
      "alcance": [
       "WhatsApp con imagen",
       "email con prescripción",
@@ -1433,8 +1419,6 @@
     {
      "id": "3.0",
      "nombre": "Producción",
-     "inicio": "2027-08-31",
-     "fin": "2027-09-01",
      "alcance": [
       "puertas de calidad",
       "sombra y canary",
@@ -1535,8 +1519,8 @@
     {
      "id": "1.0",
      "nombre": "MVP",
-     "inicio": "2027-09-22",
-     "fin": "2027-09-23",
+     "inicio": "2027-11-09",
+     "fin": "2027-11-12",
      "alcance": [
       "ataques contra PetrIA y VitalIA",
       "informe OWASP LLM Top 10"
@@ -1547,8 +1531,8 @@
     {
      "id": "1.1",
      "nombre": "Producto",
-     "inicio": "2027-09-24",
-     "fin": "2027-09-25",
+     "inicio": "2027-11-13",
+     "fin": "2027-11-15",
      "alcance": [
       "\"Escaneá tu chatbot\"",
       "GitHub Action",
@@ -1560,8 +1544,8 @@
     {
      "id": "2.0",
      "nombre": "Plataforma",
-     "inicio": "2027-09-26",
-     "fin": "2027-09-28",
+     "inicio": "2027-11-16",
+     "fin": "2027-11-20",
      "alcance": [
       "voz",
       "cartel y audio",
@@ -1574,8 +1558,8 @@
     {
      "id": "3.0",
      "nombre": "Producción",
-     "inicio": "2027-09-29",
-     "fin": "2027-09-30",
+     "inicio": "2027-11-21",
+     "fin": "2027-11-22",
      "alcance": [
       "guardián con LoRA y adaptadores por cliente",
       "colas justas",
@@ -1671,8 +1655,6 @@
     {
      "id": "1.0",
      "nombre": "MVP",
-     "inicio": "2027-10-01",
-     "fin": "2027-10-03",
      "alcance": [
       "modelo cuantizado con ONNX",
       "app offline"
@@ -1683,8 +1665,6 @@
     {
      "id": "1.1",
      "nombre": "Producto",
-     "inicio": "2027-10-04",
-     "fin": "2027-10-06",
      "alcance": [
       "walkaround guiado",
       "modelo chico",
@@ -1697,8 +1677,6 @@
     {
      "id": "2.0",
      "nombre": "Plataforma",
-     "inicio": "2027-10-07",
-     "fin": "2027-10-10",
      "alcance": [
       "AR",
       "voz offline",
@@ -1710,8 +1688,6 @@
     {
      "id": "3.0",
      "nombre": "Producción",
-     "inicio": "2027-10-11",
-     "fin": "2027-10-13",
      "alcance": [
       "OTA firmada",
       "1.000 dispositivos",
@@ -1826,8 +1802,6 @@
     {
      "id": "1.0",
      "nombre": "MVP",
-     "inicio": "2027-10-14",
-     "fin": "2027-10-17",
      "alcance": [
       "autoencoders sobre telemetría de la NASA",
       "triage explicado"
@@ -1838,8 +1812,6 @@
     {
      "id": "1.1",
      "nombre": "Producto",
-     "inicio": "2027-10-18",
-     "fin": "2027-10-20",
      "alcance": [
       "centro de control",
       "status page",
@@ -1853,8 +1825,6 @@
     {
      "id": "2.0",
      "nombre": "Plataforma",
-     "inicio": "2027-10-21",
-     "fin": "2027-10-23",
      "alcance": [
       "agente SRE",
       "Jarvis con Face ID",
@@ -1869,8 +1839,6 @@
     {
      "id": "3.0",
      "nombre": "Producción",
-     "inicio": "2027-10-24",
-     "fin": "2027-10-27",
      "alcance": [
       "chaos",
       "caída de una nube con failover",
@@ -1959,8 +1927,6 @@
     {
      "id": "1.0",
      "nombre": "MVP",
-     "inicio": "2027-11-10",
-     "fin": "2027-11-11",
      "alcance": [
       "Vault",
       "cifrado de sobre"
@@ -1971,8 +1937,6 @@
     {
      "id": "1.1",
      "nombre": "Producto",
-     "inicio": "2027-11-12",
-     "fin": "2027-11-13",
      "alcance": [
       "rotación automática",
       "credenciales efímeras"
@@ -1983,8 +1947,6 @@
     {
      "id": "2.0",
      "nombre": "Plataforma",
-     "inicio": "2027-11-14",
-     "fin": "2027-11-16",
      "alcance": [
       "GitHub App",
       "aprobación por WhatsApp",
@@ -1998,8 +1960,6 @@
     {
      "id": "3.0",
      "nombre": "Producción",
-     "inicio": "2027-11-17",
-     "fin": "2027-11-18",
      "alcance": [
       "rotación masiva sin cortes",
       "SPIFFE",
@@ -2074,8 +2034,6 @@
     {
      "id": "1.0",
      "nombre": "MVP",
-     "inicio": "2027-11-19",
-     "fin": "2027-11-21",
      "alcance": [
       "STRIDE y pentest de PetrIA",
       "informe CVSS"
@@ -2086,8 +2044,6 @@
     {
      "id": "1.1",
      "nombre": "Producto",
-     "inicio": "2027-11-22",
-     "fin": "2027-11-24",
      "alcance": [
       "pentest de IA y del ESP32",
       "reprueba en el CI"
@@ -2098,8 +2054,6 @@
     {
      "id": "2.0",
      "nombre": "Plataforma",
-     "inicio": "2027-11-25",
-     "fin": "2027-11-26",
      "alcance": [
       "bot de PR",
       "agente asistente",
@@ -2112,8 +2066,6 @@
     {
      "id": "3.0",
      "nombre": "Producción",
-     "inicio": "2027-11-27",
-     "fin": "2027-11-29",
      "alcance": [
       "muchos repos sin frenar el CI",
       "caza de CVE"
@@ -2204,8 +2156,6 @@
     {
      "id": "1.0",
      "nombre": "MVP",
-     "inicio": "2027-11-30",
-     "fin": "2027-12-02",
      "alcance": [
       "OpenSearch",
       "osquery",
@@ -2217,8 +2167,6 @@
     {
      "id": "1.1",
      "nombre": "Producto",
-     "inicio": "2027-12-03",
-     "fin": "2027-12-05",
      "alcance": [
       "agente investigador evaluado",
       "purple team",
@@ -2230,8 +2178,6 @@
     {
      "id": "2.0",
      "nombre": "Plataforma",
-     "inicio": "2027-12-06",
-     "fin": "2027-12-09",
      "alcance": [
       "SOC con un comando",
       "llamada",
@@ -2245,8 +2191,6 @@
     {
      "id": "3.0",
      "nombre": "Producción",
-     "inicio": "2027-12-10",
-     "fin": "2027-12-12",
      "alcance": [
       "millones de eventos",
       "costo de retención",
@@ -2320,8 +2264,6 @@
     {
      "id": "1.0",
      "nombre": "MVP",
-     "inicio": "2028-01-31",
-     "fin": "2028-02-02",
      "alcance": [
       "backtester en Rust con costos y deslizamiento"
      ],
@@ -2331,8 +2273,6 @@
     {
      "id": "1.1",
      "nombre": "Producto",
-     "inicio": "2028-02-03",
-     "fin": "2028-02-05",
      "alcance": [
       "walk-forward",
       "registro con hash",
@@ -2345,8 +2285,6 @@
     {
      "id": "2.0",
      "nombre": "Plataforma",
-     "inicio": "2028-02-06",
-     "fin": "2028-02-09",
      "alcance": [
       "\"¿Tu estrategia es suerte?\"",
       "asistente"
@@ -2357,8 +2295,6 @@
     {
      "id": "3.0",
      "nombre": "Producción",
-     "inicio": "2028-02-10",
-     "fin": "2028-02-12",
      "alcance": [
       "backtests en paralelo",
       "informes por email"
@@ -2416,8 +2352,6 @@
     {
      "id": "1.0",
      "nombre": "MVP",
-     "inicio": "2028-02-13",
-     "fin": "2028-02-15",
      "alcance": [
       "un paper replicado"
      ],
@@ -2427,8 +2361,6 @@
     {
      "id": "1.1",
      "nombre": "Producto",
-     "inicio": "2028-02-16",
-     "fin": "2028-02-18",
      "alcance": [
       "agente que extrae la estrategia",
       "3 papers replicados"
@@ -2439,8 +2371,6 @@
     {
      "id": "2.0",
      "nombre": "Plataforma",
-     "inicio": "2028-02-19",
-     "fin": "2028-02-20",
      "nota": "19 Dec + 27 Dec (pause in between)",
      "alcance": [
       "página pública",
@@ -2453,8 +2383,6 @@
     {
      "id": "3.0",
      "nombre": "Producción",
-     "inicio": "2028-02-21",
-     "fin": "2028-02-23",
      "alcance": [
       "lotes en paralelo",
       "porcentaje replicado"
@@ -2519,8 +2447,6 @@
     {
      "id": "1.0",
      "nombre": "MVP",
-     "inicio": "2028-03-07",
-     "fin": "2028-03-09",
      "alcance": [
       "Black-Scholes",
       "binomial y Monte Carlo contra QuantLib"
@@ -2531,8 +2457,6 @@
     {
      "id": "1.1",
      "nombre": "Producto",
-     "inicio": "2028-03-10",
-     "fin": "2028-03-12",
      "alcance": [
       "griegas",
       "estrés",
@@ -2544,8 +2468,6 @@
     {
      "id": "2.0",
      "nombre": "Plataforma",
-     "inicio": "2028-03-13",
-     "fin": "2028-03-16",
      "alcance": [
       "superficie en AR",
       "email matinal",
@@ -2557,8 +2479,6 @@
     {
      "id": "3.0",
      "nombre": "Producción",
-     "inicio": "2028-03-17",
-     "fin": "2028-03-19",
      "alcance": [
       "API con SLO",
       "benchmark"
@@ -2605,8 +2525,6 @@
     {
      "id": "1.0",
      "nombre": "MVP",
-     "inicio": "2028-03-20",
-     "fin": "2028-03-22",
      "alcance": [
       "matching por precio y tiempo"
      ],
@@ -2616,8 +2534,6 @@
     {
      "id": "1.1",
      "nombre": "Producto",
-     "inicio": "2028-03-23",
-     "fin": "2028-03-25",
      "alcance": [
       "market maker",
       "FIX",
@@ -2629,8 +2545,6 @@
     {
      "id": "2.0",
      "nombre": "Plataforma",
-     "inicio": "2028-03-26",
-     "fin": "2028-03-27",
      "alcance": [
       "simulador en formato juego"
      ],
@@ -2640,8 +2554,6 @@
     {
      "id": "3.0",
      "nombre": "Producción",
-     "inicio": "2028-03-28",
-     "fin": "2028-03-30",
      "alcance": [
       "p99 bajo carga",
       "replay",
@@ -2714,8 +2626,6 @@
     {
      "id": "1.0",
      "nombre": "MVP",
-     "inicio": "2028-04-18",
-     "fin": "2028-04-21",
      "alcance": [
       "señales a órdenes en paper trading"
      ],
@@ -2725,8 +2635,6 @@
     {
      "id": "1.1",
      "nombre": "Producto",
-     "inicio": "2028-04-22",
-     "fin": "2028-04-25",
      "alcance": [
       "riesgo previo",
       "kill-switch",
@@ -2738,8 +2646,6 @@
     {
      "id": "2.0",
      "nombre": "Plataforma",
-     "inicio": "2028-04-26",
-     "fin": "2028-04-28",
      "alcance": [
       "WhatsApp",
       "Face ID",
@@ -2752,8 +2658,6 @@
     {
      "id": "3.0",
      "nombre": "Producción",
-     "inicio": "2028-04-29",
-     "fin": "2028-05-02",
      "alcance": [
       "una sola ejecución por orden",
       "conciliación ante fallas",
@@ -2826,8 +2730,6 @@
     {
      "id": "1.0",
      "nombre": "MVP",
-     "inicio": "2028-05-03",
-     "fin": "2028-05-05",
      "alcance": [
       "ingesta en ClickHouse con calidad"
      ],
@@ -2837,8 +2739,6 @@
     {
      "id": "1.1",
      "nombre": "Producto",
-     "inicio": "2028-05-06",
-     "fin": "2028-05-08",
      "alcance": [
       "MEP y CCL en vivo",
       "MCP"
@@ -2849,8 +2749,6 @@
     {
      "id": "2.0",
      "nombre": "Plataforma",
-     "inicio": "2028-05-09",
-     "fin": "2028-05-11",
      "alcance": [
       "WhatsApp",
       "voz",
@@ -2862,8 +2760,6 @@
     {
      "id": "3.0",
      "nombre": "Producción",
-     "inicio": "2028-05-12",
-     "fin": "2028-05-14",
      "alcance": [
       "ticks masivos",
       "replay",
@@ -2935,8 +2831,6 @@
     {
      "id": "1.0",
      "nombre": "MVP",
-     "inicio": "2028-06-19",
-     "fin": "2028-06-23",
      "alcance": [
       "6-DOF validado"
      ],
@@ -2946,8 +2840,6 @@
     {
      "id": "1.1",
      "nombre": "Producto",
-     "inicio": "2028-06-24",
-     "fin": "2028-06-28",
      "alcance": [
       "simulador web contra OpenRocket"
      ],
@@ -2957,8 +2849,6 @@
     {
      "id": "2.0",
      "nombre": "Plataforma",
-     "inicio": "2028-06-29",
-     "fin": "2028-07-02",
      "alcance": [
       "Monte Carlo",
       "VR",
@@ -2971,8 +2861,6 @@
     {
      "id": "3.0",
      "nombre": "Producción",
-     "inicio": "2028-07-03",
-     "fin": "2028-07-07",
      "alcance": [
       "un millón de corridas",
       "modelo sustituto",
@@ -3026,8 +2914,6 @@
     {
      "id": "1.0",
      "nombre": "MVP",
-     "inicio": "2028-07-17",
-     "fin": "2028-07-20",
      "alcance": [
       "solver 1D contra CalculiX"
      ],
@@ -3037,8 +2923,6 @@
     {
      "id": "1.1",
      "nombre": "Producto",
-     "inicio": "2028-07-21",
-     "fin": "2028-07-25",
      "alcance": [
       "2D",
       "convergencia",
@@ -3050,8 +2934,6 @@
     {
      "id": "2.0",
      "nombre": "Plataforma",
-     "inicio": "2028-07-26",
-     "fin": "2028-07-30",
      "alcance": [
       "calculadora en el navegador"
      ],
@@ -3061,8 +2943,6 @@
     {
      "id": "3.0",
      "nombre": "Producción",
-     "inicio": "2028-07-31",
-     "fin": "2028-08-03",
      "alcance": [
       "experimento real",
       "usuarios en universidades"
@@ -3112,8 +2992,6 @@
     {
      "id": "1.0",
      "nombre": "MVP",
-     "inicio": "2028-08-16",
-     "fin": "2028-08-19",
      "alcance": [
       "método de paneles"
      ],
@@ -3123,8 +3001,6 @@
     {
      "id": "1.1",
      "nombre": "Producto",
-     "inicio": "2028-08-20",
-     "fin": "2028-08-23",
      "alcance": [
       "vortex lattice",
       "Euler 2D",
@@ -3136,8 +3012,6 @@
     {
      "id": "2.0",
      "nombre": "Plataforma",
-     "inicio": "2028-08-24",
-     "fin": "2028-08-26",
      "alcance": [
       "optimizador",
       "AR"
@@ -3148,8 +3022,6 @@
     {
      "id": "3.0",
      "nombre": "Producción",
-     "inicio": "2028-08-27",
-     "fin": "2028-08-30",
      "alcance": [
       "lote",
       "modelo sustituto"
@@ -3207,8 +3079,6 @@
     {
      "id": "1.0",
      "nombre": "MVP",
-     "inicio": "2028-09-13",
-     "fin": "2028-09-17",
      "alcance": [
       "PID",
       "LQR y Kalman en PX4 SITL"
@@ -3219,8 +3089,6 @@
     {
      "id": "1.1",
      "nombre": "Producto",
-     "inicio": "2028-09-18",
-     "fin": "2028-09-22",
      "alcance": [
       "banco de fallas",
       "modos seguros",
@@ -3232,8 +3100,6 @@
     {
      "id": "2.0",
      "nombre": "Plataforma",
-     "inicio": "2028-09-23",
-     "fin": "2028-09-26",
      "alcance": [
       "estación de tierra por voz",
       "celular como sensor"
@@ -3244,8 +3110,6 @@
     {
      "id": "3.0",
      "nombre": "Producción",
-     "inicio": "2028-09-27",
-     "fin": "2028-10-01",
      "alcance": [
       "dron real",
       "RL con escudo vs LQR"
@@ -3303,8 +3167,6 @@
     {
      "id": "1.0",
      "nombre": "MVP",
-     "inicio": "2028-10-27",
-     "fin": "2028-10-30",
      "alcance": [
       "propagador",
       "ventanas de comunicación"
@@ -3315,8 +3177,6 @@
     {
      "id": "1.1",
      "nombre": "Producto",
-     "inicio": "2028-10-31",
-     "fin": "2028-11-03",
      "alcance": [
       "screening del catálogo completo"
      ],
@@ -3326,8 +3186,6 @@
     {
      "id": "2.0",
      "nombre": "Plataforma",
-     "inicio": "2028-11-04",
-     "fin": "2028-11-07",
      "alcance": [
       "WhatsApp",
       "newsletter",
@@ -3339,8 +3197,6 @@
     {
      "id": "3.0",
      "nombre": "Producción",
-     "inicio": "2028-11-08",
-     "fin": "2028-11-11",
      "alcance": [
       "servicio diario",
       "reingresos sobre Argentina"
@@ -3365,8 +3221,6 @@
     {
      "id": "1.0",
      "nombre": "MVP",
-     "inicio": "2028-11-12",
-     "fin": "2028-11-14",
      "alcance": [
       "primer PR aceptado"
      ],
@@ -3376,8 +3230,6 @@
     {
      "id": "2.0",
      "nombre": "Plataforma",
-     "inicio": "2028-11-15",
-     "fin": "2028-11-18",
      "alcance": [
       "PR de funcionalidad en un segundo proyecto"
      ],
@@ -3387,8 +3239,6 @@
     {
      "id": "3.0",
      "nombre": "Producción",
-     "inicio": "2028-11-19",
-     "fin": "2028-11-21",
      "alcance": [
       "contribución de peso"
      ],
@@ -3455,8 +3305,6 @@
     {
      "id": "1.0",
      "nombre": "MVP",
-     "inicio": "2028-11-22",
-     "fin": "2028-11-26",
      "alcance": [
       "gemelo digital del cubesat"
      ],
@@ -3466,8 +3314,6 @@
     {
      "id": "1.1",
      "nombre": "Producto",
-     "inicio": "2028-11-27",
-     "fin": "2028-12-01",
      "alcance": [
       "sala de control en VR conectada a Antena Ops"
      ],
@@ -3477,8 +3323,6 @@
     {
      "id": "2.0",
      "nombre": "Plataforma",
-     "inicio": "2028-12-02",
-     "fin": "2028-12-06",
      "alcance": [
       "\"Houston\" por voz"
      ],
@@ -3488,8 +3332,6 @@
     {
      "id": "3.0",
      "nombre": "Producción",
-     "inicio": "2028-12-07",
-     "fin": "2028-12-11",
      "alcance": [
       "HIL real",
       "comandos firmados",
@@ -3662,5 +3504,5 @@
    "contenido": "mecánica orbital"
   }
  },
- "plan": "v12.1"
+ "plan": "v13"
 }

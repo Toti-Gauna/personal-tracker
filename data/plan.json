@@ -1,6 +1,6 @@
 {
  "t0": "2026-11-16",
- "semanas": 77,
+ "semanas": 55,
  "semanasPorBimestre": 9,
  "ramas": [
   {
@@ -49,22 +49,22 @@
   },
   {
    "id": "T+2",
-   "semana": 9,
-   "titulo": "Remoto de USD 3.000 a 5.000",
-   "texto": "Trabajo remoto de USD 3.000 a 5.000"
+   "semana": 29,
+   "titulo": "Primera oferta",
+   "texto": "Revisión del 31 may: primera oferta antes de esta fecha"
   },
   {
    "id": "T+12",
-   "semana": 53,
-   "titulo": "Decisión de Handyx",
-   "texto": "Decisión de Handyx con números"
+   "semana": 42,
+   "titulo": "Contrato firmado",
+   "texto": "Revisión del 31 ago: contrato firmado de USD 3.000 a 5.000 antes de esta fecha"
   },
   {
    "id": "T+18",
-   "semana": 78,
+   "semana": 55,
    "fin": true,
-   "titulo": "Senior, inglés C1 y francés en marcha",
-   "texto": "Todo vuelve a main: senior ML + DevSecOps + cloud"
+   "titulo": "Fin del año 1",
+   "texto": "Revisión del 29 nov 2027: cierra el año 1; lo que sigue es el año 2"
   }
  ],
  "programacion": {

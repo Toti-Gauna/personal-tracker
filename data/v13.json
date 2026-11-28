@@ -1,0 +1,196 @@
+{
+ "version": 1,
+ "plan": "v13",
+ "fuente": "docs/prompts/plan-v13.md",
+ "plantillas": {
+  "proyecto": {
+   "nombre": "Project week",
+   "lv": 5.5,
+   "finde": 7.5,
+   "fondo": {
+    "lv": [
+     "15:00",
+     "17:00"
+    ],
+    "finde": [
+     "15:00",
+     "17:00"
+    ]
+   }
+  },
+  "ventana": {
+   "nombre": "Window week",
+   "lv": 4.5,
+   "finde": 4.5,
+   "fondo": {
+    "lv": [
+     "14:00",
+     "16:00"
+    ],
+    "finde": [
+     "15:00",
+     "17:00"
+    ]
+   },
+   "videosSemana": 11
+  },
+  "ventanaAlternativa": {
+   "lv": 5,
+   "finde": 5,
+   "colchonDias": 21
+  },
+  "revisarVentanaTrasSemanas": 3
+ },
+ "videos": {
+  "objetivoSemana": 2,
+  "plataformas": [
+   "LinkedIn",
+   "YouTube"
+  ],
+  "publican": [
+   "martes",
+   "jueves"
+  ],
+  "shortsDesde": "2027-02-01",
+  "series": [
+   "Build in public (JulIA, Hangar, HandyX)",
+   "Dev técnico → dev para clientes",
+   "The Lean Startup",
+   "Blue Ocean Strategy",
+   "Project demos"
+  ],
+  "estados": [
+   "idea",
+   "grabado",
+   "editado",
+   "subido",
+   "corregido"
+  ]
+ },
+ "vida": {
+  "peso": {
+   "inicio": 110,
+   "puntos": [
+    {
+     "fecha": "2027-02-28",
+     "kg": 97
+    },
+    {
+     "fecha": "2027-05-31",
+     "kg": 84
+    },
+    {
+     "fecha": "2027-06-30",
+     "kg": 80
+    }
+   ],
+   "kgPorSemana": 1
+  },
+  "economico": {
+   "primeraOferta": "2027-05-31",
+   "contratoFirmado": "2027-08-31",
+   "fondoDeEmergencia": "3 meses de gastos"
+  },
+  "personal": [
+   "Abi cada mañana de 08:30 a 10:00",
+   "Amigos y familia el fin de semana de 17:00 a 21:00"
+  ],
+  "revisiones": [
+   {
+    "fecha": "2027-02-28",
+    "nombre": "Q1"
+   },
+   {
+    "fecha": "2027-05-31",
+    "nombre": "Q2 · primera oferta"
+   },
+   {
+    "fecha": "2027-08-31",
+    "nombre": "Q3 · contrato firmado"
+   },
+   {
+    "fecha": "2027-11-29",
+    "nombre": "Q4 · fin del año 1"
+   }
+  ]
+ },
+ "empleo": {
+  "horasSemana": 29,
+  "lv": 3,
+  "finde": 7,
+  "caeraPrimero": [
+   {
+    "tipo": "busqueda",
+    "etiqueta": "Brand/job search windows"
+   },
+   {
+    "tipo": "cert",
+    "etiqueta": "Certifications"
+   },
+   {
+    "id": "W3",
+    "etiqueta": "Math W3"
+   }
+  ]
+ },
+ "mejora48h": {
+  "pasos": [
+   {
+    "id": "recon",
+    "texto": "Recon (30 min): public information only",
+    "min": 30
+   },
+   {
+    "id": "flujo",
+    "texto": "Build one improved flow with Alawys or agents (in the secondary or commercial block)"
+   },
+   {
+    "id": "enlace",
+    "texto": "Private link + 90 s video + 1 page"
+   },
+   {
+    "id": "mostrar",
+    "texto": "Show it at the end of the interview"
+   }
+  ],
+  "reglas": [
+   "Public information only",
+   "No scraping or probing",
+   "No their code or logos",
+   "Label \"concepto no oficial\"",
+   "Never publish with their brand without permission"
+  ]
+ },
+ "recordatorios": [
+  {
+   "id": "v13-peso-q1",
+   "fecha": "2027-02-21",
+   "texto": "Weight checkpoint on 28 Feb: 97 kg"
+  },
+  {
+   "id": "v13-peso-q2",
+   "fecha": "2027-05-24",
+   "texto": "Weight checkpoint on 31 May: 84 kg"
+  },
+  {
+   "id": "v13-peso-q3",
+   "fecha": "2027-06-23",
+   "texto": "Weight checkpoint on 30 Jun: 80 kg"
+  },
+  {
+   "id": "v13-ventana-3s",
+   "fecha": "2027-01-13",
+   "texto": "Three weeks of window template: how many net hours does each block really give? (decide 4.5 or 5 h/day)"
+  },
+  {
+   "id": "v13-oferta-1",
+   "fecha": "2027-05-31",
+   "texto": "First-offer check: did you get an offer before 31 May?"
+  },
+  {
+   "id": "v13-oferta-2",
+   "fecha": "2027-08-31",
+   "texto": "Signed-offer check: signed contract of USD 3–5k before 31 Aug?"
+  }
+ ]
+}
