@@ -8,6 +8,7 @@ import { PLAN_EXT } from '../../data/plan-extendido';
 import { useStore } from '../../state/store';
 import { EsqueletoLista, Fila, Vacio } from '../kit/superficies';
 import { Grupo, Marco } from '../marco/Marco';
+import { FilaHoja } from '../proyecto/piezas';
 import './proyecto.css';
 
 const INFO = (
@@ -39,11 +40,15 @@ export function Anio2V2({ hoy }: { hoy: string }) {
           <div className="capa-1 s-lista">{caen.map((b) => <Fila key={b!.id} icono="alerta" titulo={b!.nombre} nota="Vuelven si desactivás el Modo empleo" />)}</div>
         </Grupo>
       )}
-      {[...grupos.entries()].map(([fase, bs]) => (
-        <Grupo key={fase} titulo={nombreFase(fase)} extremo={<span className="t-rotulo">{bs.length}</span>}>
-          <div className="capa-1 s-lista">{bs.map((b) => <Fila key={b.id} titulo={b.nombre} nota={TIPO[b.tipo] ?? b.tipo} valor={b.horas ? `${b.horas} h` : undefined} />)}</div>
-        </Grupo>
-      ))}
+      <Grupo titulo="Por fase">
+        <div className="capa-1 s-lista">
+          {[...grupos.entries()].map(([fase, bs]) => (
+            <FilaHoja key={fase} icono="calendario" titulo={nombreFase(fase)} valor={String(bs.length)} tituloHoja={nombreFase(fase)}>
+              <div className="capa-1 s-lista">{bs.map((b) => <Fila key={b.id} titulo={b.nombre} nota={TIPO[b.tipo] ?? b.tipo} valor={b.horas ? `${b.horas} h` : undefined} />)}</div>
+            </FilaHoja>
+          ))}
+        </div>
+      </Grupo>
     </Marco>
   );
 }
