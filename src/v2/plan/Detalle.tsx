@@ -217,7 +217,7 @@ function Sugerencia({ p, hoy, cal, plan }: { p: PeriodoMedido; hoy: string; cal:
           {elegidos.length === 1 ? 'Confirmar 1 cambio' : `Confirmar ${elegidos.length} cambios`}
         </Boton>}>
         <p className="t-cuerpo-l">A este ritmo, {p.nombre} termina el {fecha(sug[0].nuevoFin, hoy)} ({sug[0].dias === 1 ? '1 día' : `${sug[0].dias} días`} más).</p>
-        <p className="t-nota">La pausa de diciembre y los exámenes reservados no se mueven. Nada cambia hasta que confirmes.</p>
+        <p className="t-nota">Los días libres fijos (25 dic y 1 ene) y los exámenes reservados no se mueven. Nada cambia hasta que confirmes.</p>
         <div className="capa-2 kt-lista pl-sug-lista">
           {vistos.map((c) => (
             <Casilla key={c.id} festejo={false} marcada={!fuera.includes(c.id)} onCambio={() => setFuera((x) => (x.includes(c.id) ? x.filter((y) => y !== c.id) : [...x, c.id]))}

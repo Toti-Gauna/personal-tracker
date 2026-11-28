@@ -9,7 +9,7 @@ import { alertasCompras } from '../../data/compras';
 import { ESTADO_COMERCIAL_TXT, fondoEn, metaRevisionSemana, recordatoriosFondo, revisionSemana } from '../../data/fondo';
 import { activoAhora, proximaFechaLimite, vencenHoy, type PeriodoMedido } from '../../data/periodos';
 import { plantillaDeTipo } from '../../data/capacidad';
-import { faseComercial, pistasActivas } from '../../data/pistas-dia';
+import { faseComercial, horasDeFondo } from '../../data/pistas-dia';
 import { tramoActivo } from '../../data/plan';
 import { chequeoDelDia, esDiaDePesada, pesoObjetivo } from '../../data/vida';
 import { tareaDeVideo } from '../../data/videos';
@@ -58,7 +58,7 @@ export function usePlanHoy(day: DayLog) {
   const lunes = addDays(hoy, -((new Date(`${hoy}T12:00:00`).getDay() + 6) % 7));
   const revision = { min: revisionSemana(plan.revisionFondo, lunes).min, meta: metaRevisionSemana(lunes).walkthroughMin + metaRevisionSemana(lunes).comercialMin };
   // v12.4: la revisión de hoy (1 h por pista activa) y el atraso acumulado de la principal (alerta a partir de más de 7 días).
-  const hoyRev = { min: (plan.revisionFondo ?? []).filter((x) => x.fecha === hoy).reduce((s, x) => s + x.min, 0), meta: pistasActivas(hoy).length * 60 };
+  const hoyRev = { min: (plan.revisionFondo ?? []).filter((x) => x.fecha === hoy).reduce((s, x) => s + x.min, 0), meta: horasDeFondo(hoy) * 60 };
   const atraso = atrasoPrincipal(arbol, cal, plan, hoy);
   const pasarAConTrabajo = async () => {
     if (!(await confirmar({ titulo: '¿Pasar a la rutina con trabajo?', texto: 'De lunes a viernes, desde el próximo día que empieces.', accion: 'Pasar' }))) return;

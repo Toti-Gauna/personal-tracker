@@ -15,6 +15,8 @@ const HOY = '2026-11-30'; // lunes, día 2 del plan v13 (semana de proyecto: Pet
 const dia = () => getState().days[HOY];
 const bloque = (k: string) => dia().blocks.find((b) => b.key === k)!;
 const a = (hhmm: string) => toMin(hhmm);
+/** El título de la meta de trabajo en v13 (el " ·" lleva un espacio duro delante, por eso el \s). */
+const TSOFT = /^Tsoft\s· pomodoro 1 h 40 \/ 20$/;
 
 function reloj(hhmm: string) {
   vi.useFakeTimers({ toFake: ['Date'] });
@@ -106,7 +108,7 @@ describe('Hoy 2.0 · la pantalla', () => {
     expect(linea.getAllByRole('listitem')).toHaveLength(13);
     expect(linea.getByRole('button', { name: /^08:30, Abi \+ correr\. 1 h 30 \(ahora, 3 pasos\)$/ })).toBeInTheDocument();
     expect(linea.getByRole('button', { name: /^05:00, .*\. 30 min \(sin hacer, 2 pasos\)$/ })).toBeInTheDocument();
-    expect(linea.getByRole('button', { name: /^15:00, Secundaria · JulIA v1\.0\. 2 h \(2 pasos\)$/ })).toBeInTheDocument();
+    expect(linea.getByRole('button', { name: /^15:00, Secundaria\s· JulIA v1\.0\. 2 h \(2 pasos\)$/ })).toBeInTheDocument();
   });
 
   it('tildar los pasos en el héroe cumple la meta, avisa cuánto suma y el héroe pasa a lo próximo', () => {
@@ -127,7 +129,7 @@ describe('Hoy 2.0 · la pantalla', () => {
   it('la hoja de una meta: agregar, editar y borrar un paso (con deshacer)', () => {
     const { otra } = hoy('09:30');
     fireEvent.click(screen.getByRole('button', { name: /^10:00, Tsoft/ }));
-    const hoja = () => screen.getByRole('dialog', { name: 'Tsoft · pomodoro 1 h 40 / 20' });
+    const hoja = () => screen.getByRole('dialog', { name: TSOFT });
     fireEvent.change(within(hoja()).getByRole('textbox', { name: 'Nuevo paso' }), { target: { value: 'Responder el mail' } });
     fireEvent.click(within(hoja()).getByRole('button', { name: 'Agregar' }));
     otra();
@@ -156,8 +158,8 @@ describe('Hoy 2.0 · la pantalla', () => {
     otra();
     expect(bloque('trabajo').hecho).toMatchObject({ nota: 'La reunión no se dio' });
     expect(screen.getAllByRole('status').map((x) => x.textContent).join(' ')).toMatch(/Meta 4 cumplida/);
-    fireEvent.click(screen.getByRole('button', { name: /^10:00, Tsoft · pomodoro 1 h 40 \/ 20\. 2 h · dada por hecha$/ }));
-    fireEvent.click(within(screen.getByRole('dialog', { name: 'Tsoft · pomodoro 1 h 40 / 20' })).getByRole('button', { name: 'Deshacer' }));
+    fireEvent.click(screen.getByRole('button', { name: /^10:00, Tsoft\s· pomodoro 1 h 40 \/ 20\. 2 h\s· dada por hecha$/ }));
+    fireEvent.click(within(screen.getByRole('dialog', { name: TSOFT })).getByRole('button', { name: 'Deshacer' }));
     expect(bloque('trabajo').hecho).toBeUndefined();
   });
 
@@ -206,9 +208,10 @@ describe('Hoy 2.0 · la pantalla', () => {
     expect(dia().blocks).toHaveLength(14);
   });
 
-  it('el plan en tres filas y los avisos juntos en la campana', () => {
+  it('el plan en pocas filas (con la plantilla de la semana) y los avisos juntos en la campana', () => {
     hoy('09:30');
     const plan = within(screen.getByRole('region', { name: 'Plan' }));
+    expect(plan.getByText('Semana de proyecto')).toBeInTheDocument(); // v13: la fila de la plantilla de la semana (PetrIA es un proyecto)
     expect(plan.getByRole('link', { name: /Fase 1 › PetrIA › v1\.0/ })).toHaveAttribute('href', expect.stringContaining('#/metas/periodos/'));
     expect(plan.getByRole('button', { name: /Vencen hoy/ })).toBeInTheDocument();
     expect(plan.getByRole('link', { name: /Próximo límite/ })).toHaveTextContent(/día/);

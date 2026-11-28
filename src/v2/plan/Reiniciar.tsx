@@ -67,7 +67,7 @@ export function ReiniciarPlan({ hoy }: { hoy: string }) {
             <p className="t-nota">{absorbidos.length ? 'Desde ahí, nada cambia.' : 'Nada frena el corrimiento: llega hasta el final del plan.'}{fondo.length ? ' Lo de fondo se corre con su ventana.' : ''}</p>
           </div>
         )}
-        <p className="t-nota">La pausa de diciembre y los exámenes reservados no se mueven. Lo que ya hiciste (entregables, lotes, horas, notas) queda guardado: solo cambian las fechas.</p>
+        <p className="t-nota">Los días libres fijos (25 dic y 1 ene) y los exámenes reservados no se mueven. Lo que ya hiciste (entregables, lotes, horas, notas) queda guardado: solo cambian las fechas.</p>
         {hayCorridos && <Boton variante="fantasma" icono="deshacer" onClick={volver}>Volver todo a las fechas del plan</Boton>}
       </Hoja>
     </>
