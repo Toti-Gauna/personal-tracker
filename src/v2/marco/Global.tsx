@@ -56,7 +56,7 @@ function AvisoPlanDeUnAnio() {
     if (!respaldo || respaldo.aviso) return;
     avisoRespaldoV13Visto(dateKey());
     const cambios = [
-      respaldo.corrimientos ? `${Object.keys(respaldo.corrimientos).length} corrimientos limpios` : null,
+      respaldo.corrimientos ? (Object.keys(respaldo.corrimientos).length === 1 ? '1 corrimiento limpio' : `${Object.keys(respaldo.corrimientos).length} corrimientos limpios`) : null,
       respaldo.goalKg ? 'meta de peso en 80 kg' : null,
       respaldo.diasEntreno ? 'lunes Push, martes Pull, miércoles Legs' : null,
     ].filter(Boolean).join(' · ');
