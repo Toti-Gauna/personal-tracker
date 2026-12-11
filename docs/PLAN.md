@@ -1555,6 +1555,36 @@ No toca exámenes reservados (si uno cae fuera de su ventana, se avisa en Plan �
 ni posts. Una revisión única de las horas de PetrIA del 21 al 28 nov cuenta lo registrado y, si es menos de ~55 h, ofrece sumar la
 diferencia como horas a mano (nunca automático).
 
+## 6 duovicies. Plan v14: arranque real (12 dic 2026 → 12 dic 2027)
+
+Fuente: `docs/prompts/plan-v14.md` (el mensaje "TRAZO v14 · ARRANQUE REAL" tal cual y las decisiones al aplicarlo; reemplaza a v13).
+El año 1 arranca el **sábado 12 dic 2026** (día 1) y termina el **12 dic 2027**. Todo lo de v13 sigue (mismas plantillas de capacidad,
+mismos 20 bloques en el mismo orden, mismas reglas): solo se recalculan las fechas. `scripts/plan-v14.mjs` lee §4 a §8 del doc y
+mueve los datos de v13 una sola vez (bloques con fechas y horas, `semanasBase`, fases F1 a F5, 12 apps secundarias con Draftly en
+tercer lugar y pilotos desde el 2 oct 2027, 8 slots, herramientas, hitos T+, revisiones trimestrales, meta de peso y recordatorios).
+El reparto por horas (`src/data/reparto.ts`) reproduce los 19 fines del doc y la consolidación de **7 días** del 6 al 12 dic 2027
+(lo verifica `src/data/plan-v14.test.ts`). `PE.t0` sigue siendo el lunes 16 nov 2026 (las semanas siguen de lunes a domingo).
+
+**Progreso anterior = cero, salvo PetrIA.** PetrIA queda en **138,5 h** por hacer desde el 12 dic (`restante`); lo registrado antes
+cuenta como cero. `migrarV14` mueve lo tildado, las versiones publicadas, los corrimientos y el Modo empleo con fecha anterior al
+12 dic a `plan.respaldoV14` y muestra un aviso con **Deshacer** (`restaurarRespaldoV14`). Nada se borra: horas registradas, notas,
+leads y posts quedan como estaban. La revisión única de las horas de PetrIA de v13 se retiró (`src/data/petria-horas.ts`).
+
+**Cuatro rutinas por defecto** (`data/routines.json`, 24 rutinas de día: `r5|r6|r7|r8` × proyecto/ventana × semana/sábado/domingo; `preset`
+en cada una). *Rutina 5 am* (dormir 21:30), *6 am* (22:30), *7 am* (23:30) y *8 am* (00:30, "para días de recuperación": el último
+bloque cruza la medianoche, marca `cruza`). Los bloques cambian de hora, no el plan: elegir una rutina **no mueve ninguna fecha**.
+La **5 am** es la activa por defecto. Buen día muestra las cuatro con su hora de despertar y de dormir; cada noche, en el cierre, la
+pantalla Hoy pregunta "¿A qué hora arrancás mañana? 5 / 6 / 7 / 8" (`ProximaRutina`); sin respuesta se usa la última. La app
+muestra la hora de dormir sugerida, los bloques y las horas netas. En cada rutina el cierre se parte en hábitos (recall, Anki,
+inglés, leer) y se agrega "Limpiar la casa" en semana de proyecto; ya no hay bloque de despertar (`rutina`) ni opciones
+completo/corto/tarde.
+
+**Recordatorios de traspaso**: usan el último día hábil de la app secundaria (JulIA termina el 1 ene, que es día libre, así que el
+recordatorio es del 31 dic). **Herramientas**: Alawys v0.1 12–18 dic, `preview-sandbox` 6 feb (la necesita Draftly v3.0) y
+`rag-cite` ~18 ago (sin confirmar). **Hitos**: T+0 12 dic 2026, primera oferta antes del 13 jun, contrato de USD 3 a 5 mil antes del
+13 sep (en el doc quedaron 13 días corridos: se le preguntó a Ignacio si prefiere los 31 may y 31 ago), peso 97 el 13 mar, 84 el 13
+jun y 80 el 13 jul; revisiones trimestrales 13 mar, 13 jun, 13 sep y 12 dic 2027.
+
 ## 7. Registro de cambios
 
 **2026-11-11**
@@ -1780,3 +1810,9 @@ diferencia como horas a mano (nunca automático).
 - El plan pasa a 29 nov 2026 → 29 nov 2027: 20 ítems con fechas del doc y el resto en el backlog del año 2 (sin fechas, nada borrado).
 - Dos plantillas (proyecto 42,5 h por semana, ventana 31,5), un bloque de fondo de 2 h compartido, reparto por horas con días enteros y rutinas nuevas.
 - Hangar, pilotos desde el 26 ago, 8 slots, videos, revisión trimestral, Modo empleo, Interview invite y migración con respaldo y "Deshacer".
+
+**2026-12-11 · plan v14 · arranque real (12 dic 2026 → 12 dic 2027)**
+
+- El año arranca el sábado 12 dic 2026 y termina el 12 dic 2027, con la consolidación de 7 días del 6 al 12 dic; mismas capacidades, 20 bloques, 12 apps (Draftly tercera), 8 slots, herramientas e hitos con fechas nuevas.
+- Cuatro rutinas por defecto (5, 6, 7 y 8 am; la 5 am por defecto); la pantalla Hoy pregunta cada noche a qué hora arrancás mañana y elegir una no mueve fechas.
+- Lo anterior al 12 dic cuenta como cero salvo PetrIA (138,5 h); se guarda en un respaldo con aviso y "Deshacer". Se retira la revisión de horas de PetrIA.
