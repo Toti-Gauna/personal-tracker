@@ -627,7 +627,7 @@ describe('v13 → v14 · migraciones del plan', () => {
       expect(r.fondo!.julia.versiones).toEqual({ '2.0': { publicada: '2026-12-20' } });
       expect(r.fondo!['com-1'].versiones).toEqual({});
       expect(r.fondo!['com-1'].leads).toHaveLength(1); // los leads no se tocan
-      expect(r.fondo!.alawys).toBe(antes.fondo!.alawys);
+      expect(r.fondo!.alawys).toEqual(antes.fondo!.alawys);
       expect(r.reservas).toBe(antes.reservas); // los exámenes reservados, tampoco
       expect(r.posts).toBe(antes.posts);
       expect(INICIO_V14).toBe('2026-12-12');
