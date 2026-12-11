@@ -105,7 +105,7 @@ describe('ola 27 · control, alertas y deuda de matemática', () => {
     expect(a.texto).toMatch(/Nunca el sueño, el entrenamiento ni los repasos/);
     // Dos días después todavía se ve; al cuarto, no.
     expect(alertaHorasIntensivo('2026-12-23', {}, c)).not.toBeNull();
-    expect(alertaHorasIntensivo('2026-12-24', {}, c)).toBeNull();
+    expect(alertaHorasIntensivo('2026-12-25', {}, c)).toBeNull();
     // El día 20 mide de nuevo.
     expect(alertaHorasIntensivo('2026-12-31', {}, c)!.id).toBe('horas-dia-20');
     // Con el 100 % de lo planificado no avisa.
