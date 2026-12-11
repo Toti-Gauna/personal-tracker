@@ -163,6 +163,8 @@ export interface PlanState {
    * guardan acá para deshacerlo. `aviso` es la fecha en que se mostró el aviso con "Deshacer".
    */
   respaldoV13?: { corrimientos?: Record<string, { inicio: string; fin: string; confirmado: string }>; goalKg?: number; diasEntreno?: (string | null)[]; fecha: string; aviso?: string };
+  /** v14: la rutina por defecto de cada día (5, 6, 7 u 8 am): lo que elegiste cada noche en el cierre y la última que usaste. */
+  rutinaPreset?: { ultimo?: import('./routines').PresetRutina; porFecha?: Record<string, import('./routines').PresetRutina> };
   /** v13: los videos (idea → grabado → editado → subido → corregido). */
   videos?: import('./videos').Video[];
   /** v13: las revisiones trimestrales (28 feb, 31 may, 31 ago y 29 nov de 2027): una nota y cuándo la cerraste. */

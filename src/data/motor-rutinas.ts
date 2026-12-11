@@ -199,13 +199,14 @@ export function rutinaParaFecha(fecha: string, asignaciones: AsignacionRutina[] 
   return a ? rutinas.find((r) => r.id === a.x.rutina)! : null;
 }
 
-export interface Plantilla { id: string; nombre: string; grupo: 'v12' | 'archivada'; bloques: RoutineBlock[] }
+export interface Plantilla { id: string; nombre: string; grupo: 'preset' | 'v12' | 'archivada'; bloques: RoutineBlock[] }
 
 /** Las plantillas: las rutinas de v12.1 (el modo intensivo) y las archivadas (las de antes, con trabajo, día libre y la de las 08:00). */
+const ORDEN_GRUPO: Record<Plantilla['grupo'], number> = { preset: 0, v12: 1, archivada: 2 };
 export const PLANTILLAS: Plantilla[] = [
-  ...Object.entries(ROUTINES_FILE.dayRoutines).map(([k, d]) => ({ id: `plantilla:${k}`, nombre: d.label, grupo: (k.startsWith('busqueda-intensiva') || k.startsWith('semana-') ? 'v12' : 'archivada') as Plantilla['grupo'], bloques: d.blocks })),
+  ...Object.entries(ROUTINES_FILE.dayRoutines).map(([k, d]) => ({ id: `plantilla:${k}`, nombre: d.label, grupo: (/^r[5-8]-/.test(k) ? 'preset' : k.startsWith('busqueda-intensiva') ? 'v12' : 'archivada') as Plantilla['grupo'], bloques: d.blocks })),
   { id: 'plantilla:tarde', nombre: ROUTINES_FILE.tarde.label, grupo: 'archivada' as const, bloques: ROUTINES_FILE.tarde.blocks },
-].sort((a, b) => (a.grupo === b.grupo ? 0 : a.grupo === 'v12' ? -1 : 1));
+].sort((a, b) => ORDEN_GRUPO[a.grupo] - ORDEN_GRUPO[b.grupo]);
 
 /** Minutos por rama de una rutina (para las metas de horas). */
 export function minutosPorRama(bloques: RoutineBlock[]): Partial<Record<RamaOMain, number>> {

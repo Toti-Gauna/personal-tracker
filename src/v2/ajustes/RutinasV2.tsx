@@ -100,8 +100,8 @@ function Inicio({ day }: { day: DayLog }) {
       </Grupo>
 
       <span id="ax-plantillas" />
-      {(['v12', 'archivada'] as const).map((g) => (
-        <Grupo key={g} titulo={g === 'v12' ? 'Plantillas del plan' : 'Plantillas archivadas'}>
+      {(['preset', 'v12', 'archivada'] as const).map((g) => (
+        <Grupo key={g} titulo={g === 'preset' ? 'Rutinas por defecto (5, 6, 7 y 8 am)' : g === 'v12' ? 'Plantillas del plan' : 'Plantillas archivadas'}>
           <div className="capa-1 s-lista">
             {PLANTILLAS.filter((p) => p.grupo === g).map((p) => <Fila key={p.id} titulo={p.nombre} valor={`${p.bloques.filter(isMeta).length} metas`} onClick={() => setPlantilla(p)} />)}
           </div>
@@ -331,7 +331,7 @@ function AdaptarHoy({ day }: { day: DayLog }) {
   const opciones = [
     { valor: 'hoy', etiqueta: 'La de hoy', nota: day.rutinaPropia ?? 'La del plan' },
     ...propias.map((r) => ({ valor: `rut:${r.id}`, etiqueta: r.nombre, nota: 'Tuya' })),
-    ...PLANTILLAS.map((p) => ({ valor: `pl:${p.id}`, etiqueta: p.nombre, nota: p.grupo === 'v12' ? 'Plantilla del plan' : 'Plantilla archivada' })),
+    ...PLANTILLAS.map((p) => ({ valor: `pl:${p.id}`, etiqueta: p.nombre, nota: p.grupo === 'preset' ? 'Rutina por defecto' : p.grupo === 'v12' ? 'Plantilla del plan' : 'Plantilla archivada' })),
   ];
   return (
     <Marco className="ax" titulo="Adaptar hoy" volver={{ href: '#/hoy', nombre: 'Hoy' }} info={INFO_HOY}

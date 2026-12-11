@@ -1,3 +1,4 @@
+import type { DayType, PresetRutina } from './routines';
 import type { RoadmapPart } from './roadmap.schema';
 import type { Tramo } from './study-types';
 
@@ -97,7 +98,9 @@ export interface DayLog {
   /** Modo del modal "Buen día": 04:00 completo, 05:00 corto u otra hora. */
   routine: RoutineId;
   /** Rutina del día: lunes a viernes, fin de semana, con trabajo o día libre. */
-  dayType?: 'weekday' | 'weekend' | 'con-trabajo' | 'con-trabajo-finde' | 'libre' | 'busqueda-intensiva' | 'busqueda-intensiva-finde' | 'busqueda-intensiva-domingo' | 'semana-proyecto' | 'semana-proyecto-finde' | 'semana-proyecto-domingo' | 'semana-ventana' | 'semana-ventana-finde' | 'semana-ventana-domingo';
+  dayType?: DayType;
+  /** v14: la rutina por defecto con la que se armó el día (5, 6, 7 u 8 am). */
+  preset?: PresetRutina;
   /** Ola 34: la rutina propia que rigió ese día (su nombre), usada tal cual. */
   rutinaPropia?: string;
   /** Ventana de matemática del plan si cayó ese día ("W1"). */

@@ -7,8 +7,8 @@ import { useState } from 'react';
 import { bimester, dayNumber, mejoraAyer, racha } from '../../data/derive';
 import { colorDeBloque, etiquetaDeBloque, tituloDeBloque } from '../../data/etiquetas';
 import { fmtPct, mejoraDia } from '../../data/mejora';
-import { addDays, dateKey, fmtFecha, nowMin } from '../../data/time';
-import type { Block } from '../../data/types';
+import { addDays, dateKey, fmtFecha, nowMin, toMin } from '../../data/time';
+import type { Block, DayLog } from '../../data/types';
 import { useStore } from '../../state/store';
 import { HojaFila } from '../clipping/HojaFila';
 import { useNow } from '../../ui/useNow';
@@ -26,10 +26,14 @@ import { HojaBloque } from './HojaBloque';
 import { HojaMeta } from './HojaMeta';
 import { Linea } from './Linea';
 import { HojaAvisos, PlanHoy, usePlanHoy } from './planHoy';
+import { ProximaRutina } from './ProximaRutina';
 import { Semana } from './Semana';
 import './hoy.css';
 
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+
+/** v14: desde cuándo se pregunta la rutina de mañana: el primer hábito del cierre (el recall), o las 20:00 si el día no lo tiene. */
+const cierreDesde = (day: DayLog): number => { const b = day.blocks.find((x) => x.key === 'recall' || x.key === 'revision'); return b ? toMin(b.start) : 20 * 60; };
 
 export default function HoyV2({ day }: PropsV2) {
   const settings = useStore((s) => s.settings)!;
@@ -96,6 +100,7 @@ export default function HoyV2({ day }: PropsV2) {
         <div className="hy-col-c">
           <PlanHoy p={p} bimestre={`${bim.name} · semana ${bim.week} de ${bim.weeks}`} />
           <Habitos day={day} onAbrir={setAbierta} />
+          <ProximaRutina hoy={day.date} visible={day.date === dateKey(new Date(reloj)) && now >= cierreDesde(day)} />
           <Semana date={day.date} onClips={abrirClips} />
           <a className={`capa-1 s-tocable hy-cierre${day.closed ? ' cerrado' : ''}`} href="#/cierre">
             <span className="s-fila-icono"><Icono nombre="luna" lado={20} /></span>

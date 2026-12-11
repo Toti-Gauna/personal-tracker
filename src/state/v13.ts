@@ -4,6 +4,7 @@ import type { Invitacion, PlanState } from '../data/plan-state';
 import { newId } from '../data/schedule';
 import { chequeoPetria, sumarDiferencia, type ChequeoPetria } from '../data/petria-horas';
 import { siguienteEstado, videoNuevo, type EstadoVideo, type Video } from '../data/videos';
+import type { PresetRutina } from '../data/routines';
 import type { PropuestaEmpleo } from '../data/reparto';
 import { guardarEntrevista } from './plan';
 import { getState, setState } from './store';
@@ -111,4 +112,11 @@ export function elegirVentana(horas: 4.5 | 5, hoy: string) {
 }
 export function horasNetasDeVentana(bloque: string, horas: number) {
   update((p) => ({ ...p, ventanaNeta: { ...(p.ventanaNeta ?? {}), horas: { ...(p.ventanaNeta?.horas ?? {}), [bloque]: horas } } }));
+}
+
+// ——— la rutina por defecto del día (5, 6, 7 u 8 am) ———
+
+/** Elige la rutina de un día (cada noche, en el cierre: "¿A qué hora arrancás mañana?") y queda como la última usada. */
+export function elegirPreset(fecha: string, preset: PresetRutina) {
+  update((p) => ({ ...p, rutinaPreset: { ultimo: preset, porFecha: { ...(p.rutinaPreset?.porFecha ?? {}), [fecha]: preset } } }));
 }

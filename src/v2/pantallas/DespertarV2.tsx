@@ -1,16 +1,18 @@
 /**
- * Trazo 2.0 · Buen día: la primera apertura de cada día pregunta a qué hora te levantaste. Tres opciones grandes, otra hora
- * a mano, y un botón. Cómo queda la mañana se abre en una hoja: ya no ocupa la pantalla.
+ * Trazo 2.0 · Buen día: la primera apertura de cada día pregunta con qué rutina arrancás. v14: las cuatro rutinas por defecto (5, 6,
+ * 7 y 8 am), con la de ayer o la que elegiste anoche ya marcada, la hora de dormir y las horas netas del día. Cómo queda el día se
+ * abre en una hoja. Cambiar de rutina no cambia ninguna fecha del plan: la capacidad es la misma.
  */
-import { useMemo, useState } from 'react';
-import { plantillaDeTipo } from '../../data/capacidad';
+import { useState } from 'react';
+import { horasDelDia, plantillaDeTipo } from '../../data/capacidad';
 import { dayNumber } from '../../data/derive';
 import { tituloDeBloque } from '../../data/etiquetas';
-import { DAY_ROUTINES, TARDE, defaultChoice, isMeta, planRoutine, routineFor, wakeDe, wakeRange } from '../../data/routines';
 import { tramoActivo } from '../../data/plan';
+import { PLAN_EXT } from '../../data/plan-extendido';
+import { PRESETS_RUTINA, isMeta, planRoutine, presetDe, presetInfo, routineFor, type PresetRutina } from '../../data/routines';
 import { fmtDur, fmtFecha, nowMin, toHHMM } from '../../data/time';
-import type { RoutineId } from '../../data/types';
 import { inicioTrabajo, planSettings, startDay, useStore } from '../../state/store';
+import { elegirPreset } from '../../state/v13';
 import { Icono } from '../iconos';
 import { Boton } from '../kit/controles';
 import { Hoja } from '../kit/hoja';
@@ -22,31 +24,23 @@ import '../kit/superficies.css';
 import '../marco/marco.css';
 import { cuantos } from '../reglas';
 
-const PASO = 10;
-const MODOS = [['completo', 'Día completo'], ['corto', 'Día corto'], ['tarde', 'Día tarde']] as const;
+const coma = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',');
 
 export default function DespertarV2({ date }: { date: string }) {
   const settings = useStore((s) => s.settings)!;
+  const plan = useStore((s) => s.plan);
   const ahora = nowMin();
-  const tipo = routineFor(date, { ...planSettings(settings), inicioTrabajo: inicioTrabajo(settings), plantilla: plantillaDeTipo(tramoActivo(date, settings.startDate).tipo) });
-  const inicial = useMemo(() => defaultChoice(ahora, tipo), []); // eslint-disable-line react-hooks/exhaustive-deps
-  const [eleccion, setEleccion] = useState<RoutineId>(inicial.r);
-  const [otra, setOtra] = useState(inicial.otra);
-  const [verManana, setVerManana] = useState(false);
-  const rango = wakeRange(tipo);
-  const WAKE = wakeDe(tipo);
-  const horaDe = (id: 'completo' | 'corto' | 'tarde') => (id === 'tarde' ? TARDE.wake : WAKE[id]);
-  const hora = eleccion === 'otra' ? toHHMM(otra) : horaDe(eleccion);
-  const plan = planRoutine(tipo, eleccion, hora);
-  const primerFijo = plan.findIndex((p) => p.block.kind === 'fixed');
-  const manana = eleccion === 'tarde' ? plan.filter((p) => p.block.id !== 'sueno') : plan.slice(0, primerFijo + 1);
-  const metas = plan.filter((p) => isMeta(p.block)).length;
-  const resumen = (id: 'completo' | 'corto' | 'tarde') => {
-    if (id === 'tarde') return 'El estudio, a la tarde';
-    const pr = planRoutine(tipo, id);
-    const m = pr.slice(0, pr.findIndex((p) => p.block.kind === 'fixed')).filter((p) => isMeta(p.block));
-    const txt = m.map((p) => `${p.block.short ?? p.block.label.toLowerCase()} ${fmtDur(p.min)}`).join(' · ');
-    return txt[0].toUpperCase() + txt.slice(1);
+  const [preset, setPreset] = useState<PresetRutina>(() => presetDe(plan, date));
+  const plantilla = plantillaDeTipo(tramoActivo(date, settings.startDate).tipo);
+  const tipo = routineFor(date, { ...planSettings(settings), inicioTrabajo: inicioTrabajo(settings), plantilla, preset });
+  const [verDia, setVerDia] = useState(false);
+  const info = presetInfo(preset);
+  const bloques = planRoutine(tipo, 'completo');
+  const metas = bloques.filter((p) => isMeta(p.block)).length;
+  const netas = horasDelDia(date, { t0: PLAN_EXT.t0, inicioTrabajo: '2126-10-23', plantillaEn: () => plantilla });
+  const resumen = (p: PresetRutina) => {
+    const i = presetInfo(p);
+    return i.recuperacion ? `Para días de recuperación · dormís a las ${i.dormir}` : `Dormís a las ${i.dormir}`;
   };
 
   return (
@@ -54,48 +48,41 @@ export default function DespertarV2({ date }: { date: string }) {
       <header className="bd-cabeza">
         <p className="t-rotulo">{fmtFecha(date)} · día {dayNumber(settings.startDate, date) + 1} · {toHHMM(ahora)}</p>
         <h1 id="bd-t" className="t-titulo">Buen día, {settings.names.me}</h1>
-        <p className="t-cuerpo-l m-intro">¿A qué hora te levantaste?</p>
+        <p className="t-cuerpo-l m-intro">¿Con qué rutina arrancás?</p>
       </header>
 
       <div className="bd-opciones" role="radiogroup" aria-label="Rutina del día">
-        {MODOS.filter(([id]) => id !== 'tarde' || tipo !== 'libre').map(([id, nombre]) => (
-          <button key={id} type="button" role="radio" aria-checked={eleccion === id} className="bd-opcion" onClick={() => setEleccion(id)}>
-            <span className="bd-hora">{horaDe(id)}</span>
-            <span className="bd-opcion-texto"><b>{nombre}</b><small>{resumen(id)}</small></span>
-            <Icono nombre="tilde" lado={20} />
-          </button>
-        ))}
-        <div className={`bd-opcion otra${eleccion === 'otra' ? ' elegida' : ''}`}>
-          <button type="button" role="radio" aria-checked={eleccion === 'otra'} aria-label={`Otra hora: ${toHHMM(otra)}`} className="bd-otra-radio" onClick={() => setEleccion('otra')}>
-            <span className="bd-hora">{toHHMM(otra)}</span>
-            <span className="bd-opcion-texto"><b>Otra hora</b><small>Corre los bloques</small></span>
-          </button>
-          <span className="bd-otra">
-            <Boton soloIcono tamano="s" icono="menos" etiqueta="10 minutos antes" onClick={() => { setEleccion('otra'); setOtra((v) => Math.max(rango.min, v - PASO)); }} />
-            <Boton soloIcono tamano="s" icono="mas" etiqueta="10 minutos después" onClick={() => { setEleccion('otra'); setOtra((v) => Math.min(rango.max, v + PASO)); }} />
-          </span>
-        </div>
+        {PRESETS_RUTINA.map((p) => {
+          const i = presetInfo(p);
+          return (
+            <button key={p} type="button" role="radio" aria-checked={preset === p} className="bd-opcion" onClick={() => setPreset(p)}>
+              <span className="bd-hora">{i.wake}</span>
+              <span className="bd-opcion-texto"><b>{i.nombre}</b><small>{resumen(p)}</small></span>
+              <Icono nombre="tilde" lado={20} />
+            </button>
+          );
+        })}
       </div>
 
       <div className="capa-1 s-lista bd-resumen">
-        <Fila icono="calendario" titulo={eleccion === 'tarde' ? 'Así queda tu día' : 'Así queda tu mañana'} nota={`${DAY_ROUTINES[tipo].label} · ${cuantos(metas, 'meta', 'metas')}`} onClick={() => setVerManana(true)} />
+        <Fila icono="calendario" titulo="Así queda tu día" nota={`Semana de ${plantilla} · ${coma(netas)} h netas · ${cuantos(metas, 'meta', 'metas')}`} onClick={() => setVerDia(true)} />
       </div>
 
       <div className="bd-pie">
-        <Boton variante="primario" ancho icono="hoy" onClick={() => startDay(eleccion, hora, date)}>Empezar · {hora}</Boton>
+        <Boton variante="primario" ancho icono="hoy" onClick={() => { elegirPreset(date, preset); startDay('completo', info.wake, date); }}>Empezar · {info.wake}</Boton>
       </div>
 
-      <Hoja abierta={verManana} onCerrar={() => setVerManana(false)} titulo={eleccion === 'tarde' ? 'Tu día' : 'Tu mañana'}>
+      <Hoja abierta={verDia} onCerrar={() => setVerDia(false)} titulo={`${info.nombre} · tu día`}>
         <ul className="bd-manana">
-          {manana.map((p) => (
+          {bloques.filter((p) => p.block.id !== 'sueno').map((p) => (
             <li key={p.block.id}>
               <span className="t-dato">{p.start}</span>
               <span className="t-cuerpo">{tituloDeBloque({ rama: p.block.rama, key: p.block.id, title: p.block.label }, date, settings.startDate)}</span>
-              <span className="t-dato">{p.block.kind === 'fixed' ? 'fijo' : fmtDur(p.min)}</span>
+              <span className="t-dato">{fmtDur(p.min)}</span>
             </li>
           ))}
         </ul>
-        <p className="t-nota">Te lo pregunta una vez por día, la primera vez que abrís Trazo.</p>
+        <p className="t-nota">Dormís a las {info.dormir}. Cambiar de rutina no cambia ninguna fecha del plan. Te lo pregunta una vez por día, la primera vez que abrís Trazo.</p>
       </Hoja>
     </main>
   );

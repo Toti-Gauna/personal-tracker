@@ -11,7 +11,7 @@ import { aplicarIntensiva } from '../data/busqueda';
 import { useSyncExternalStore } from 'react';
 import { DEFAULT_BLOCK_PRESETS, DEFAULT_PRESETS } from '../data/defaults';
 import { buildBlocks, newId, planDay } from '../data/schedule';
-import { isoDay, routineFor } from '../data/routines';
+import { isoDay, presetDe, routineFor } from '../data/routines';
 import { emptyPlan, DEFAULT_PLAN_SETTINGS, type PlanSettings, type PlanState } from '../data/plan-state';
 import { semanaDelPlan, tramoActivo, ventanaW } from '../data/plan';
 import { tareasDeBloque } from '../data/metas-bloque';
@@ -270,7 +270,7 @@ export function startDay(routine: RoutineId, wake: string, date = dateKey()) {
     const t0 = s.settings?.startDate;
     // v13: la semana de proyecto o la de ventana, según lo que hace la principal ese día.
     const activo = tramoActivo(date, t0);
-    const dayType = esDiaLibre(date) ? 'libre' : routineFor(date, { ...cfg, inicioTrabajo: inicioTrabajo(s.settings), plantilla: plantillaDeTipo(activo.tipo) });
+    const dayType = esDiaLibre(date) ? 'libre' : routineFor(date, { ...cfg, inicioTrabajo: inicioTrabajo(s.settings), plantilla: plantillaDeTipo(activo.tipo), preset: presetDe(s.plan, date) });
     const puerta = puertaBloqueando(date, s.plan, t0) ?? undefined;
     const ventana = ventanaW(date, t0).ahora?.id ?? puerta;
     const entrevista = entrevistaCerca(s.plan, date);
@@ -317,7 +317,7 @@ export function startDay(routine: RoutineId, wake: string, date = dateKey()) {
       .map((b) => (b.key === 'cierre' && isoDay(date) === 7 && /^(busqueda-intensiva|con-trabajo)/.test(dayType) && dayType !== 'busqueda-intensiva-domingo' ? { ...b, tasks: [...b.tasks, ...['Revisión semanal (30 min)', 'Mini-tesis de una página'].map((t) => ({ id: newId(), t, done: false }))] } : b))
       // Ola 23: de lunes a viernes, el clipping trae las tareas del mes del roadmap; el finde, pipeline y prospección.
       .map((b) => (b.key === 'clipping' && isoDay(date) <= 5 && mesClipDe(date) >= 1 && mesClipDe(date) <= 12 ? { ...b, tasks: [...mesClipEn(date).tareas.map((t) => ({ id: newId(), t, done: false })), ...b.tasks.filter((x) => (carry.clipping ?? []).includes(x.t))] } : b));
-    const day: DayLog = { date, wake, routine, dayType, ...(ventana ? { ventana } : {}), blocks, notes: [], focus: [] };
+    const day: DayLog = { date, wake, routine, dayType, preset: presetDe(s.plan, date), ...(ventana ? { ventana } : {}), blocks, notes: [], focus: [] };
     return { ...s, days: { ...s.days, [date]: day }, carry: restCarry };
   });
 }
