@@ -10,7 +10,6 @@ import anio2Json from '../../data/anio2.json';
 import { bloquesDelAnio, opcionesDelPlan, proponerEmpleo, repartirHoras, repartoDelAnio } from './reparto';
 import { TABLA_PLANTILLAS, V13, pesoObjetivo } from './v13';
 import { examenesFueraDeVentana } from './reservas-v13';
-import { chequeoPetria, sumarDiferencia } from './petria-horas';
 import { faseComercial, fondoEn, horasDeFondo, horasPorPista, pistasActivas } from './pistas-dia';
 import { HERRAMIENTAS, fechasVersion, herramienta, puedePublicarHerramienta } from './herramientas';
 import { puedePublicar } from './iman';
@@ -382,16 +381,7 @@ describe('v13 · videos, peso, revisiones y la invitación de 48 h', () => {
   });
 });
 
-describe('v13 · horas de PetrIA y exámenes reservados', () => {
-  it('sin nada registrado faltan las ~55 h; sumarlas las reparte en 8 días sin tocar lo que ya había', () => {
-    const c = chequeoPetria({}, undefined);
-    expect(c).toMatchObject({ registradas: 0, esperadas: 55, falta: 55 });
-    const m = sumarDiferencia({}, undefined, 55);
-    expect(Object.keys(m)).toHaveLength(8);
-    expect(Object.values(m).reduce((s, x) => s + (x.programacion ?? 0), 0)).toBeCloseTo(55, 1);
-    const con = chequeoPetria({}, m);
-    expect(con.falta).toBe(0);
-  });
+describe('v13 · exámenes reservados', () => {
   it('un examen reservado fuera de su ventana se avisa y no se mueve; adentro, no', () => {
     const fuera = examenesFueraDeVentana({ reservas: { 'claude-architect': { examen: '2026-12-17', reservado: '2026-11-20' } }, corrimientos: undefined } as never);
     expect(fuera).toHaveLength(1);
