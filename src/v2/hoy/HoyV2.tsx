@@ -4,7 +4,7 @@
  * semana y el cierre. Lo que la 1.0 explicaba con texto vive en la ⓘ; las herramientas, en "⋯".
  */
 import { useState } from 'react';
-import { bimester, dayNumber, mejoraAyer, racha } from '../../data/derive';
+import { bimester, mejoraAyer, racha, rotuloDelDia } from '../../data/derive';
 import { colorDeBloque, etiquetaDeBloque, tituloDeBloque } from '../../data/etiquetas';
 import { fmtPct, mejoraDia } from '../../data/mejora';
 import { addDays, dateKey, fmtFecha, nowMin, toMin } from '../../data/time';
@@ -78,7 +78,7 @@ export default function HoyV2({ day }: PropsV2) {
   const p = usePlanHoy(day);
 
   return (
-    <Marco className="hy" titulo="Hoy" rotulo={`${cap(fmtFecha(day.date))} · día ${dayNumber(t0, day.date) + 1}`}
+    <Marco className="hy" titulo="Hoy" rotulo={`${cap(fmtFecha(day.date))} · ${rotuloDelDia(day.date)}`}
       acciones={<>
         <a className="hy-racha" href="#/perfil" aria-label={`Racha: ${rachaHoy} ${rachaHoy === 1 ? 'día' : 'días'}`}><Icono nombre="racha" lado={16} /><span className="t-dato">{rachaHoy}</span></a>
         {p.avisos.length > 0 && <span className="hy-campana"><Boton soloIcono variante="fantasma" icono="campana" etiqueta={`Avisos: ${p.avisos.length}`} onClick={() => setHoja('avisos')} /><i aria-hidden="true">{p.avisos.length}</i></span>}

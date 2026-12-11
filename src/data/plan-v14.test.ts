@@ -11,7 +11,7 @@ import anio2Json from '../../data/anio2.json';
 import { bloquesDelAnio, opcionesDelPlan, proponerEmpleo, repartirHoras, repartoDelAnio } from './reparto';
 import { TABLA_PLANTILLAS, V13, pesoObjetivo } from './v13';
 import { examenesFueraDeVentana } from './reservas-v13';
-import { faseComercial, fondoEn, horasDeFondo, horasExtras, horasPorPista, pistasActivas } from './pistas-dia';
+import { faseComercial, fondoEn, fondoParaRutina, herramientasDeFondo, horasDeFondo, horasExtras, horasPorPista, pistasActivas } from './pistas-dia';
 import { HERRAMIENTAS, fechasVersion, herramienta, puedePublicarHerramienta } from './herramientas';
 import { puedePublicar } from './iman';
 import { metaRevisionSemana, recordatoriosFondo } from './fondo';
@@ -24,6 +24,7 @@ import {
 import { PLAN, SEMANAS, fechaHito, tramoActivo, tramoEnSemana } from './plan';
 import { addDays, toMin } from './time';
 import { chequeosRoadmap } from './diferencia';
+import { diaDelAnio, rotuloDelDia } from './derive';
 import {
   chequeoDelDia, estadoPeso, FECHA_CONTRATO, FECHA_PRIMERA_OFERTA, periodoDeRevision, proximaRevision, PUNTOS_PESO, REVISIONES,
 } from './vida';
@@ -785,5 +786,25 @@ describe('v14 · los días antes del arranque real y PetrIA 1.0', () => {
     expect(vs[0]).toMatchObject({ id: '1.0', inicio: '2026-11-21', fin: '2026-11-25' });
     expect(vs[0].inicioTrazo).toBeUndefined();
     expect(vs.slice(1).map((v) => [v.id, v.finTrazo])).toEqual([['1.1', '2026-12-19'], ['2.0', '2026-12-26'], ['3.0', '2027-01-05']]);
+  });
+});
+
+describe('v14 · el día del año', () => {
+  it('el sábado 12 dic 2026 es el día 1; antes del arranque dice cuándo arranca; el día 366 es el 12 dic 2027', () => {
+    expect([diaDelAnio('2026-12-12'), diaDelAnio('2026-12-13'), diaDelAnio('2027-12-12')]).toEqual([1, 2, 366]);
+    expect(rotuloDelDia('2026-12-12')).toBe('día 1');
+    expect(rotuloDelDia('2026-12-11')).toBe('arranca el 12 dic');
+  });
+});
+
+describe('v14 · Alawys v0.1 se arma de paso en el bloque de fondo (12 a 18 dic)', () => {
+  it('hasta el 18 dic la secundaria suma la tarea "Armar Alawys v0.1"; después ya no', () => {
+    expect(herramientasDeFondo('2026-12-12')).toEqual(['Alawys v0.1']);
+    expect(herramientasDeFondo('2026-12-18')).toEqual(['Alawys v0.1']);
+    expect(herramientasDeFondo('2026-12-19')).toEqual([]);
+    const dia = ajustarDia(planRoutine(routineFor('2026-12-12', { plantilla: 'proyecto', preset: '5' }), 'completo'), { fondo: fondoParaRutina('2026-12-12') });
+    expect(dia.find((p) => p.block.id === 'fondo-sec')!.block.tasks).toContain('Armar Alawys v0.1');
+    const despues = ajustarDia(planRoutine(routineFor('2026-12-19', { plantilla: 'proyecto', preset: '5' }), 'completo'), { fondo: fondoParaRutina('2026-12-19') });
+    expect(despues.find((p) => p.block.id === 'fondo-sec')!.block.tasks).not.toContain('Armar Alawys v0.1');
   });
 });

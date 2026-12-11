@@ -90,7 +90,7 @@ describe('Hoy 2.0 · la pantalla', () => {
   it('responde las tres preguntas arriba: dónde estoy, cómo voy y qué hago ahora', () => {
     hoy('09:30');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Hoy');
-    expect(screen.getByText('Lunes 21 dic · día 1')).toBeInTheDocument();
+    expect(screen.getByText('Lunes 21 dic · día 10')).toBeInTheDocument(); // el sábado 12 dic es el día 1 del año
     const heroe = screen.getByRole('region', { name: 'Ahora' });
     expect(within(heroe).getByText('Ahora · 08:30–10:00')).toBeInTheDocument();
     expect(within(heroe).getByText('Abi + correr')).toBeInTheDocument();

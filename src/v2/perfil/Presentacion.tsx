@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { AREAS } from '../../data/defaults';
-import { bimester, dayNumber } from '../../data/derive';
+import { bimester, diaDelAnio } from '../../data/derive';
 import { appliesTo, valueOf } from '../../data/goals';
 import { fmtPct } from '../../data/mejora';
 import { SEALS } from '../../data/profile';
@@ -66,7 +66,7 @@ export default function Presentacion({ day }: { day: DayLog }) {
       { id: 'portada', nombre: 'Portada', area: 'var(--trazo)', contenido: (
         <>
           <p className="t-rotulo wr-sobre">{bim.name} · semana {bim.week} de {bim.weeks}</p>
-          <p className="wr-numero"><span className="wr-chico">Día</span> <Numero valor={dayNumber(settings.startDate, date)} /></p>
+          <p className="wr-numero"><span className="wr-chico">Día</span> <Numero valor={Math.max(0, diaDelAnio(date))} /></p>
           <h2 className="wr-frase">{settings.names.me}, {r.racha === 1 ? 'un día seguido' : `${r.racha} días seguidos`}.</h2>
         </>
       ) },

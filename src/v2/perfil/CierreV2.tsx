@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { mesClipEn, mesDe as mesClipDe } from '../../data/clipping';
 import { ingresoMes, totales } from '../../data/clipping-metricas';
 import { AREAS } from '../../data/defaults';
-import { dayNumber, mejoraAcumulada, mejoraAyer, racha } from '../../data/derive';
+import { diaDelAnio, mejoraAcumulada, mejoraAyer, racha } from '../../data/derive';
 import { dayJson } from '../../data/export';
 import { blockDone, fmtPct, mejoraDia } from '../../data/mejora';
 import { dayXp } from '../../data/profile';
@@ -134,7 +134,7 @@ export default function CierreV2({ day }: PropsV2) {
   const comparacion = !days[addDays(day.date, -1)] ? 'Es tu primer día registrado.' : Math.abs(diff) < 0.005 ? 'Igual que ayer.' : diff > 0 ? `${fmtPct(diff)} más que ayer.` : `${fmtPct(-diff)} menos que ayer.`;
 
   return (
-    <Marco className="pf ci" titulo="Cierre" rotulo={`Día ${String(dayNumber(settings.startDate, day.date)).padStart(2, '0')} · ${day.closed?.at ?? toHHMM(nowMin())}`} volver={{ href: '#/hoy', nombre: 'Hoy' }} info={INFO}>
+    <Marco className="pf ci" titulo="Cierre" rotulo={`Día ${String(Math.max(0, diaDelAnio(day.date))).padStart(2, '0')} · ${day.closed?.at ?? toHHMM(nowMin())}`} volver={{ href: '#/hoy', nombre: 'Hoy' }} info={INFO}>
       <div className="ci-pasos" role="tablist" aria-label="Pasos del cierre">
         {PASOS.map((p, k) => (
           <button key={p} type="button" role="tab" id={`ci-tab-${k}`} aria-selected={paso === k} aria-controls={`ci-panel-${k}`} className={k < paso ? 'ci-pasado' : undefined} onClick={() => irA(k)}>

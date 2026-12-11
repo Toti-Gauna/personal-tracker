@@ -381,7 +381,7 @@ export interface Ajustes {
    * fin de semana 11:30–12:30 y 12:30–13:30). Una pista con algo activo nombra su bloque; sin nada activo, su hora vuelve al bloque 2 de
    * la principal. Sin este ajuste, los dos bloques quedan con su nombre de fábrica.
    */
-  fondo?: { secundaria?: { nombre: string } | false; comercial?: { nombre: string; fase: 'build' | 'venta' } | false };
+  fondo?: { secundaria?: { nombre: string; /** v14: lo que se arma de paso en ese bloque (Alawys v0.1, del 12 al 18 dic). */ tambien?: string[] } | false; comercial?: { nombre: string; fase: 'build' | 'venta' } | false };
   /** v13: el día ISO (1 = lunes … 7 = domingo): el lunes, el martes y el jueves se corre; el miércoles y el viernes, caminata rápida. */
   diaIso?: number;
 }
@@ -453,7 +453,7 @@ function ajustarFondo(plan: PlannedRoutineBlock[], f: NonNullable<Ajustes['fondo
   const a = plan[i];
   const b = plan[j];
   const horas = a.min + b.min;
-  const sec = f.secundaria ? { ...a, block: { ...a.block, label: `Secundaria · ${f.secundaria.nombre}`, short: f.secundaria.nombre, tasks: [`Revisar ${f.secundaria.nombre}: lo que construyó Claude Code`, 'Arreglar lo que haga falta'] } } : null;
+  const sec = f.secundaria ? { ...a, block: { ...a.block, label: `Secundaria · ${f.secundaria.nombre}`, short: f.secundaria.nombre, tasks: [`Revisar ${f.secundaria.nombre}: lo que construyó Claude Code`, 'Arreglar lo que haga falta', ...(f.secundaria.tambien ?? []).map((x) => `Armar ${x}`)] } } : null;
   const c = f.comercial || null;
   const com = c ? { ...b, block: { ...b.block, label: `Comercial · ${c.nombre} · ${c.fase === 'venta' ? 'venta' : 'build'}`, short: c.nombre,
     tasks: c.fase === 'venta' ? [`Pitch a la marca y a 10 negocios parecidos (${c.nombre})`, 'Anotar cada lead: nombre, fecha, canal y estado'] : [`Revisar lo que construyó Claude Code en ${c.nombre}`, 'Arreglar y pulir el showcase'] } } : null;

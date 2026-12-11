@@ -166,12 +166,12 @@ describe('2.0 · carga y Buen día', () => {
     expect(fin).toHaveBeenCalledOnce();
   });
 
-  it('Buen día (v14): saluda con el día 1 (no "día 00"), lista las cuatro rutinas por defecto con la de las 5 am marcada, y empieza el día con la elegida', () => {
+  it('Buen día (v14): antes del arranque dice cuándo arranca el año (12 dic), lista las cuatro rutinas por defecto con la de las 5 am marcada, y empieza el día con la elegida', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-11-24T04:10:00'));
     render(<DespertarV2 date="2026-11-24" />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Buen día, Toti');
-    expect(screen.getByText(/día 2 ·/)).toBeInTheDocument();
+    expect(screen.getByText(/arranca el 12 dic ·/)).toBeInTheDocument();
     const opciones = within(screen.getByRole('radiogroup', { name: 'Rutina del día' })).getAllByRole('radio');
     expect(opciones).toHaveLength(4);
     expect(opciones.map((o) => o.textContent)).toEqual([

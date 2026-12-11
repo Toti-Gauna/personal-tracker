@@ -5,11 +5,12 @@
  */
 import { useState } from 'react';
 import { horasDelDia, plantillaDeTipo } from '../../data/capacidad';
-import { dayNumber } from '../../data/derive';
+import { rotuloDelDia } from '../../data/derive';
 import { tituloDeBloque } from '../../data/etiquetas';
 import { tramoActivo } from '../../data/plan';
 import { PLAN_EXT } from '../../data/plan-extendido';
-import { PRESETS_RUTINA, isMeta, planRoutine, presetDe, presetInfo, routineFor, type PresetRutina } from '../../data/routines';
+import { fondoParaRutina } from '../../data/pistas-dia';
+import { PRESETS_RUTINA, ajustarDia, isMeta, planRoutine, presetDe, presetInfo, routineFor, type PresetRutina } from '../../data/routines';
 import { fmtDur, fmtFecha, nowMin, toHHMM } from '../../data/time';
 import { inicioTrabajo, planSettings, startDay, useStore } from '../../state/store';
 import { elegirPreset } from '../../state/v13';
@@ -35,7 +36,8 @@ export default function DespertarV2({ date }: { date: string }) {
   const tipo = routineFor(date, { ...planSettings(settings), inicioTrabajo: inicioTrabajo(settings), plantilla, preset });
   const [verDia, setVerDia] = useState(false);
   const info = presetInfo(preset);
-  const bloques = planRoutine(tipo, 'completo');
+  // El día como queda en la práctica: lo de fondo se reparte entre las pistas que corren ese día (JulIA sola, las dos de a 1 h…).
+  const bloques = ajustarDia(planRoutine(tipo, 'completo'), { fondo: fondoParaRutina(date) });
   const metas = bloques.filter((p) => isMeta(p.block)).length;
   const netas = horasDelDia(date, { t0: PLAN_EXT.t0, inicioTrabajo: '2126-10-23', plantillaEn: () => plantilla });
   const resumen = (p: PresetRutina) => {
@@ -46,7 +48,7 @@ export default function DespertarV2({ date }: { date: string }) {
   return (
     <main className="v2 v2-pantalla bd" aria-labelledby="bd-t">
       <header className="bd-cabeza">
-        <p className="t-rotulo">{fmtFecha(date)} · día {dayNumber(settings.startDate, date) + 1} · {toHHMM(ahora)}</p>
+        <p className="t-rotulo">{fmtFecha(date)} · {rotuloDelDia(date)} · {toHHMM(ahora)}</p>
         <h1 id="bd-t" className="t-titulo">Buen día, {settings.names.me}</h1>
         <p className="t-cuerpo-l m-intro">¿Con qué rutina arrancás?</p>
       </header>
