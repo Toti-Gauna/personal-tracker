@@ -96,7 +96,7 @@ describe('ola 19 · la sesión: calentamiento, RIR y el día', () => {
     expect(t().active!.sets[0]).toMatchObject({ ex: 'dead-hang', kg: 0, reps: 30 });
   });
 
-  it('el entreno de 18:00 a 21:00 estira los músculos de la rutina del día', () => {
+  it('el entreno de 17:30 a 20:30 estira los músculos de la rutina del día', () => {
     const entreno = day(D).blocks.find((b) => b.key === 'entreno')!;
     expect(entreno.title).toBe('Entrenamiento');
     expect(entreno.tasks.map((x) => x.t)).toEqual(['Ir al gimnasio y volver', 'Entrenar: la rutina del día', 'Estirar: espalda, bíceps, antebrazo y dorsal']);
@@ -109,9 +109,9 @@ describe('ola 19 · la sesión: calentamiento, RIR y el día', () => {
     expect(day('2026-11-20').blocks.find((b) => b.key === 'entreno')!.tasks[2].t).toBe('Estirar: cuádriceps, isquiotibiales, glúteos, aductores y gemelos');
   });
 
-  it('el entreno (v13) son 3 h de 18:00 a 21:00: ir al gimnasio y volver, la rutina del día y el estiramiento', () => {
+  it('el entreno (v14, Rutina 5 am) son 3 h de 17:30 a 20:30: ir al gimnasio y volver, la rutina del día y el estiramiento', () => {
     const e = day(D).blocks.find((b) => b.key === 'entreno')!;
-    expect(e.start).toBe('18:00');
+    expect(e.start).toBe('17:30');
     expect(e.min).toBe(180);
     expect(e.tasks.map((x) => x.t)).toEqual(['Ir al gimnasio y volver', 'Entrenar: la rutina del día', 'Estirar: espalda, bíceps, antebrazo y dorsal']);
   });

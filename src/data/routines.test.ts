@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import raw from '../../data/routines.json';
 import { blockDone, mejoraDia, valorMeta } from './mejora';
-import { DAY_ROUTINES, DAY_TYPES, ROUTINES_FILE, ajustarDia, dateKeyIn, dayTypeOf, metasOf, planRoutine, routineErrors, routineFor, validateRoutines, wakeRange } from './routines';
+import { DAY_ROUTINES, DAY_TYPES, ROUTINES_FILE, ajustarDia, dateKeyIn, dayTypeOf, metasOf, planRoutine, presetDe, presetInfo, routineErrors, routineFor, validateRoutines, wakeRange } from './routines';
 import { buildBlocks, planDay } from './schedule';
 import { toMin } from './time';
 
@@ -58,6 +58,36 @@ describe('qué rutina toca', () => {
     expect(routineFor(VIERNES, { diaLibre: 5 })).toBe('libre');
     expect(routineFor(VIERNES, { rutina: 'con-trabajo' })).toBe('con-trabajo');
     expect(routineFor(SABADO, { rutina: 'con-trabajo' })).toBe('con-trabajo-finde');
+  });
+
+  it('v14: con la semana de proyecto o la de ventana, la rutina sale del preset (sin elegir, el de las 5 am); el domingo tiene la suya', () => {
+    // Semana del 14 al 20 dic 2026: lunes, sábado y domingo.
+    const [LUN, SAB, DOM] = ['2026-12-14', '2026-12-19', '2026-12-20'];
+    expect([LUN, SAB, DOM].map((d) => routineFor(d, { plantilla: 'proyecto' }))).toEqual(['r5-proyecto', 'r5-proyecto-finde', 'r5-proyecto-domingo']);
+    expect([LUN, SAB, DOM].map((d) => routineFor(d, { plantilla: 'ventana' }))).toEqual(['r5-ventana', 'r5-ventana-finde', 'r5-ventana-domingo']);
+    for (const n of ['6', '7', '8'] as const) {
+      expect([LUN, SAB, DOM].map((d) => routineFor(d, { plantilla: 'proyecto', preset: n }))).toEqual([`r${n}-proyecto`, `r${n}-proyecto-finde`, `r${n}-proyecto-domingo`]);
+      expect(routineFor(LUN, { plantilla: 'ventana', preset: n })).toBe(`r${n}-ventana`);
+    }
+    // Cada una de las cuatro rutinas arranca a su hora y no tiene bloque de despertar.
+    for (const n of ['5', '6', '7', '8'] as const) {
+      const bl = ROUTINES_FILE.dayRoutines[`r${n}-proyecto`].blocks;
+      expect(bl[0].start).toBe(`0${n}:00`);
+      expect(bl.some((b) => b.id === 'rutina')).toBe(false);
+    }
+  });
+
+  it('v14: la rutina por defecto de un día es la que elegiste para ese día, si no la última, si no la de las 5 am; cada una dice cuándo dormir', () => {
+    expect(presetDe(null, '2026-12-14')).toBe('5');
+    expect(presetDe({ rutinaPreset: { ultimo: '7' } }, '2026-12-14')).toBe('7');
+    expect(presetDe({ rutinaPreset: { ultimo: '7', porFecha: { '2026-12-14': '8' } } }, '2026-12-14')).toBe('8');
+    expect(presetDe({ rutinaPreset: { ultimo: '7', porFecha: { '2026-12-14': '8' } } }, '2026-12-15')).toBe('7');
+    expect(['5', '6', '7', '8'].map((n) => presetInfo(n as '5'))).toEqual([
+      { id: '5', nombre: 'Rutina 5 am', wake: '05:00', dormir: '21:30', recuperacion: false },
+      { id: '6', nombre: 'Rutina 6 am', wake: '06:00', dormir: '22:30', recuperacion: false },
+      { id: '7', nombre: 'Rutina 7 am', wake: '07:00', dormir: '23:30', recuperacion: false },
+      { id: '8', nombre: 'Rutina 8 am', wake: '08:00', dormir: '00:30', recuperacion: true },
+    ]);
   });
 
   it('con la fecha inyectada, el día se cuenta en la hora de Buenos Aires', () => {
@@ -178,9 +208,11 @@ describe('ola 17: rutina de las 08:00 y dormir a las 22:00', () => {
     expect(p[0].start).toBe('04:00');
   });
 
-  it('las rutinas v3 duermen a las 21:00 y las de siempre, a las 22:00', () => {
+  it('las rutinas v3 duermen a las 21:00, las de siempre a las 22:00 y las cuatro por defecto de v14 (5, 6, 7 y 8 am) a las 21:30, 22:30, 23:30 y 00:30', () => {
     const V3 = ['busqueda-intensiva', 'busqueda-intensiva-finde', 'busqueda-intensiva-domingo', 'con-trabajo', 'con-trabajo-finde'];
-    for (const t of DAY_TYPES) expect([t, ROUTINES_FILE.dayRoutines[t].blocks.find((x) => x.id === 'sueno')?.start]).toEqual([t, V3.includes(t) ? '21:00' : '22:00']);
+    const DORMIR: Record<string, string> = { '5': '21:30', '6': '22:30', '7': '23:30', '8': '00:30' };
+    const dormir = (t: string) => { const p = /^r([5-8])-/.exec(t); return p ? DORMIR[p[1]] : V3.includes(t) ? '21:00' : '22:00'; };
+    for (const t of DAY_TYPES) expect([t, ROUTINES_FILE.dayRoutines[t].blocks.find((x) => x.id === 'sueno')?.start]).toEqual([t, dormir(t)]);
     expect(ROUTINES_FILE.tarde.blocks.find((x) => x.id === 'sueno')!.start).toBe('21:00');
   });
 

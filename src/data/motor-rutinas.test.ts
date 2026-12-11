@@ -83,13 +83,20 @@ describe('ola 34 · motor de rutinas', () => {
     expect(rutinaParaFecha('2026-12-11', as, [r('semana')])?.id).toBe('semana');
   });
 
-  it('plantillas: primero las del plan (v12.1 y las dos semanas de v13, de proyecto y de ventana), después las archivadas', () => {
+  it('plantillas: primero las cuatro rutinas por defecto de v14 (5, 6, 7 y 8 am, de proyecto y de ventana), después las del plan v12.1 y las archivadas (las dos semanas de v13 incluidas)', () => {
+    // v14: Rutina 5 am, 6 am, 7 am y 8 am; cada una con la semana de proyecto y la de ventana (lunes a viernes, sábado y domingo).
+    const presets = ['5', '6', '7', '8'].flatMap((n) => ['proyecto', 'ventana'].flatMap((t) => ['', '-finde', '-domingo'].map((v) => `plantilla:r${n}-${t}${v}`)));
+    expect(presets).toHaveLength(24);
+    expect(PLANTILLAS.filter((p) => p.grupo === 'preset').map((p) => p.id)).toEqual(presets);
     expect(PLANTILLAS.filter((p) => p.grupo === 'v12').map((p) => p.id)).toEqual([
       'plantilla:busqueda-intensiva', 'plantilla:busqueda-intensiva-finde', 'plantilla:busqueda-intensiva-domingo',
+    ]);
+    expect(PLANTILLAS.filter((p) => p.grupo === 'archivada').map((p) => p.id)).toEqual(expect.arrayContaining([
       'plantilla:semana-proyecto', 'plantilla:semana-proyecto-finde', 'plantilla:semana-proyecto-domingo',
       'plantilla:semana-ventana', 'plantilla:semana-ventana-finde', 'plantilla:semana-ventana-domingo',
-    ]);
-    expect(PLANTILLAS.filter((p) => p.grupo === 'archivada').map((p) => p.id)).toEqual(expect.arrayContaining(['plantilla:weekday', 'plantilla:con-trabajo', 'plantilla:libre', 'plantilla:tarde']));
-    expect(PLANTILLAS[0].grupo).toBe('v12');
+      'plantilla:weekday', 'plantilla:con-trabajo', 'plantilla:libre', 'plantilla:tarde',
+    ]));
+    expect(PLANTILLAS[0]).toMatchObject({ id: 'plantilla:r5-proyecto', nombre: 'Rutina 5 am · lunes a viernes · semana de proyecto', grupo: 'preset' });
+    expect(PLANTILLAS.map((p) => p.grupo)).toEqual([...PLANTILLAS.map((p) => p.grupo)].sort((x, y) => ['preset', 'v12', 'archivada'].indexOf(x) - ['preset', 'v12', 'archivada'].indexOf(y)));
   });
 });

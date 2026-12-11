@@ -78,10 +78,10 @@ describe('data/idiomas.json · el roadmap maestro v3', () => {
 
 describe('integración con el plan T+18', () => {
   it('la rama de idiomas del plan lee las fases del año de inglés (sin "modo entrevista" ni "45 min por día")', () => {
-    // v13: el calendario por semanas termina en T+18 = fin del año 1 (29 nov 2027, semana 55): entra el año de inglés completo, con la consolidación
-    // recortada hasta la semana 55, y el segundo año (Made Simple) queda fuera.
+    // v14: el calendario por semanas termina en T+18 = fin del año 1 (12 dic 2027, semana 56): entra el año de inglés completo, con la consolidación
+    // recortada hasta la semana 56, y el segundo año (Made Simple) queda fuera.
     expect(PLAN.ingles.fases.map((f) => f.id)).toEqual(['a1-mwm', 'a1-pronunciacion', 'a1-gramatica', 'a1-cambridge', 'a1-examen', 'a1-consolidacion']);
-    expect(PLAN.ingles.fases[5].hasta).toBe(55);
+    expect(PLAN.ingles.fases[5].hasta).toBe(56);
     expect(PLAN.ingles.fases[6]).toBeUndefined();
     expect(JSON.stringify(PLAN.ingles.fases)).not.toMatch(/entrevista|45 min/i);
     expect(PLAN.metasBimestre.ingles[0]).toBe('Measure What Matters y Pronunciación');
@@ -95,9 +95,9 @@ describe('integración con el plan T+18', () => {
     register('Toti', 'Abi', T0);
     startDay('completo', '04:00', '2026-11-17');
     const b = getState().days['2026-11-17'].blocks.find((x) => x.key === 'ingles')!;
-    // v13: 21:35 a 21:50, dentro del cierre de 21:00 a 22:00.
+    // v14: 21:05 a 21:20, dentro del cierre de 20:30 a 21:30 de la Rutina 5 am.
     expect(tituloDeBloque(b, '2026-11-17')).toBe('2-min English + learning.md');
-    expect(b).toMatchObject({ start: '21:35', min: 15 });
+    expect(b).toMatchObject({ start: '21:05', min: 15 });
     expect(getState().days['2026-11-17'].blocks.find((x) => x.key === 'ingles-hablado')).toBeUndefined();
     expect(b.tasks.map((t) => t.t)).toEqual(['Explicar en inglés en 2 minutos lo que hiciste', 'Anotar en learning.md']);
     // La fase del roadmap sigue disponible en Estudio · Idiomas.

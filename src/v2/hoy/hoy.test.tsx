@@ -11,11 +11,11 @@ import { PANTALLAS_V2 } from '../registro';
 import { ahoraDe, colorV2, destinoDe, etiquetaLinda, filasLinea, momento, nombreHabito, resumenDia, sinPuntoSuelto, textoPasos } from './datos';
 import HoyV2 from './HoyV2';
 
-const HOY = '2026-11-30'; // lunes, día 2 del plan v13 (semana de proyecto: PetrIA)
+const HOY = '2026-12-21'; // lunes, día 10 del plan v14 (semana de proyecto: PetrIA v2.0; vencen los lotes 2.4 y 3.3), con la rutina de las 5 am (el preset por defecto)
 const dia = () => getState().days[HOY];
 const bloque = (k: string) => dia().blocks.find((b) => b.key === k)!;
 const a = (hhmm: string) => toMin(hhmm);
-/** El título de la meta de trabajo en v13 (el " ·" lleva un espacio duro delante, por eso el \s). */
+/** El título de la meta de trabajo en v14 (el " ·" lleva un espacio duro delante, por eso el \s). */
 const TSOFT = /^Tsoft\s· pomodoro 1 h 40 \/ 20$/;
 
 function reloj(hhmm: string) {
@@ -31,14 +31,14 @@ function hoy(hhmm = '09:30') {
   return { ...r, otra: () => r.rerender(<Pantalla />) };
 }
 
-beforeEach(() => { localStorage.clear(); resetState(); register('Toti', 'Abi', HOY); startDay('completo', '04:00', HOY); location.hash = ''; });
+beforeEach(() => { localStorage.clear(); resetState(); register('Toti', 'Abi', HOY); startDay('completo', '05:00', HOY); location.hash = ''; });
 afterEach(() => { act(() => limpiarCapas()); vi.useRealTimers(); });
 
 describe('Hoy 2.0 · lo que decide la pantalla', () => {
   it('el héroe: lo de ahora si no está hecho; si no, lo próximo sin hacer; sin nada por delante, el cierre', () => {
     const d = dia();
     expect(ahoraDe(d, a('06:00'))).toMatchObject({ tipo: 'ahora', bloque: { key: 'prog' }, minutos: 150, despues: { key: 'abi' } });
-    expect(ahoraDe(d, a('06:00'))).toHaveProperty('avance', 30 / 180);
+    expect(ahoraDe(d, a('06:00'))).toHaveProperty('avance', 60 / 210);
     const hecho = { ...d, blocks: d.blocks.map((b) => (b.key === 'prog' ? { ...b, tasks: b.tasks.map((t) => ({ ...t, done: true })) } : b)) };
     expect(ahoraDe(hecho, a('06:00'))).toMatchObject({ tipo: 'proximo', bloque: { key: 'abi' }, minutos: 150 });
     const todo = { ...d, blocks: d.blocks.map((b) => ({ ...b, tasks: b.tasks.map((t) => ({ ...t, done: true })) })) };
@@ -49,21 +49,21 @@ describe('Hoy 2.0 · lo que decide la pantalla', () => {
   it('las salteadas no cuentan para "ahora" ni para el resumen', () => {
     act(() => saltear(HOY, 'prog', true));
     expect(ahoraDe(dia(), a('06:00'))).toMatchObject({ tipo: 'proximo', bloque: { key: 'abi' } });
-    expect(resumenDia(dia())).toMatchObject({ metas: 12, hechas: 0, pasos: 26 });
+    expect(resumenDia(dia())).toMatchObject({ metas: 11, hechas: 0, pasos: 26 });
   });
 
   it('la línea: una fila por meta con su estado, y la marca de "ahora" solo si la hora cae en un hueco', () => {
     const conAhora = filasLinea(dia(), a('09:30'));
     expect(conAhora.filter((f) => f.tipo === 'ahora')).toHaveLength(0);
-    expect(conAhora.map((f) => (f.tipo === 'bloque' ? f.estado : 'marca')).slice(0, 4)).toEqual(['pasada', 'pasada', 'ahora', 'futura']);
+    expect(conAhora.map((f) => (f.tipo === 'bloque' ? f.estado : 'marca')).slice(0, 3)).toEqual(['pasada', 'ahora', 'futura']);
     act(() => saltear(HOY, 'abi', true));
     const hueco = filasLinea(dia(), a('09:30'));
-    expect(hueco.map((f) => (f.tipo === 'bloque' ? f.estado : `marca ${f.hora}`)).slice(2, 5)).toEqual(['salteada', 'marca 09:30', 'futura']);
+    expect(hueco.map((f) => (f.tipo === 'bloque' ? f.estado : `marca ${f.hora}`)).slice(1, 4)).toEqual(['salteada', 'marca 09:30', 'futura']);
   });
 
-  it('el foco: rutina y dormir no lo abren; estudio va a su sesión; entreno, a Entreno', () => {
+  it('el foco: dormir no lo abre; estudio va a su sesión; entreno, a Entreno', () => {
     const ctx = { focus: null, study: getState().study, train: getState().train };
-    expect(destinoDe(bloque('rutina'), dia(), ctx)).toBeNull();
+    expect(destinoDe(bloque('sueno'), dia(), ctx)).toBeNull(); // v14: ya no hay bloque de rutina al despertar
     expect(destinoDe(bloque('trabajo'), dia(), ctx)).toEqual({ ruta: 'elegir/trabajo', etiqueta: 'Entrar en foco' });
     expect(destinoDe(bloque('entreno'), dia(), ctx)).toEqual({ ruta: 'entreno', etiqueta: 'Ir a entrenar' });
     expect(destinoDe(bloque('trabajo'), dia(), { ...ctx, focus: { date: HOY, key: 'trabajo' } as never })).toEqual({ ruta: 'foco', etiqueta: 'Volver al foco' });
@@ -90,25 +90,25 @@ describe('Hoy 2.0 · la pantalla', () => {
   it('responde las tres preguntas arriba: dónde estoy, cómo voy y qué hago ahora', () => {
     hoy('09:30');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Hoy');
-    expect(screen.getByText('Lunes 30 nov · día 1')).toBeInTheDocument();
+    expect(screen.getByText('Lunes 21 dic · día 1')).toBeInTheDocument();
     const heroe = screen.getByRole('region', { name: 'Ahora' });
     expect(within(heroe).getByText('Ahora · 08:30–10:00')).toBeInTheDocument();
     expect(within(heroe).getByText('Abi + correr')).toBeInTheDocument();
     expect(within(heroe).getByRole('img', { name: 'Tiempo de Abi + correr: 67 %' })).toHaveTextContent('30 min');
     expect(within(heroe).getByRole('button', { name: /Tsoft/ })).toHaveTextContent('Después');
     const dia0 = screen.getByRole('region', { name: 'Tu día' });
-    expect(within(dia0).getByText('0 de 13')).toBeInTheDocument();
+    expect(within(dia0).getByText('0 de 12')).toBeInTheDocument();
     expect(within(dia0).getByText('Metas')).toBeInTheDocument();
     expect(contarPalabras(screen.getByRole('heading', { level: 1 }).textContent!.trim())).toBeLessThanOrEqual(PRESUPUESTO.titulo);
   });
 
-  it('la línea del día: las 13 metas como filas (con el bloque de fondo de 2 h del día) que se leen enteras, con la hora, el estado y los pasos con su rótulo', () => {
+  it('la línea del día: las 12 metas como filas (con el bloque de fondo de 2 h del día) que se leen enteras, con la hora, el estado y los pasos con su rótulo', () => {
     hoy('09:30');
     const linea = within(screen.getByRole('region', { name: 'El día' }));
-    expect(linea.getAllByRole('listitem')).toHaveLength(13);
+    expect(linea.getAllByRole('listitem')).toHaveLength(12);
     expect(linea.getByRole('button', { name: /^08:30, Abi \+ correr\. 1 h 30 \(ahora, 3 pasos\)$/ })).toBeInTheDocument();
-    expect(linea.getByRole('button', { name: /^05:00, .*\. 30 min \(sin hacer, 2 pasos\)$/ })).toBeInTheDocument();
-    expect(linea.getByRole('button', { name: /^15:00, Secundaria\s· JulIA v1\.0\. 2 h \(2 pasos\)$/ })).toBeInTheDocument();
+    expect(linea.getByRole('button', { name: /^05:00, Programación\s· PetrIA\. 3 h 30 \(sin hacer, 1 paso\)$/ })).toBeInTheDocument();
+    expect(linea.getByRole('button', { name: /^14:30, Secundaria\s· JulIA v2\.0\. 2 h \(2 pasos\)$/ })).toBeInTheDocument();
   });
 
   it('tildar los pasos en el héroe cumple la meta, avisa cuánto suma y el héroe pasa a lo próximo', () => {
@@ -116,9 +116,9 @@ describe('Hoy 2.0 · la pantalla', () => {
     const heroe = () => screen.getByRole('region', { name: /Ahora|Lo próximo/ });
     for (const c of within(heroe()).getAllByRole('checkbox')) { fireEvent.click(c); otra(); }
     expect(bloque('abi').tasks.every((t) => t.done)).toBe(true);
-    expect(screen.getAllByRole('status').map((x) => x.textContent).join(' ')).toMatch(/Meta 3 cumplida · \+0,077 %/);
+    expect(screen.getAllByRole('status').map((x) => x.textContent).join(' ')).toMatch(/Meta 2 cumplida · \+0,083 %/);
     expect(within(heroe()).getByText('Lo próximo · 10:00')).toBeInTheDocument();
-    expect(within(screen.getByRole('region', { name: 'Tu día' })).getByText('1 de 13')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Tu día' })).getByText('1 de 12')).toBeInTheDocument();
   });
 
   it('el botón del héroe lleva al foco de esa meta', () => {
@@ -157,7 +157,7 @@ describe('Hoy 2.0 · la pantalla', () => {
     fireEvent.click(within(vista).getByRole('button', { name: 'Dar por hecho' }));
     otra();
     expect(bloque('trabajo').hecho).toMatchObject({ nota: 'La reunión no se dio' });
-    expect(screen.getAllByRole('status').map((x) => x.textContent).join(' ')).toMatch(/Meta 4 cumplida/);
+    expect(screen.getAllByRole('status').map((x) => x.textContent).join(' ')).toMatch(/Meta 3 cumplida/);
     fireEvent.click(screen.getByRole('button', { name: /^10:00, Tsoft\s· pomodoro 1 h 40 \/ 20\. 2 h\s· dada por hecha$/ }));
     fireEvent.click(within(screen.getByRole('dialog', { name: TSOFT })).getByRole('button', { name: 'Deshacer' }));
     expect(bloque('trabajo').hecho).toBeUndefined();
@@ -165,10 +165,10 @@ describe('Hoy 2.0 · la pantalla', () => {
 
   it('cambiar el horario: si lo que sigue pasa de la hora de dormir lo dice, y acortando se guarda', () => {
     const { otra } = hoy('09:30');
-    fireEvent.click(screen.getByRole('button', { name: /^17:00, Búsqueda laboral/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^16:30, Búsqueda laboral/ }));
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Cambiar horario/ }));
     const vista = () => screen.getByRole('dialog', { name: 'Cambiar horario' });
-    expect(within(vista()).getByRole('textbox', { name: 'Empieza: hora' })).toHaveValue('17');
+    expect(within(vista()).getByRole('textbox', { name: 'Empieza: hora' })).toHaveValue('16');
     fireEvent.click(within(vista()).getByRole('button', { name: 'Sumar 5' }));
     fireEvent.click(within(vista()).getByRole('button', { name: 'Guardar' }));
     expect(within(vista()).getByRole('alert')).toHaveTextContent(/pasan de dormir/);
@@ -177,7 +177,7 @@ describe('Hoy 2.0 · la pantalla', () => {
     fireEvent.click(within(vista()).getByRole('button', { name: 'Guardar' }));
     otra();
     expect(bloque('busqueda').min).toBe(65);
-    expect(bloque('sueno').start).toBe('22:00');
+    expect(bloque('sueno').start).toBe('21:30');
     expect(screen.getByRole('dialog', { name: /Búsqueda laboral/ })).toBeInTheDocument();
   });
 
@@ -187,7 +187,7 @@ describe('Hoy 2.0 · la pantalla', () => {
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Saltear hoy/ }));
     otra();
     expect(bloque('trabajo').salteado).toBe(true);
-    expect(within(screen.getByRole('region', { name: 'Tu día' })).getByText('0 de 12')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Tu día' })).getByText('0 de 11')).toBeInTheDocument();
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Volver a hoy' }));
     expect(bloque('trabajo').salteado).toBeFalsy();
   });
@@ -205,14 +205,14 @@ describe('Hoy 2.0 · la pantalla', () => {
     otra();
     fireEvent.click(within(screen.getByRole('dialog', { name: 'Meta para hoy' })).getByRole('button', { name: 'Sumar a hoy' }));
     expect(dia().blocks.filter((b) => b.propia).map((b) => b.title)).toEqual(['Reunión con el cliente']);
-    expect(dia().blocks).toHaveLength(14);
+    expect(dia().blocks).toHaveLength(13);
   });
 
   it('el plan en pocas filas (con la plantilla de la semana) y los avisos juntos en la campana', () => {
     hoy('09:30');
     const plan = within(screen.getByRole('region', { name: 'Plan' }));
-    expect(plan.getByText('Semana de proyecto')).toBeInTheDocument(); // v13: la fila de la plantilla de la semana (PetrIA es un proyecto)
-    expect(plan.getByRole('link', { name: /Fase 1 › PetrIA › v1\.1/ })).toHaveAttribute('href', expect.stringContaining('#/metas/periodos/'));
+    expect(plan.getByText('Semana de proyecto')).toBeInTheDocument(); // v14: la fila de la plantilla de la semana (PetrIA es un proyecto)
+    expect(plan.getByRole('link', { name: /Fase 1 › PetrIA › v2\.0/ })).toHaveAttribute('href', expect.stringContaining('#/metas/periodos/'));
     expect(plan.getByRole('button', { name: /Vencen hoy/ })).toBeInTheDocument();
     expect(plan.getByRole('link', { name: /Próximo límite/ })).toHaveTextContent(/día/);
     fireEvent.click(screen.getByRole('button', { name: /^Avisos: \d+$/ }));
@@ -225,7 +225,7 @@ describe('Hoy 2.0 · la pantalla', () => {
     const { otra } = hoy('09:30');
     const habitos = () => within(screen.getByRole('region', { name: 'Hábitos' }));
     expect(habitos().getAllByRole('listitem')).toHaveLength(5);
-    expect(habitos().getByText('Hoy · 21:00 · Racha: 0')).toBeInTheDocument();
+    expect(habitos().getByText('Hoy · 20:30 · Racha: 0')).toBeInTheDocument();
     expect(habitos().queryByRole('button', { name: 'Marcar hecho: LinkedIn post' })).toBeNull(); // hoy no toca
     fireEvent.click(habitos().getByRole('button', { name: 'Marcar hecho: Trazo recall' }));
     otra();

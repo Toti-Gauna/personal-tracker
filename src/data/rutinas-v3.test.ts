@@ -44,18 +44,18 @@ describe('ola 27 · rutinas v3', () => {
   });
 
   it('el domingo (v14, Rutina 5 am) tiene la revisión semanal de 20:30 a 21:00 y el sábado de 16:30 a 20:30 es de amigos y familia; con trabajo, el cierre suma la revisión y la mini-tesis', () => {
-    startDay('completo', '04:00', '2026-11-22');
-    const dom = getState().days['2026-11-22'].blocks;
+    startDay('completo', '05:00', '2026-12-13');
+    const dom = getState().days['2026-12-13'].blocks;
     expect(dom.find((b) => b.key === 'revision')).toMatchObject({ start: '20:30', min: 30, rama: 'main' });
     expect(dom.find((b) => b.key === 'cierre')!.tasks.map((t) => t.t)).not.toContain('Revisión semanal (30 min)');
-    startDay('completo', '04:00', '2026-11-21');
-    expect(getState().days['2026-11-21'].blocks.find((b) => b.key === 'cierre')).toMatchObject({ start: '16:30', min: 240, rama: 'main', title: 'Amigos y familia' });
+    startDay('completo', '05:00', '2026-12-12');
+    expect(getState().days['2026-12-12'].blocks.find((b) => b.key === 'cierre')).toMatchObject({ start: '16:30', min: 240, rama: 'main', title: 'Amigos y familia' });
     // La rutina con trabajo (archivada) solo rige si cargás una fecha.
     setPlanSettings({ t2: '2027-01-04' });
-    startDay('completo', '04:00', '2027-01-10');
+    startDay('completo', '05:00', '2027-01-10');
     const c = getState().days['2027-01-10'].blocks.find((b) => b.key === 'cierre')!;
     expect(c.tasks.map((t) => t.t)).toEqual(expect.arrayContaining(['Revisión semanal (30 min)', 'Mini-tesis de una página']));
-    startDay('completo', '04:00', '2027-01-09');
+    startDay('completo', '05:00', '2027-01-09');
     expect(getState().days['2027-01-09'].blocks.find((b) => b.key === 'cierre')!.tasks.map((t) => t.t)).not.toContain('Revisión semanal (30 min)');
   });
 
