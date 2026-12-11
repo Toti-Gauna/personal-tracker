@@ -56,7 +56,7 @@ export const TABLA_VENTANA_5H: Record<PlantillaSemana, { lv: number; finde: numb
 };
 
 /** El peso que toca en una fecha según los puntos de control (recta entre un punto y el siguiente; el primero parte del peso inicial). */
-export function pesoObjetivo(fecha: string, hoyInicio = '2026-11-29'): number {
+export function pesoObjetivo(fecha: string, hoyInicio = '2026-12-12'): number {
   const ps: PuntoPeso[] = [{ fecha: hoyInicio, kg: V13.vida.peso.inicio }, ...V13.vida.peso.puntos];
   if (fecha <= ps[0].fecha) return ps[0].kg;
   for (let i = 1; i < ps.length; i++) {

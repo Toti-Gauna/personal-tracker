@@ -39,7 +39,7 @@ export const revisionDelDia = (fecha: string): Revision | undefined => REVISIONE
 export const proximaRevision = (hoy: string): Revision | undefined => REVISIONES.find((r) => r.fecha >= hoy);
 export const periodoDeRevision = (r: Revision): { desde: string; hasta: string } => {
   const i = REVISIONES.findIndex((x) => x.fecha === r.fecha);
-  return { desde: i > 0 ? addDays(REVISIONES[i - 1].fecha, 1) : '2026-11-29', hasta: r.fecha };
+  return { desde: i > 0 ? addDays(REVISIONES[i - 1].fecha, 1) : '2026-12-12', hasta: r.fecha };
 };
 
 /** ¿Es domingo? Día de pesada. */
