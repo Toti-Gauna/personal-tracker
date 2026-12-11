@@ -132,6 +132,8 @@ export interface Herramienta {
   ficha?: Record<string, string>;
   /** v12.4: de dónde sale (extraída de ahí); el ítem de origen de la versión es el que la necesita. */
   desde?: string;
+  /** v14: propuesta sin confirmar (rag-cite). */
+  aConfirmar?: boolean;
   versiones: VersionHerramienta[];
 }
 

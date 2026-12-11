@@ -500,7 +500,10 @@ describe('Rutinas del día', () => {
     expect(screen.getByRole('link', { name: 'Adaptar hoy' })).toHaveAttribute('href', '#/ajustes-rutinas/hoy');
     expect(screen.getByText('Rige la rutina del plan')).toBeInTheDocument();
     const p = PLANTILLAS[0];
-    fireEvent.click(boton(new RegExp(p.nombre.replace(/[+·]/g, '.'))));
+    // v14: las 24 rutinas por defecto se agrupan en cuatro filas (5, 6, 7 y 8 am); la fila de las 5 am abre sus seis rutinas.
+    expect(screen.queryByRole('button', { name: /^lunes a viernes/ })).toBeNull();
+    fireEvent.click(boton(/^Rutina 5 am/));
+    fireEvent.click(boton(new RegExp('^' + p.nombre.replace(/^Rutina \d am . /, '').replace(/[+·]/g, '.'))));
     expect(dialogo()).toHaveAccessibleName(p.nombre);
     fireEvent.click(within(dialogo()).getByRole('button', { name: 'Usar como base' }));
     const r = getState().plan.rutinasPropias![0];

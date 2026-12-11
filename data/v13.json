@@ -1,6 +1,6 @@
 {
  "version": 1,
- "plan": "v13",
+ "plan": "v14",
  "fuente": "docs/prompts/plan-v13.md",
  "plantillas": {
   "proyecto": {
@@ -51,7 +51,7 @@
    "martes",
    "jueves"
   ],
-  "shortsDesde": "2027-02-01",
+  "shortsDesde": "2027-03-13",
   "series": [
    "Build in public (JulIA, Hangar, HandyX)",
    "Dev técnico → dev para clientes",
@@ -72,23 +72,23 @@
    "inicio": 110,
    "puntos": [
     {
-     "fecha": "2027-02-28",
+     "fecha": "2027-03-13",
      "kg": 97
     },
     {
-     "fecha": "2027-05-31",
+     "fecha": "2027-06-13",
      "kg": 84
     },
     {
-     "fecha": "2027-06-30",
+     "fecha": "2027-07-13",
      "kg": 80
     }
    ],
    "kgPorSemana": 1
   },
   "economico": {
-   "primeraOferta": "2027-05-31",
-   "contratoFirmado": "2027-08-31",
+   "primeraOferta": "2027-06-13",
+   "contratoFirmado": "2027-09-13",
    "fondoDeEmergencia": "3 meses de gastos"
   },
   "personal": [
@@ -97,19 +97,19 @@
   ],
   "revisiones": [
    {
-    "fecha": "2027-02-28",
+    "fecha": "2027-03-13",
     "nombre": "Q1"
    },
    {
-    "fecha": "2027-05-31",
+    "fecha": "2027-06-13",
     "nombre": "Q2 · primera oferta"
    },
    {
-    "fecha": "2027-08-31",
+    "fecha": "2027-09-13",
     "nombre": "Q3 · contrato firmado"
    },
    {
-    "fecha": "2027-11-29",
+    "fecha": "2027-12-12",
     "nombre": "Q4 · fin del año 1"
    }
   ]
@@ -164,33 +164,33 @@
  "recordatorios": [
   {
    "id": "v13-peso-q1",
-   "fecha": "2027-02-28",
+   "fecha": "2027-03-13",
    "texto": "Weight checkpoint: 97 kg"
   },
   {
    "id": "v13-peso-q2",
-   "fecha": "2027-05-31",
+   "fecha": "2027-06-13",
    "texto": "Weight checkpoint: 84 kg"
   },
   {
    "id": "v13-peso-q3",
-   "fecha": "2027-06-30",
+   "fecha": "2027-07-13",
    "texto": "Weight checkpoint: 80 kg"
   },
   {
    "id": "v13-ventana-3s",
-   "fecha": "2027-01-13",
+   "fecha": "2027-01-27",
    "texto": "Three weeks of window template: how many net hours does each block really give? (decide 4.5 or 5 h/day)"
   },
   {
    "id": "v13-oferta-1",
-   "fecha": "2027-05-31",
-   "texto": "First-offer check: did you get an offer before 31 May?"
+   "fecha": "2027-06-13",
+   "texto": "First-offer check: did you get an offer before 13 Jun?"
   },
   {
    "id": "v13-oferta-2",
-   "fecha": "2027-08-31",
-   "texto": "Signed-offer check: signed contract of USD 3–5k before 31 Aug?"
+   "fecha": "2027-09-13",
+   "texto": "Signed-offer check: signed contract of USD 3–5k before 13 Sep?"
   }
  ]
 }

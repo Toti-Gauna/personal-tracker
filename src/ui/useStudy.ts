@@ -48,7 +48,7 @@ export function useStudyPlan(day: DayLog) {
         tramos, steps, total: sumMin(tramos), done: isDone, falta: sumMin(steps.filter((s) => !isDone(s))), pendientes: tramos.filter((t) => !doneRefs.has(t.ref) && !cardsDone.has(t.ref)),
       });
     }
-    const v12 = !!(day.dayType?.startsWith('busqueda-intensiva') || day.dayType?.startsWith('semana-'));
+    const v12 = !!(day.dayType?.startsWith('busqueda-intensiva') || day.dayType?.startsWith('semana-') || /^r[5-8]-/.test(day.dayType ?? ''));
     for (const a0 of activitiesFor(study, date)) {
       // v12.2: los papers solo el primer día de su bloque, en el Block 1.
       if (a0.id === PAPERS_ID && !papersDelDia(date).length) continue;

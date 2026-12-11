@@ -1,6 +1,6 @@
 {
  "version": 1,
- "plan": "v13",
+ "plan": "v14",
  "t0": "2026-11-16",
  "archivado": "data/archivo/roadmap-v7/ (roadmap v7, archived 20 Nov 2026)",
  "pausados": [
@@ -13,9 +13,9 @@
    "n": 1,
    "nombre": "Year 1",
    "perfil": "Senior ML + DevSecOps + Cloud",
-   "inicio": "2026-11-21",
-   "fin": "2027-11-29",
-   "semanasBase": 59,
+   "inicio": "2026-12-12",
+   "fin": "2027-12-12",
+   "semanasBase": 57,
    "semanasExtra": 0,
    "semanasPlataforma": 0,
    "semanasArquitectura": 0
@@ -26,8 +26,8 @@
    "id": "F1",
    "etapa": 1,
    "nombre": "AI Full-stack Engineer",
-   "inicio": "2026-11-21",
-   "fin": "2027-02-24",
+   "inicio": "2026-12-12",
+   "fin": "2027-03-08",
    "salida": [
     "PetrIA in production (4 versions)",
     "VitalIA in production (4 versions)",
@@ -53,8 +53,8 @@
    "id": "F2",
    "etapa": 1,
    "nombre": "ML Engineer",
-   "inicio": "2027-02-25",
-   "fin": "2027-07-01",
+   "inicio": "2027-03-09",
+   "fin": "2027-07-14",
    "salida": [
     "Base math done (W1 milestones)",
     "AWS MLA passed",
@@ -77,8 +77,8 @@
    "id": "F3",
    "etapa": 1,
    "nombre": "Systems / Realtime",
-   "inicio": "2027-07-02",
-   "fin": "2027-08-13",
+   "inicio": "2027-07-15",
+   "fin": "2027-08-26",
    "salida": [
     "Antena live",
     "Constelación 2.1 live",
@@ -97,8 +97,8 @@
    "id": "F4",
    "etapa": 1,
    "nombre": "DevSecOps / Platform",
-   "inicio": "2027-08-14",
-   "fin": "2027-09-23",
+   "inicio": "2027-08-27",
+   "fin": "2027-10-06",
    "salida": [
     "All 16 initial certs passed"
    ],
@@ -117,8 +117,8 @@
    "id": "F5",
    "etapa": 1,
    "nombre": "Math for ML + AI Security",
-   "inicio": "2027-09-24",
-   "fin": "2027-11-22",
+   "inicio": "2027-10-07",
+   "fin": "2027-12-05",
    "salida": [
     "W3 milestones done (incl. mini-GPT)",
     "AdversarIA live",
@@ -250,7 +250,7 @@
    "etapa": 1,
    "tipo": "proyecto",
    "nombre": "PetrIA",
-   "base": 5,
+   "base": 4,
    "extra": 0,
    "extraPlataforma": 0,
    "extraArquitectura": 0,
@@ -452,11 +452,11 @@
     }
    ],
    "fechas": {
-    "inicio": "2026-11-21",
-    "fin": "2026-12-22"
+    "inicio": "2026-12-12",
+    "fin": "2027-01-05"
    },
    "fase": "F1",
-   "horas": 193.5,
+   "horas": 138.5,
    "horasLim": 245,
    "rol": "Full-stack AI Engineer (energy)",
    "entrevista": "very high",
@@ -589,8 +589,8 @@
      "ola0": false,
      "nombre": "Well value & decline",
      "horas": 7,
-     "estimado": "2026-12-05",
-     "deadline": "2026-12-03",
+     "estimado": "2026-12-18",
+     "deadline": "2026-12-16",
      "modelo": "Opus high"
     },
     {
@@ -599,8 +599,8 @@
      "ola0": false,
      "nombre": "Daily-report reader",
      "horas": 7,
-     "estimado": "2026-12-05",
-     "deadline": "2026-12-05",
+     "estimado": "2026-12-18",
+     "deadline": "2026-12-18",
      "modelo": "Opus high"
     },
     {
@@ -609,8 +609,8 @@
      "ola0": false,
      "nombre": "Login & companies",
      "horas": 8,
-     "estimado": "2026-12-05",
-     "deadline": "2026-12-07",
+     "estimado": "2026-12-18",
+     "deadline": "2026-12-20",
      "modelo": "Opus xhigh"
     },
     {
@@ -619,8 +619,8 @@
      "ola0": false,
      "nombre": "Serious AI + feedback loop",
      "horas": 8.5,
-     "estimado": "2026-12-05",
-     "deadline": "2026-12-08",
+     "estimado": "2026-12-18",
+     "deadline": "2026-12-21",
      "modelo": "Opus high"
     },
     {
@@ -629,8 +629,8 @@
      "ola0": false,
      "nombre": "Quality",
      "horas": 6,
-     "estimado": "2026-12-05",
-     "deadline": "2026-12-09",
+     "estimado": "2026-12-18",
+     "deadline": "2026-12-22",
      "modelo": "Sonnet high"
     },
     {
@@ -639,8 +639,8 @@
      "ola0": false,
      "nombre": "Observability, evals in CI & security",
      "horas": 8,
-     "estimado": "2026-12-05",
-     "deadline": "2026-12-11",
+     "estimado": "2026-12-18",
+     "deadline": "2026-12-24",
      "modelo": "Opus high"
     },
     {
@@ -649,8 +649,8 @@
      "ola0": false,
      "nombre": "1.1 screens + release",
      "horas": 4,
-     "estimado": "2026-12-05",
-     "deadline": "2026-12-12",
+     "estimado": "2026-12-18",
+     "deadline": "2026-12-25",
      "modelo": "Fable high"
     },
     {
@@ -659,8 +659,8 @@
      "ola0": false,
      "nombre": "notification-service",
      "horas": 8,
-     "estimado": "2026-12-06",
-     "deadline": "2026-12-14",
+     "estimado": "2026-12-19",
+     "deadline": "2026-12-27",
      "modelo": "Opus high"
     },
     {
@@ -669,8 +669,8 @@
      "ola0": false,
      "nombre": "Real channels",
      "horas": 9,
-     "estimado": "2026-12-06",
-     "deadline": "2026-12-16",
+     "estimado": "2026-12-19",
+     "deadline": "2026-12-29",
      "modelo": "Opus high"
     },
     {
@@ -679,8 +679,8 @@
      "ola0": false,
      "nombre": "voice-gateway",
      "horas": 10,
-     "estimado": "2026-12-08",
-     "deadline": "2026-12-19",
+     "estimado": "2026-12-21",
+     "deadline": "2027-01-01",
      "modelo": "Opus xhigh"
     },
     {
@@ -689,8 +689,8 @@
      "ola0": false,
      "nombre": "Usage & quotas",
      "horas": 6,
-     "estimado": "2026-12-11",
-     "deadline": "2026-12-20",
+     "estimado": "2026-12-23",
+     "deadline": "2027-01-02",
      "modelo": "Sonnet high"
     },
     {
@@ -699,8 +699,8 @@
      "ola0": false,
      "nombre": "Design system + 2.0 release",
      "horas": 7,
-     "estimado": "2026-12-13",
-     "deadline": "2026-12-22",
+     "estimado": "2026-12-26",
+     "deadline": "2027-01-04",
      "modelo": "Fable high"
     },
     {
@@ -709,8 +709,8 @@
      "ola0": false,
      "nombre": "load-lab",
      "horas": 14,
-     "estimado": "2026-12-14",
-     "deadline": "2026-12-25",
+     "estimado": "2026-12-27",
+     "deadline": "2027-01-07",
      "modelo": "Opus high"
     },
     {
@@ -719,8 +719,8 @@
      "ola0": false,
      "nombre": "Operations",
      "horas": 12,
-     "estimado": "2026-12-17",
-     "deadline": "2026-12-28",
+     "estimado": "2026-12-30",
+     "deadline": "2027-01-10",
      "modelo": "Opus high"
     },
     {
@@ -729,8 +729,8 @@
      "ola0": false,
      "nombre": "Ingest on AWS",
      "horas": 10,
-     "estimado": "2026-12-18",
-     "deadline": "2026-12-30",
+     "estimado": "2026-12-31",
+     "deadline": "2027-01-12",
      "modelo": "Opus high"
     },
     {
@@ -739,8 +739,8 @@
      "ola0": false,
      "nombre": "Physical layer",
      "horas": 14,
-     "estimado": "2026-12-21",
-     "deadline": "2027-01-03",
+     "estimado": "2027-01-04",
+     "deadline": "2027-01-16",
      "modelo": "Fable high"
     },
     {
@@ -749,14 +749,14 @@
      "ola0": false,
      "nombre": "Scale report + 3.0 release",
      "horas": 8,
-     "estimado": "2026-12-22",
-     "deadline": "2027-01-05",
+     "estimado": "2027-01-05",
+     "deadline": "2027-01-18",
      "modelo": "Sonnet medium"
     }
    ],
    "restante": {
     "horas": 138.5,
-    "desde": "2026-11-29"
+    "desde": "2026-12-12"
    }
   },
   {
@@ -764,13 +764,13 @@
    "etapa": 1,
    "tipo": "cert",
    "nombre": "Cert window 1",
-   "base": 2,
+   "base": 1,
    "extra": 0,
    "extraPlataforma": 0,
    "extraArquitectura": 0,
    "fechas": {
-    "inicio": "2026-12-23",
-    "fin": "2027-01-03"
+    "inicio": "2027-01-06",
+    "fin": "2027-01-15"
    },
    "fase": "F1",
    "horas": 42,
@@ -786,22 +786,22 @@
      ],
      "plan": [
       {
-       "fecha": "2026-12-23",
+       "fecha": "2027-01-06",
        "texto": "Guide + domains"
       },
       {
-       "fecha": "2026-12-28",
+       "fecha": "2027-01-10",
        "texto": "Weak spots + mock"
       },
       {
-       "fecha": "2026-12-29",
+       "fecha": "2027-01-11",
        "texto": "Mock 2 (AM) + exam"
       }
      ],
-     "examen": "2026-12-29",
+     "examen": "2027-01-11",
      "listo": 85,
      "fallback": "Exam in the week of 8 Jan 2027",
-     "reserva": "2026-11-21",
+     "reserva": "2026-12-12",
      "renovacion": {
       "nota": "validity to verify"
      }
@@ -816,18 +816,18 @@
      ],
      "plan": [
       {
-       "fecha": "2026-12-29",
+       "fecha": "2027-01-11",
        "texto": "Path (PM)"
       },
       {
-       "fecha": "2027-01-03",
+       "fecha": "2027-01-15",
        "texto": "Mock + exam"
       }
      ],
-     "examen": "2027-01-03",
+     "examen": "2027-01-15",
      "listo": 85,
      "fallback": "Exam in the week of 8 Jan 2027",
-     "reserva": "2026-11-21",
+     "reserva": "2026-12-12",
      "renovacion": {
       "anos": 3,
       "nota": "usual validity (to verify)"
@@ -845,8 +845,8 @@
    "extraPlataforma": 0,
    "extraArquitectura": 0,
    "fechas": {
-    "inicio": "2027-01-04",
-    "fin": "2027-01-15"
+    "inicio": "2027-01-16",
+    "fin": "2027-01-27"
    },
    "fase": "F1",
    "horas": 54,
@@ -1018,8 +1018,8 @@
     }
    ],
    "fechas": {
-    "inicio": "2027-01-16",
-    "fin": "2027-02-01"
+    "inicio": "2027-01-28",
+    "fin": "2027-02-13"
    },
    "fase": "F1",
    "horas": 102,
@@ -1037,8 +1037,8 @@
    "extraPlataforma": 0,
    "extraArquitectura": 0,
    "fechas": {
-    "inicio": "2027-02-02",
-    "fin": "2027-02-12"
+    "inicio": "2027-02-14",
+    "fin": "2027-02-24"
    },
    "fase": "F1",
    "horas": 47,
@@ -1054,33 +1054,33 @@
      ],
      "plan": [
       {
-       "fecha": "2027-02-02",
+       "fecha": "2027-02-14",
        "texto": "Path"
       },
       {
-       "fecha": "2027-02-03",
+       "fecha": "2027-02-15",
        "texto": "Path"
       },
       {
-       "fecha": "2027-02-05",
+       "fecha": "2027-02-17",
        "texto": "Path"
       },
       {
-       "fecha": "2027-02-06",
+       "fecha": "2027-02-18",
        "texto": "Labs"
       },
       {
-       "fecha": "2027-02-08",
+       "fecha": "2027-02-20",
        "texto": "2 practice assessments"
       },
       {
-       "fecha": "2027-02-09",
+       "fecha": "2027-02-21",
        "texto": "Exam"
       }
      ],
-     "examen": "2027-02-09",
+     "examen": "2027-02-21",
      "listo": 85,
-     "reserva": "2026-12-26",
+     "reserva": "2027-01-28",
      "renovacion": {
       "anos": 1,
       "nota": "usual validity (to verify)"
@@ -1098,8 +1098,8 @@
    "extraPlataforma": 0,
    "extraArquitectura": 0,
    "fechas": {
-    "inicio": "2027-02-13",
-    "fin": "2027-02-24"
+    "inicio": "2027-02-25",
+    "fin": "2027-03-08"
    },
    "fase": "F1",
    "horas": 54,
@@ -1170,8 +1170,8 @@
     ]
    },
    "fechas": {
-    "inicio": "2027-02-25",
-    "fin": "2027-04-11"
+    "inicio": "2027-03-09",
+    "fin": "2027-04-23"
    },
    "fase": "F2",
    "horas": 206,
@@ -1181,8 +1181,8 @@
       1,
       10
      ],
-     "inicio": "2027-02-25",
-     "fin": "2027-03-06",
+     "inicio": "2027-03-09",
+     "fin": "2027-03-18",
      "tema": "Arithmetic",
      "hito": "50 mixed exercises, no errors",
      "capitulos": {
@@ -1197,8 +1197,8 @@
       11,
       23
      ],
-     "inicio": "2027-03-07",
-     "fin": "2027-03-19",
+     "inicio": "2027-03-19",
+     "fin": "2027-03-31",
      "tema": "Algebra (equations, systems, functions, exp & log)",
      "hito": "3×3 system and graphs by hand",
      "capitulos": {
@@ -1213,8 +1213,8 @@
       24,
       30
      ],
-     "inicio": "2027-03-20",
-     "fin": "2027-03-26",
+     "inicio": "2027-04-01",
+     "fin": "2027-04-07",
      "tema": "Trigonometry + base analytic geometry",
      "hito": "Line equation, sin/cos without calculator",
      "capitulosAConfirmar": true,
@@ -1225,8 +1225,8 @@
       31,
       46
      ],
-     "inicio": "2027-03-27",
-     "fin": "2027-04-11",
+     "inicio": "2027-04-08",
+     "fin": "2027-04-23",
      "tema": "Probability & statistics",
      "hito": "Regression by hand, explain a confidence interval",
      "capitulosAConfirmar": true,
@@ -1247,8 +1247,8 @@
    "extraPlataforma": 0,
    "extraArquitectura": 0,
    "fechas": {
-    "inicio": "2027-04-12",
-    "fin": "2027-04-30"
+    "inicio": "2027-04-24",
+    "fin": "2027-05-12"
    },
    "fase": "F2",
    "horas": 82,
@@ -1264,35 +1264,35 @@
      ],
      "plan": [
       {
-       "fecha": "2027-04-12",
+       "fecha": "2027-04-24",
        "texto": "Course"
       },
       {
-       "fecha": "2027-04-14",
+       "fecha": "2027-04-26",
        "texto": "Course"
       },
       {
-       "fecha": "2027-04-18",
+       "fecha": "2027-04-30",
        "texto": "Course"
       },
       {
-       "fecha": "2027-04-20",
+       "fecha": "2027-05-02",
        "texto": "SageMaker labs"
       },
       {
-       "fecha": "2027-04-22",
+       "fecha": "2027-05-04",
        "texto": "Mocks"
       },
       {
-       "fecha": "2027-04-24",
+       "fecha": "2027-05-06",
        "texto": "Mocks (3 in total)"
       },
       {
-       "fecha": "2027-04-28",
+       "fecha": "2027-05-10",
        "texto": "Exam"
       }
      ],
-     "examen": "2027-04-28",
+     "examen": "2027-05-10",
      "listo": 80,
      "costo": "US$ 150 según la mayoría de las fuentes; una dice 300",
      "costoVerificado": false,
@@ -1311,15 +1311,15 @@
      ],
      "plan": [
       {
-       "fecha": "2027-04-28",
+       "fecha": "2027-05-10",
        "texto": "Path (PM)"
       },
       {
-       "fecha": "2027-04-30",
+       "fecha": "2027-05-12",
        "texto": "Mock + exam"
       }
      ],
-     "examen": "2027-04-30",
+     "examen": "2027-05-12",
      "listo": 85,
      "renovacion": {
       "anos": 3,
@@ -1338,8 +1338,8 @@
    "extraPlataforma": 0,
    "extraArquitectura": 0,
    "fechas": {
-    "inicio": "2027-05-01",
-    "fin": "2027-05-12"
+    "inicio": "2027-05-13",
+    "fin": "2027-05-24"
    },
    "fase": "F2",
    "horas": 54,
@@ -1474,8 +1474,8 @@
     }
    ],
    "fechas": {
-    "inicio": "2027-05-13",
-    "fin": "2027-05-31"
+    "inicio": "2027-05-25",
+    "fin": "2027-06-13"
    },
    "fase": "F2",
    "horas": 115,
@@ -1493,8 +1493,8 @@
    "extraPlataforma": 0,
    "extraArquitectura": 0,
    "fechas": {
-    "inicio": "2027-06-01",
-    "fin": "2027-06-19"
+    "inicio": "2027-06-14",
+    "fin": "2027-07-02"
    },
    "fase": "F2",
    "horas": 82,
@@ -1509,39 +1509,39 @@
      ],
      "plan": [
       {
-       "fecha": "2027-06-01",
+       "fecha": "2027-06-14",
        "texto": "Course"
       },
       {
-       "fecha": "2027-06-03",
+       "fecha": "2027-06-16",
        "texto": "Course"
       },
       {
-       "fecha": "2027-06-07",
+       "fecha": "2027-06-20",
        "texto": "Course"
       },
       {
-       "fecha": "2027-06-09",
+       "fecha": "2027-06-22",
        "texto": "AWS Network Lab (mini-project)"
       },
       {
-       "fecha": "2027-06-11",
+       "fecha": "2027-06-24",
        "texto": "Mocks"
       },
       {
-       "fecha": "2027-06-13",
+       "fecha": "2027-06-26",
        "texto": "Mocks (3 in total)"
       },
       {
-       "fecha": "2027-06-17",
+       "fecha": "2027-06-30",
        "texto": "Exam"
       }
      ],
-     "examen": "2027-06-17",
+     "examen": "2027-06-30",
      "listo": 80,
      "miniProyecto": {
       "nombre": "AWS Network Lab",
-      "fecha": "2027-06-09",
+      "fecha": "2027-06-22",
       "texto": "Terraform VPC, 2 public + 2 private subnets in 2 AZs, internet gateway, NAT (create, test and destroy the same day: it costs money), security group vs NACL with one deliberately blocked connection test, VPC gateway endpoint to S3 + bucket policy restricted to that endpoint",
       "entregables": [
        "Repo",
@@ -1564,15 +1564,15 @@
      ],
      "plan": [
       {
-       "fecha": "2027-06-17",
+       "fecha": "2027-06-30",
        "texto": "PromQL and alerts (PM)"
       },
       {
-       "fecha": "2027-06-19",
+       "fecha": "2027-07-02",
        "texto": "Mock + exam"
       }
      ],
-     "examen": "2027-06-19",
+     "examen": "2027-07-02",
      "listo": 85,
      "renovacion": {
       "anos": 2,
@@ -1591,8 +1591,8 @@
    "extraPlataforma": 0,
    "extraArquitectura": 0,
    "fechas": {
-    "inicio": "2027-06-20",
-    "fin": "2027-07-01"
+    "inicio": "2027-07-03",
+    "fin": "2027-07-14"
    },
    "fase": "F2",
    "horas": 54,
@@ -1612,11 +1612,11 @@
     "examen": {
      "nombre": "Cambridge C1 Advanced",
      "semana": [
-      "2027-06-20",
-      "2027-07-01"
+      "2027-07-03",
+      "2027-07-14"
      ],
      "nota": "If the exam date is later, take it then without moving the plan",
-     "reserva": "2027-05-01"
+     "reserva": "2027-05-13"
     }
    }
   },
@@ -1695,8 +1695,8 @@
     }
    ],
    "fechas": {
-    "inicio": "2027-07-02",
-    "fin": "2027-07-28"
+    "inicio": "2027-07-15",
+    "fin": "2027-08-10"
    },
    "fase": "F3",
    "horas": 160,
@@ -1714,8 +1714,8 @@
    "extraPlataforma": 0,
    "extraArquitectura": 0,
    "fechas": {
-    "inicio": "2027-07-29",
-    "fin": "2027-08-04"
+    "inicio": "2027-08-11",
+    "fin": "2027-08-17"
    },
    "fase": "F3",
    "horas": 30,
@@ -1834,8 +1834,8 @@
     }
    ],
    "fechas": {
-    "inicio": "2027-08-05",
-    "fin": "2027-08-13"
+    "inicio": "2027-08-18",
+    "fin": "2027-08-26"
    },
    "fase": "F3",
    "horas": 50,
@@ -1976,8 +1976,8 @@
     }
    ],
    "fechas": {
-    "inicio": "2027-08-14",
-    "fin": "2027-09-04"
+    "inicio": "2027-08-27",
+    "fin": "2027-09-17"
    },
    "fase": "F4",
    "horas": 130,
@@ -1998,8 +1998,8 @@
    "extraPlataforma": 0,
    "extraArquitectura": 0,
    "fechas": {
-    "inicio": "2027-09-05",
-    "fin": "2027-09-23"
+    "inicio": "2027-09-18",
+    "fin": "2027-10-06"
    },
    "fase": "F4",
    "horas": 82,
@@ -2015,35 +2015,35 @@
      ],
      "plan": [
       {
-       "fecha": "2027-09-05",
+       "fecha": "2027-09-18",
        "texto": "Prep"
       },
       {
-       "fecha": "2027-09-07",
+       "fecha": "2027-09-20",
        "texto": "Prep"
       },
       {
-       "fecha": "2027-09-11",
+       "fecha": "2027-09-24",
        "texto": "Prep"
       },
       {
-       "fecha": "2027-09-13",
+       "fecha": "2027-09-26",
        "texto": "Bedrock labs"
       },
       {
-       "fecha": "2027-09-15",
+       "fecha": "2027-09-28",
        "texto": "Mocks"
       },
       {
-       "fecha": "2027-09-17",
+       "fecha": "2027-09-30",
        "texto": "Mocks"
       },
       {
-       "fecha": "2027-09-21",
+       "fecha": "2027-10-04",
        "texto": "Exam"
       }
      ],
-     "examen": "2027-09-21",
+     "examen": "2027-10-04",
      "listo": 80,
      "renovacion": {
       "anos": 3,
@@ -2059,15 +2059,15 @@
      ],
      "plan": [
       {
-       "fecha": "2027-09-21",
+       "fecha": "2027-10-04",
        "texto": "Guide (PM)"
       },
       {
-       "fecha": "2027-09-23",
+       "fecha": "2027-10-06",
        "texto": "Mock + exam"
       }
      ],
-     "examen": "2027-09-23",
+     "examen": "2027-10-06",
      "listo": 85,
      "renovacion": {
       "nota": "validity to verify"
@@ -2124,8 +2124,8 @@
     ]
    },
    "fechas": {
-    "inicio": "2027-09-24",
-    "fin": "2027-11-08"
+    "inicio": "2027-10-07",
+    "fin": "2027-11-21"
    },
    "fase": "F5",
    "horas": 205,
@@ -2145,8 +2145,8 @@
       1,
       12
      ],
-     "inicio": "2027-09-24",
-     "fin": "2027-10-05",
+     "inicio": "2027-10-07",
+     "fin": "2027-10-18",
      "tema": "Conamat Differential calculus",
      "hito": "Differentiate compositions, optimize by hand",
      "capitulosAConfirmar": true,
@@ -2157,8 +2157,8 @@
       13,
       21
      ],
-     "inicio": "2027-10-06",
-     "fin": "2027-10-14",
+     "inicio": "2027-10-19",
+     "fin": "2027-10-27",
      "tema": "Conamat Integral calculus",
      "hito": "Areas, integral as accumulation",
      "capitulosAConfirmar": true,
@@ -2169,8 +2169,8 @@
       22,
       30
      ],
-     "inicio": "2027-10-15",
-     "fin": "2027-10-23",
+     "inicio": "2027-10-28",
+     "fin": "2027-11-05",
      "tema": "MML ch. 2 (linear algebra)",
      "hito": "Invert matrices by hand",
      "horas": 41
@@ -2180,8 +2180,8 @@
       31,
       39
      ],
-     "inicio": "2027-10-24",
-     "fin": "2027-11-01",
+     "inicio": "2027-11-06",
+     "fin": "2027-11-14",
      "tema": "MML ch. 4 + ch. 10 (SVD, PCA)",
      "hito": "PCA by hand on 5 points",
      "horas": 41
@@ -2191,8 +2191,8 @@
       40,
       46
      ],
-     "inicio": "2027-11-02",
-     "fin": "2027-11-08",
+     "inicio": "2027-11-15",
+     "fin": "2027-11-21",
      "tema": "MML ch. 5 + ch. 7 (backprop, optimization)",
      "hito": "Backprop by hand for a 2-layer net",
      "horas": 31
@@ -2291,8 +2291,8 @@
     }
    ],
    "fechas": {
-    "inicio": "2027-11-09",
-    "fin": "2027-11-22"
+    "inicio": "2027-11-22",
+    "fin": "2027-12-05"
    },
    "fase": "F5",
    "horas": 85,
@@ -2320,8 +2320,8 @@
    "extraPlataforma": 0,
    "extraArquitectura": 0,
    "fechas": {
-    "inicio": "2027-11-23",
-    "fin": "2027-11-29"
+    "inicio": "2027-12-06",
+    "fin": "2027-12-12"
    },
    "fase": "F5",
    "que": "Seven days to absorb delays and run the external test of what was built (minimum 3 days)."
@@ -2424,15 +2424,7 @@
     "nombre": "New Year"
    }
   ],
-  "extras": [
-   {
-    "inicio": "2026-12-05",
-    "fin": "2026-12-11",
-    "horas": 1,
-    "bloque": "P1",
-    "nombre": "Alawys v0.1"
-   }
-  ]
+  "extras": []
  },
  "habitos": [
   {
@@ -2476,8 +2468,8 @@
  "recordatorios": [
   {
    "id": "reserva-claude-gh",
-   "texto": "Book Claude Architect + GitHub Foundations exams for 23 Dec–3 Jan (keep any booking you already made)",
-   "fecha": "2026-11-29",
+   "texto": "Book Claude Architect + GitHub Foundations exams for 6 Jan–15 Jan (keep any booking you already made)",
+   "fecha": "2026-12-12",
    "certs": [
     "claude-architect",
     "gh-foundations"
@@ -2486,8 +2478,8 @@
   },
   {
    "id": "reserva-ai103",
-   "texto": "Book the Azure AI-103 exam for 2–12 Feb",
-   "fecha": "2027-01-16",
+   "texto": "Book the Azure AI-103 exam for 14 Feb–24 Feb",
+   "fecha": "2027-01-28",
    "certs": [
     "ai-103"
    ],
@@ -2495,8 +2487,8 @@
   },
   {
    "id": "reserva-cw3",
-   "texto": "Book AWS MLA + GitHub Actions exams for 12–30 Apr",
-   "fecha": "2027-02-25",
+   "texto": "Book AWS MLA + GitHub Actions exams for 24 Apr–12 May",
+   "fecha": "2027-03-09",
    "certs": [
     "aws-mla",
     "gh-actions"
@@ -2505,8 +2497,8 @@
   },
   {
    "id": "reserva-cw4",
-   "texto": "Book AWS SAA + Prometheus exams for 1–19 Jun",
-   "fecha": "2027-05-13",
+   "texto": "Book AWS SAA + Prometheus exams for 14 Jun–2 Jul",
+   "fecha": "2027-05-25",
    "certs": [
     "aws-saa",
     "prometheus"
@@ -2515,14 +2507,14 @@
   },
   {
    "id": "reserva-cambridge",
-   "texto": "Book Cambridge C1 Advanced for the E#4 window (20 Jun–1 Jul)",
-   "fecha": "2027-05-01",
-   "regla": "seven weeks ahead (the slots fill up)"
+   "texto": "Book Cambridge C1 Advanced for the E#4 window (3 Jul–14 Jul)",
+   "fecha": "2027-05-13",
+   "regla": "the previous block starts (the slots fill up)"
   },
   {
    "id": "reserva-cw8",
-   "texto": "Book AWS GenAI Pro + Claude Developer exams for 5–23 Sep",
-   "fecha": "2027-08-14",
+   "texto": "Book AWS GenAI Pro + Claude Developer exams for 18 Sep–6 Oct",
+   "fecha": "2027-08-27",
    "certs": [
     "aws-genai-pro",
     "claude-dev"

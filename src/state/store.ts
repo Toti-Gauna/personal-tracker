@@ -1,7 +1,7 @@
 import { puertaBloqueando } from '../data/puertas';
 import { planPropio, setRutinasPropias } from '../data/rutinas-propias';
 import { rutinaParaFecha } from '../data/motor-rutinas';
-import { migrarPlanV12, migrarPlanV124, migrarStudyV12, migrarV13 } from './migrar-v12';
+import { migrarPlanV12, migrarPlanV124, migrarStudyV12, migrarV13, migrarV14 } from './migrar-v12';
 import { papersDelDia, temaDelPost, tesisDePaper } from '../data/papers';
 import { T0_PLAN } from '../data/plan';
 import { INICIO_TRABAJO_DIAS, plantillaDeTipo } from '../data/capacidad';
@@ -11,7 +11,7 @@ import { aplicarIntensiva } from '../data/busqueda';
 import { useSyncExternalStore } from 'react';
 import { DEFAULT_BLOCK_PRESETS, DEFAULT_PRESETS } from '../data/defaults';
 import { buildBlocks, newId, planDay } from '../data/schedule';
-import { isoDay, routineFor } from '../data/routines';
+import { isoDay, presetDe, routineFor } from '../data/routines';
 import { emptyPlan, DEFAULT_PLAN_SETTINGS, type PlanSettings, type PlanState } from '../data/plan-state';
 import { semanaDelPlan, tramoActivo, ventanaW } from '../data/plan';
 import { tareasDeBloque } from '../data/metas-bloque';
@@ -92,7 +92,8 @@ export function migrate(parsed: any): State {
   plan = migrarPlanV124(migrarPlanV12(plan), dateKey());
   // v13: el plan de un año (corrimientos limpios, peso objetivo 80 kg y la semana de entreno nueva), con respaldo para deshacerlo.
   const v13 = migrarV13(plan, train, dateKey());
-  plan = v13.plan;
+  // v14: arranque real el 12 dic 2026: el avance anterior sale de la cuenta (queda guardado y vuelve con "Deshacer").
+  plan = migrarV14(v13.plan, dateKey());
   const studyV12 = settings ? migrarStudyV12(study, dateKey()) : study;
   return { ...empty(), ...parsed, settings, study: studyV12, train: v13.train, ruta, plan, estudioRuta: { ...emptyEstudioRuta(), ...(parsed.estudioRuta ?? {}) }, idiomas: { enlaces: {}, ...(parsed.idiomas ?? {}) }, clipping: migrarClipping(parsed.clipping), profile: migrarPerfil({ seals: {}, seen: Object.keys(parsed.profile?.seals ?? {}), ...(parsed.profile ?? {}) }), goals: migrateGoals(goals ?? seedGoals(parsed.settings?.startDate ?? dateKey())) };
 }
@@ -270,7 +271,7 @@ export function startDay(routine: RoutineId, wake: string, date = dateKey()) {
     const t0 = s.settings?.startDate;
     // v13: la semana de proyecto o la de ventana, según lo que hace la principal ese día.
     const activo = tramoActivo(date, t0);
-    const dayType = esDiaLibre(date) ? 'libre' : routineFor(date, { ...cfg, inicioTrabajo: inicioTrabajo(s.settings), plantilla: plantillaDeTipo(activo.tipo) });
+    const dayType = esDiaLibre(date) ? 'libre' : routineFor(date, { ...cfg, inicioTrabajo: inicioTrabajo(s.settings), plantilla: plantillaDeTipo(activo.tipo), preset: presetDe(s.plan, date) });
     const puerta = puertaBloqueando(date, s.plan, t0) ?? undefined;
     const ventana = ventanaW(date, t0).ahora?.id ?? puerta;
     const entrevista = entrevistaCerca(s.plan, date);
@@ -317,7 +318,7 @@ export function startDay(routine: RoutineId, wake: string, date = dateKey()) {
       .map((b) => (b.key === 'cierre' && isoDay(date) === 7 && /^(busqueda-intensiva|con-trabajo)/.test(dayType) && dayType !== 'busqueda-intensiva-domingo' ? { ...b, tasks: [...b.tasks, ...['Revisión semanal (30 min)', 'Mini-tesis de una página'].map((t) => ({ id: newId(), t, done: false }))] } : b))
       // Ola 23: de lunes a viernes, el clipping trae las tareas del mes del roadmap; el finde, pipeline y prospección.
       .map((b) => (b.key === 'clipping' && isoDay(date) <= 5 && mesClipDe(date) >= 1 && mesClipDe(date) <= 12 ? { ...b, tasks: [...mesClipEn(date).tareas.map((t) => ({ id: newId(), t, done: false })), ...b.tasks.filter((x) => (carry.clipping ?? []).includes(x.t))] } : b));
-    const day: DayLog = { date, wake, routine, dayType, ...(ventana ? { ventana } : {}), blocks, notes: [], focus: [] };
+    const day: DayLog = { date, wake, routine, dayType, preset: presetDe(s.plan, date), ...(ventana ? { ventana } : {}), blocks, notes: [], focus: [] };
     return { ...s, days: { ...s.days, [date]: day }, carry: restCarry };
   });
 }

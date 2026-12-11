@@ -14,9 +14,14 @@ import type { Area, BlockKind, BlockTemplate, RamaOMain, RoutineId } from './typ
  * libre ("libre": solo repasos y un entrenamiento suave).
  */
 export type DayType = 'weekday' | 'weekend' | 'con-trabajo' | 'con-trabajo-finde' | 'libre' | 'busqueda-intensiva' | 'busqueda-intensiva-finde' | 'busqueda-intensiva-domingo'
-  | 'semana-proyecto' | 'semana-proyecto-finde' | 'semana-proyecto-domingo' | 'semana-ventana' | 'semana-ventana-finde' | 'semana-ventana-domingo';
+  | 'semana-proyecto' | 'semana-proyecto-finde' | 'semana-proyecto-domingo' | 'semana-ventana' | 'semana-ventana-finde' | 'semana-ventana-domingo'
+  | `r${PresetRutina}-${'proyecto' | 'ventana'}${'' | '-finde' | '-domingo'}`;
+/** v14 · las cuatro rutinas por defecto, por la hora a la que arrancás: "Rutina 5 am", "6 am", "7 am" y "8 am". */
+export type PresetRutina = '5' | '6' | '7' | '8';
+export const PRESETS_RUTINA: PresetRutina[] = ['5', '6', '7', '8'];
 export const DAY_TYPES: DayType[] = ['weekday', 'weekend', 'con-trabajo', 'con-trabajo-finde', 'libre', 'busqueda-intensiva', 'busqueda-intensiva-finde', 'busqueda-intensiva-domingo',
-  'semana-proyecto', 'semana-proyecto-finde', 'semana-proyecto-domingo', 'semana-ventana', 'semana-ventana-finde', 'semana-ventana-domingo'];
+  'semana-proyecto', 'semana-proyecto-finde', 'semana-proyecto-domingo', 'semana-ventana', 'semana-ventana-finde', 'semana-ventana-domingo',
+  ...PRESETS_RUTINA.flatMap((p) => (['proyecto', 'ventana'] as const).flatMap((t) => (['', '-finde', '-domingo'] as const).map((s) => `r${p}-${t}${s}` as DayType)))];
 /** v13 · las dos semanas del plan: la de proyecto (5,5 h de la principal por día) y la de ventana (cert, inglés, matemática o búsqueda de marca: 4,5 h). */
 export type PlantillaRutina = 'proyecto' | 'ventana';
 /** Modos que cambian las rutinas de toda la semana (Ola 8b: búsqueda intensiva). */
@@ -43,6 +48,8 @@ export interface RoutineBlock {
   tasks?: string[];
   /** Rama del plan T+18 ("main" = Trazo). Sin rama: fuera del plan (en gris). */
   rama?: RamaOMain;
+  /** v14: el bloque pasa la medianoche (la rutina de las 8 am: fondo de 23:00 a 00:00, cierre de 23:30 a 00:30). */
+  cruza?: boolean;
 }
 
 export interface DayRoutineDef {
@@ -59,6 +66,8 @@ export interface DayRoutineDef {
   soloDias?: number[];
   /** v13: esta rutina es la de una semana de proyecto o de una de ventana (lunes a viernes, sábado y domingo de cada una). */
   plantilla?: PlantillaRutina;
+  /** v14: de qué rutina por defecto es (5, 6, 7 u 8 am). Sin valor, es una de v13 o anterior. */
+  preset?: PresetRutina;
   /** Hora de levantarse propia (la búsqueda intensiva arranca a las 04:30). Sin valor, la del archivo. */
   wake?: Record<'completo' | 'corto', string>;
   blocks: RoutineBlock[];
@@ -134,7 +143,7 @@ function bloquesErrors(t: string, blocks: RoutineBlock[] | undefined): string[] 
       if (typeof b.focus !== 'boolean') err.push(`${at}: falta "focus"`);
       if (b.rama != null && b.rama !== 'main' && !esRama(b.rama)) err.push(`${at}: rama "${b.rama}" desconocida`);
       const ultimo = i === r.blocks.length - 1;
-      if (HHMM.test(b.start) && HHMM.test(b.end) && toMin(b.end) <= toMin(b.start) && !ultimo) err.push(`${at}: termina antes de empezar`);
+      if (HHMM.test(b.start) && HHMM.test(b.end) && toMin(b.end) <= toMin(b.start) && !ultimo && !b.cruza) err.push(`${at}: termina antes de empezar`);
       const prev = r.blocks[i - 1];
       if (prev && HHMM.test(prev.end) && HHMM.test(b.start) && toMin(b.start) < toMin(prev.end)) err.push(`${at}: se superpone con ${prev.id}`);
       if (b.meta !== false && !(b.tasks?.length)) err.push(`${at}: una meta necesita al menos una tarea`);
@@ -188,6 +197,8 @@ export interface RutinaCfg {
    * (lunes a viernes, sábado y domingo) y no hay día libre semanal.
    */
   plantilla?: PlantillaRutina;
+  /** v14: la rutina por defecto que elegiste para ese día (5, 6, 7 u 8 am); sin valor, la de las 5 am. */
+  preset?: PresetRutina;
 }
 
 /**
@@ -204,7 +215,8 @@ export function routineFor(date: string, cfg: RutinaCfg = {}, file: RoutinesFile
   // v13: la semana de proyecto o la de ventana (la variante del domingo gana sobre la general).
   if (cfg.plantilla) {
     const d = isoDay(date);
-    const delPlan = DAY_TYPES.filter((t) => file.dayRoutines[t]?.plantilla === cfg.plantilla && file.dayRoutines[t].reemplaza === base);
+    const preset = cfg.preset ?? '5';
+    const delPlan = DAY_TYPES.filter((t) => file.dayRoutines[t]?.plantilla === cfg.plantilla && file.dayRoutines[t].reemplaza === base && file.dayRoutines[t].preset === preset);
     const elegido = delPlan.find((t) => file.dayRoutines[t].soloDias?.includes(d)) ?? delPlan.find((t) => !file.dayRoutines[t].soloDias);
     if (elegido) return elegido;
   }
@@ -228,7 +240,16 @@ export function routineFor(date: string, cfg: RutinaCfg = {}, file: RoutinesFile
 /** Ola 31 · la rutina del domingo de un fin de semana: la variante con `soloDias: [7]` del mismo modo, o el mismo fin de semana. */
 export function domingoDe(finde: DayType, file: RoutinesFile = ROUTINES_FILE): DayType {
   const f = file.dayRoutines[finde];
-  return DAY_TYPES.find((t) => t !== finde && file.dayRoutines[t]?.soloDias?.includes(7) && file.dayRoutines[t].modo === f?.modo && file.dayRoutines[t].plantilla === f?.plantilla && file.dayRoutines[t].reemplaza === f?.reemplaza) ?? finde;
+  return DAY_TYPES.find((t) => t !== finde && file.dayRoutines[t]?.soloDias?.includes(7) && file.dayRoutines[t].modo === f?.modo && file.dayRoutines[t].plantilla === f?.plantilla && file.dayRoutines[t].preset === f?.preset && file.dayRoutines[t].reemplaza === f?.reemplaza) ?? finde;
+}
+
+/** v14 · la rutina por defecto de un día: la que elegiste para ese día; si no, la última que usaste; si no, la de las 5 am. */
+export const presetDe = (p: { rutinaPreset?: { ultimo?: PresetRutina; porFecha?: Record<string, PresetRutina> } } | null | undefined, date: string): PresetRutina => p?.rutinaPreset?.porFecha?.[date] ?? p?.rutinaPreset?.ultimo ?? '5';
+
+/** v14 · lo que se muestra de cada rutina por defecto: el nombre, a qué hora arranca y a qué hora conviene dormir. La de las 8 am es "para días de recuperación". */
+export function presetInfo(p: PresetRutina, file: RoutinesFile = ROUTINES_FILE) {
+  const d = file.dayRoutines[`r${p}-proyecto` as DayType];
+  return { id: p, nombre: `Rutina ${p} am`, wake: d?.wake?.completo ?? `0${p}:00`, dormir: d?.blocks[d.blocks.length - 1]?.start ?? '', recuperacion: p === '8' };
 }
 
 /** La hora de levantarse de una rutina (la propia o la del archivo). */
@@ -360,7 +381,7 @@ export interface Ajustes {
    * fin de semana 11:30–12:30 y 12:30–13:30). Una pista con algo activo nombra su bloque; sin nada activo, su hora vuelve al bloque 2 de
    * la principal. Sin este ajuste, los dos bloques quedan con su nombre de fábrica.
    */
-  fondo?: { secundaria?: { nombre: string } | false; comercial?: { nombre: string; fase: 'build' | 'venta' } | false };
+  fondo?: { secundaria?: { nombre: string; /** v14: lo que se arma de paso en ese bloque (Alawys v0.1, del 12 al 18 dic). */ tambien?: string[] } | false; comercial?: { nombre: string; fase: 'build' | 'venta' } | false };
   /** v13: el día ISO (1 = lunes … 7 = domingo): el lunes, el martes y el jueves se corre; el miércoles y el viernes, caminata rápida. */
   diaIso?: number;
 }
@@ -373,7 +394,7 @@ export const correrEn = (diaIso: number) => CORRER_DIAS.includes(diaIso);
 export const ACADEMY_HASTA = '2026-12-22';
 
 /** Ola 31 · los bloques que pueden pasar a ser horas extra de proyecto (los que no son sueño, entreno, Abi, trabajo, matemática ni proyecto). */
-export const NO_CONVERTIBLES = new Set(['fondo-sec', 'fondo-com', 'rutina', 'sueno', 'entreno', 'abi', 'trabajo', 'math', 'math-tarde', 'pausa', 'recall', 'anki', 'post', 'demo', 'revision']);
+export const NO_CONVERTIBLES = new Set(['fondo-sec', 'fondo-com', 'rutina', 'sueno', 'entreno', 'abi', 'trabajo', 'math', 'math-tarde', 'pausa', 'recall', 'anki', 'post', 'demo', 'revision', 'transicion']);
 export const esConvertible = (b: Pick<RoutineBlock, 'id' | 'rama' | 'kind'>) => !NO_CONVERTIBLES.has(b.id) && b.rama !== 'programacion' && b.rama !== 'salud';
 
 /** Horario del trabajo nuevo (editable en Ajustes). De fábrica, de 10:00 a 16:00. */
@@ -432,7 +453,7 @@ function ajustarFondo(plan: PlannedRoutineBlock[], f: NonNullable<Ajustes['fondo
   const a = plan[i];
   const b = plan[j];
   const horas = a.min + b.min;
-  const sec = f.secundaria ? { ...a, block: { ...a.block, label: `Secundaria · ${f.secundaria.nombre}`, short: f.secundaria.nombre, tasks: [`Revisar ${f.secundaria.nombre}: lo que construyó Claude Code`, 'Arreglar lo que haga falta'] } } : null;
+  const sec = f.secundaria ? { ...a, block: { ...a.block, label: `Secundaria · ${f.secundaria.nombre}`, short: f.secundaria.nombre, tasks: [`Revisar ${f.secundaria.nombre}: lo que construyó Claude Code`, 'Arreglar lo que haga falta', ...(f.secundaria.tambien ?? []).map((x) => `Armar ${x}`)] } } : null;
   const c = f.comercial || null;
   const com = c ? { ...b, block: { ...b.block, label: `Comercial · ${c.nombre} · ${c.fase === 'venta' ? 'venta' : 'build'}`, short: c.nombre,
     tasks: c.fase === 'venta' ? [`Pitch a la marca y a 10 negocios parecidos (${c.nombre})`, 'Anotar cada lead: nombre, fecha, canal y estado'] : [`Revisar lo que construyó Claude Code en ${c.nombre}`, 'Arreglar y pulir el showcase'] } } : null;

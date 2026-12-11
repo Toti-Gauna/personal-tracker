@@ -249,9 +249,9 @@
     {
      "id": "1.1",
      "nombre": "Producto",
-     "inicio": "2026-11-26",
-     "fin": "2026-12-05",
-     "deadline": "2026-12-12",
+     "inicio": "2026-12-12",
+     "fin": "2026-12-18",
+     "deadline": "2026-12-25",
      "horas": 48.5,
      "alcance": [
       "Herramientas: valor del pozo, declinación, lector de partes",
@@ -264,9 +264,9 @@
     {
      "id": "2.0",
      "nombre": "Plataforma",
-     "inicio": "2026-12-06",
-     "fin": "2026-12-13",
-     "deadline": "2026-12-22",
+     "inicio": "2026-12-19",
+     "fin": "2026-12-26",
+     "deadline": "2027-01-04",
      "horas": 40,
      "alcance": [
       "notification-service",
@@ -278,9 +278,9 @@
     {
      "id": "3.0",
      "nombre": "Producción",
-     "inicio": "2026-12-14",
-     "fin": "2026-12-22",
-     "deadline": "2027-01-05",
+     "inicio": "2026-12-27",
+     "fin": "2027-01-05",
+     "deadline": "2027-01-18",
      "horas": 58,
      "alcance": [
       "load-lab completo",
@@ -436,8 +436,8 @@
     {
      "id": "1.0",
      "nombre": "MVP",
-     "inicio": "2027-01-16",
-     "fin": "2027-01-19",
+     "inicio": "2027-01-28",
+     "fin": "2027-01-31",
      "alcance": [
       "FHIR con Synthea",
       "motor con 8–10 reglas",
@@ -451,8 +451,8 @@
     {
      "id": "1.1",
      "nombre": "Producto",
-     "inicio": "2027-01-20",
-     "fin": "2027-01-24",
+     "inicio": "2027-02-01",
+     "fin": "2027-02-05",
      "alcance": [
       "conciliación",
       "HL7 a FHIR",
@@ -469,8 +469,8 @@
     {
      "id": "2.0",
      "nombre": "Plataforma",
-     "inicio": "2027-01-25",
-     "fin": "2027-01-28",
+     "inicio": "2027-02-06",
+     "fin": "2027-02-09",
      "alcance": [
       "avisos por WhatsApp y email",
       "llamada de recordatorio",
@@ -484,8 +484,8 @@
     {
      "id": "3.0",
      "nombre": "Producción",
-     "inicio": "2027-01-29",
-     "fin": "2027-02-01",
+     "inicio": "2027-02-10",
+     "fin": "2027-02-13",
      "alcance": [
       "100 mil pacientes",
       "1 M de mensajes",
@@ -616,8 +616,8 @@
     {
      "id": "1.0",
      "nombre": "MVP",
-     "inicio": "2027-05-13",
-     "fin": "2027-05-17",
+     "inicio": "2027-05-25",
+     "fin": "2027-05-29",
      "alcance": [
       "ingesta",
       "modelo de rinde con predicción conforme",
@@ -630,8 +630,8 @@
     {
      "id": "1.1",
      "nombre": "Producto",
-     "inicio": "2027-05-18",
-     "fin": "2027-05-23",
+     "inicio": "2027-05-30",
+     "fin": "2027-06-04",
      "alcance": [
       "margen P10–P90",
       "simulador",
@@ -646,8 +646,8 @@
     {
      "id": "2.0",
      "nombre": "Plataforma",
-     "inicio": "2027-05-24",
-     "fin": "2027-05-27",
+     "inicio": "2027-06-05",
+     "fin": "2027-06-08",
      "alcance": [
       "WhatsApp con audio",
       "email",
@@ -662,8 +662,8 @@
     {
      "id": "3.0",
      "nombre": "Producción",
-     "inicio": "2027-05-28",
-     "fin": "2027-05-31",
+     "inicio": "2027-06-09",
+     "fin": "2027-06-13",
      "alcance": [
       "recálculo masivo",
       "backfills",
@@ -785,8 +785,8 @@
     {
      "id": "1.0",
      "nombre": "MVP",
-     "inicio": "2027-07-02",
-     "fin": "2027-07-09",
+     "inicio": "2027-07-15",
+     "fin": "2027-07-22",
      "alcance": [
       "SGP4",
       "satélites argentinos",
@@ -798,8 +798,8 @@
     {
      "id": "1.1",
      "nombre": "Producto",
-     "inicio": "2027-07-10",
-     "fin": "2027-07-15",
+     "inicio": "2027-07-23",
+     "fin": "2027-07-28",
      "alcance": [
       "decodificador CCSDS en WebAssembly con benchmark",
       "calculadora de enlace",
@@ -812,8 +812,8 @@
     {
      "id": "2.0",
      "nombre": "Plataforma",
-     "inicio": "2027-07-16",
-     "fin": "2027-07-20",
+     "inicio": "2027-07-29",
+     "fin": "2027-08-02",
      "alcance": [
       "AR",
       "alertas por WhatsApp",
@@ -826,8 +826,8 @@
     {
      "id": "3.0",
      "nombre": "Producción",
-     "inicio": "2027-07-21",
-     "fin": "2027-07-28",
+     "inicio": "2027-08-03",
+     "fin": "2027-08-10",
      "alcance": [
       "estación real en SatNOGS",
       "rotor real",
@@ -935,8 +935,8 @@
     {
      "id": "2.0",
      "nombre": "Con IA",
-     "inicio": "2027-08-05",
-     "fin": "2027-08-08",
+     "inicio": "2027-08-18",
+     "fin": "2027-08-22",
      "alcance": [
       "RAG con citas y evals (READMEs, ADRs, código, `learning.md`)",
       "modo reclutador",
@@ -948,8 +948,8 @@
     {
      "id": "2.1",
      "nombre": "Completa",
-     "inicio": "2027-08-09",
-     "fin": "2027-08-13",
+     "inicio": "2027-08-23",
+     "fin": "2027-08-26",
      "alcance": [
       "voz",
       "CV en AR",
@@ -1083,8 +1083,8 @@
     {
      "id": "1.0",
      "nombre": "MVP",
-     "inicio": "2027-08-14",
-     "fin": "2027-08-20",
+     "inicio": "2027-08-27",
+     "fin": "2027-09-02",
      "alcance": [
       "gemelo con SCADA simulado por Modbus",
       "niveles en vivo",
@@ -1096,8 +1096,8 @@
     {
      "id": "1.1",
      "nombre": "Producto",
-     "inicio": "2027-08-21",
-     "fin": "2027-08-24",
+     "inicio": "2027-09-03",
+     "fin": "2027-09-06",
      "alcance": [
       "detector de ataques",
       "pérdidas en ductos",
@@ -1111,8 +1111,8 @@
     {
      "id": "2.0",
      "nombre": "Plataforma",
-     "inicio": "2027-08-25",
-     "fin": "2027-08-30",
+     "inicio": "2027-09-07",
+     "fin": "2027-09-12",
      "alcance": [
       "WhatsApp con botones",
       "llamada",
@@ -1127,8 +1127,8 @@
     {
      "id": "3.0",
      "nombre": "Producción",
-     "inicio": "2027-08-31",
-     "fin": "2027-09-04",
+     "inicio": "2027-09-13",
+     "fin": "2027-09-17",
      "alcance": [
       "tanque real por RS485",
       "10 mil lecturas por segundo",
@@ -1519,8 +1519,8 @@
     {
      "id": "1.0",
      "nombre": "MVP",
-     "inicio": "2027-11-09",
-     "fin": "2027-11-12",
+     "inicio": "2027-11-22",
+     "fin": "2027-11-25",
      "alcance": [
       "ataques contra PetrIA y VitalIA",
       "informe OWASP LLM Top 10"
@@ -1531,8 +1531,8 @@
     {
      "id": "1.1",
      "nombre": "Producto",
-     "inicio": "2027-11-13",
-     "fin": "2027-11-15",
+     "inicio": "2027-11-26",
+     "fin": "2027-11-28",
      "alcance": [
       "\"Escaneá tu chatbot\"",
       "GitHub Action",
@@ -1544,8 +1544,8 @@
     {
      "id": "2.0",
      "nombre": "Plataforma",
-     "inicio": "2027-11-16",
-     "fin": "2027-11-20",
+     "inicio": "2027-11-29",
+     "fin": "2027-12-03",
      "alcance": [
       "voz",
       "cartel y audio",
@@ -1558,8 +1558,8 @@
     {
      "id": "3.0",
      "nombre": "Producción",
-     "inicio": "2027-11-21",
-     "fin": "2027-11-22",
+     "inicio": "2027-12-04",
+     "fin": "2027-12-05",
      "alcance": [
       "guardián con LoRA y adaptadores por cliente",
       "colas justas",
@@ -3504,5 +3504,5 @@
    "contenido": "mecánica orbital"
   }
  },
- "plan": "v13"
+ "plan": "v14"
 }

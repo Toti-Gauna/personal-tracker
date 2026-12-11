@@ -45,18 +45,19 @@ describe('búsqueda intensiva', () => {
     expect(p[4].start).toBe('12:00');
   });
 
-  it('el sábado y el domingo Hoy arma la rutina de cada día (v13, semana de proyecto: amigos y familia el sábado, revisión el domingo a las 20:30)', () => {
-    startDay('completo', '04:30', '2026-11-21');
-    const d = getState().days['2026-11-21'];
-    expect(d.dayType).toBe('semana-proyecto-finde');
-    expect(d.blocks.map((b) => b.key)).toEqual(['rutina', 'prog', 'abi', 'prog-2', 'prog-fondo-sec', 'cierre', 'recall', 'anki', 'ingles', 'leer', 'sueno']);
+  it('el sábado y el domingo Hoy arma la rutina de cada día (v14, Rutina 5 am, semana de proyecto: amigos y familia el sábado, revisión el domingo a las 20:30)', () => {
+    startDay('completo', '05:00', '2026-12-12');
+    const d = getState().days['2026-12-12'];
+    expect(d.dayType).toBe('r5-proyecto-finde');
+    expect(d.preset).toBe('5');
+    expect(d.blocks.map((b) => b.key)).toEqual(['prog', 'abi', 'prog-2', 'fondo-sec', 'cierre', 'recall', 'anki', 'ingles', 'leer', 'sueno']);
     expect(d.blocks.find((b) => b.key === 'cierre')!.title).toBe('Amigos y familia');
-    startDay('completo', '04:30', '2026-11-22');
-    const dom = getState().days['2026-11-22'];
-    expect(dom.dayType).toBe('semana-proyecto-domingo');
-    expect(dom.blocks.map((b) => b.key)).toEqual(['rutina', 'prog', 'abi', 'prog-2', 'prog-fondo-sec', 'cierre', 'revision', 'recall', 'anki', 'ingles', 'leer', 'sueno']);
+    startDay('completo', '05:00', '2026-12-13');
+    const dom = getState().days['2026-12-13'];
+    expect(dom.dayType).toBe('r5-proyecto-domingo');
+    expect(dom.blocks.map((b) => b.key)).toEqual(['prog', 'abi', 'prog-2', 'fondo-sec', 'cierre', 'revision', 'recall', 'ingles', 'sueno']);
     expect(dom.blocks.find((b) => b.key === 'prog-2')!.title).toBe('Bloque 2 · deep focus');
-    expect(dom.blocks.find((b) => b.key === 'revision')!.title).toBe('Weekly review');
+    expect(dom.blocks.find((b) => b.key === 'revision')).toMatchObject({ title: 'Weekly review', start: '20:30', min: 30 });
   });
 
   it('el día anterior a una entrevista, la búsqueda suma practicarla (y en inglés); sin modo propio', () => {
@@ -68,7 +69,7 @@ describe('búsqueda intensiva', () => {
     const busq = b.find((x) => x.key === 'busqueda')!;
     expect(busq.min).toBe(60);
     expect(busq.tasks.map((t) => t.t).slice(0, 2)).toEqual(['Practicar la entrevista de mañana de AI Engineer en Acme con el pitch armado', 'Practicarla en inglés']);
-    // Con la entrevista en 48 h, el último bloque de programación (las dos horas de 15:00 a 17:00 que vuelven a la principal) pasa a preparación.
+    // Con la entrevista en 48 h, el último bloque de programación (las dos horas de 14:30 a 16:30 que vuelven a la principal) pasa a preparación.
     expect(b.find((x) => x.key === 'prog-fondo-sec')!.title).toMatch(/Preparación de la entrevista/);
     expect(b.find((x) => x.key === 'prog')!.title).not.toMatch(/Preparación/);
     // Con 3 días de anticipación todavía no se practica: es solo el aviso.
@@ -109,23 +110,24 @@ describe('pausas en metas, cortes y avisos', () => {
 
   it('la semana del modo intensivo no genera metas de Handyx ni de clipping (pausado) y suma los clips al reactivarlo', async () => {
     const { metasSemanaGeneradas, metasMesGeneradas } = await import('./metas-plan');
-    const s = metasSemanaGeneradas('2026-11-23', '2026-11-16', { intensiva: true, pausa });
+    const s = metasSemanaGeneradas('2026-12-14', '2026-11-16', { intensiva: true, pausa });
     expect(s.some((m) => m.rama === 'handyx')).toBe(false);
-    // v13: las horas de la semana salen de la rutina con el bloque activo: la plantilla de proyecto da 42,5 h de PetrIA (5,5 × 5 + 7,5 × 2) y el 23, 24 y 25 nov
-    // no corre nada de fondo (JulIA arranca el 26), así que sus 2 h por día vuelven a la principal (+6): 48,5 h. El resto es inglés, búsqueda, Anki y recall, cada uno con su meta.
-    expect(s.find((m) => m.clave === 'horas-prog')).toMatchObject({ meta: 48.5, texto: 'Horas de programación', nota: 'lo que da la rutina esta semana, con el bloque activo de cada día' });
-    expect(s.find((m) => m.clave === 'horas-mate')?.meta).toBe(2);
+    // v14: las horas de la semana salen de la rutina con el bloque activo: la plantilla de proyecto da 42,5 h de PetrIA (5,5 × 5 + 7,5 × 2) y JulIA corre de fondo
+    // desde el 12 dic, así que ninguna hora de fondo vuelve a la principal. El resto es inglés, búsqueda, Anki y recall, cada uno con su meta.
+    expect(s.find((m) => m.clave === 'horas-prog')).toMatchObject({ meta: 42.5, texto: 'Horas de programación', nota: 'lo que da la rutina esta semana, con el bloque activo de cada día' });
+    expect(s.find((m) => m.clave === 'horas-mate')?.meta).toBe(1.5);
     expect(s.find((m) => m.clave === 'horas-ingles')?.meta).toBe(2);
     expect(s.find((m) => m.clave === 'postulaciones')?.meta).toBe(25);
     expect(s.find((m) => m.clave === 'horas-clipping')).toBeUndefined();
     expect(s.find((m) => m.clave === 'clips')).toBeUndefined();
-    // Con un bloque asignado, el clipping vuelve: los clips de la semana salen del mes 1 del roadmap (5 por día).
+    // Con un bloque asignado, el clipping vuelve: los clips de la semana salen del mes del roadmap (el mes 2 del clipping empieza el 16 dic: 8 por día).
+    // Se mide la semana del 21 dic, que cae entera en ese mes (la del 14 dic mezcla dos días del mes 1 y cinco del mes 2).
     const { setClippingActivo } = await import('./clipping-activo');
     setClippingActivo(true);
-    const con = metasSemanaGeneradas('2026-11-23', '2026-11-16', { intensiva: true, pausa });
-    expect(con.find((m) => m.clave === 'clips')).toMatchObject({ meta: 35, nota: 'mes 1 del roadmap · 5 por día' });
+    const con = metasSemanaGeneradas('2026-12-21', '2026-11-16', { intensiva: true, pausa });
+    expect(con.find((m) => m.clave === 'clips')).toMatchObject({ meta: 56, nota: 'mes 2 del roadmap · 8 por día' });
     setClippingActivo(false);
-    const normal = metasSemanaGeneradas('2026-11-23', '2026-11-16');
+    const normal = metasSemanaGeneradas('2026-12-14', '2026-11-16');
     // v12.1 (respuesta 7): Handyx está en pausa también fuera del modo intensivo.
     expect(normal.some((m) => m.rama === 'handyx')).toBe(false);
     const ene = metasMesGeneradas('2027-02-01', '2026-11-16', undefined, { intensiva: true, pausa });
@@ -165,7 +167,7 @@ describe('sprint e impacto', () => {
     const { horasSemana, escenariosHandyx } = await import('./sprint');
     expect(horasSemana('con-trabajo', 'con-trabajo-finde')).toMatchObject({ Programación: 29, Matemática: 14, Inglés: 6.5 });
     expect(horasSemana('busqueda-intensiva', 'busqueda-intensiva-finde')).toMatchObject({ Programación: 46.2, Matemática: 1.8, Inglés: 1.8, Búsqueda: 3, Clipping: 0, Entrenamiento: 10, Handyx: 0 });
-    // v13: T+2 es un plazo de revisión (31 may 2027, la semana 29 del plan): si el trabajo entrara ahí, el lanzamiento se correría 196 días.
-    expect(escenariosHandyx('2026-11-16', '2026-11-16').map((e) => e.lanza)).toEqual(['2027-03-14', '2027-08-29', '2027-05-09']);
+    // v14: T+2 es un plazo de revisión (13 jun 2027, la semana 30 del plan, que empieza el lunes 7 jun): si el trabajo entrara ahí, el lanzamiento se correría 203 días.
+    expect(escenariosHandyx('2026-11-16', '2026-11-16').map((e) => e.lanza)).toEqual(['2027-03-14', '2027-09-05', '2027-05-09']);
   });
 });

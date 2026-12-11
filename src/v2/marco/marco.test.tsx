@@ -166,32 +166,48 @@ describe('2.0 · carga y Buen día', () => {
     expect(fin).toHaveBeenCalledOnce();
   });
 
-  it('Buen día: saluda con el día 1 (no "día 00"), elige rutina y empieza el día con esa hora', () => {
+  it('Buen día (v14): antes del arranque dice cuándo arranca el año (12 dic), lista las cuatro rutinas por defecto con la de las 5 am marcada, y empieza el día con la elegida', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-11-24T04:10:00'));
     render(<DespertarV2 date="2026-11-24" />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Buen día, Toti');
-    expect(screen.getByText(/día 2 ·/)).toBeInTheDocument();
+    expect(screen.getByText(/arranca el 12 dic ·/)).toBeInTheDocument();
     const opciones = within(screen.getByRole('radiogroup', { name: 'Rutina del día' })).getAllByRole('radio');
-    expect(opciones[0]).toHaveAttribute('aria-checked', 'true');
+    expect(opciones).toHaveLength(4);
+    expect(opciones.map((o) => o.textContent)).toEqual([
+      '05:00Rutina 5 amDormís a las 21:30', '06:00Rutina 6 amDormís a las 22:30', '07:00Rutina 7 amDormís a las 23:30', '08:00Rutina 8 amPara días de recuperación · dormís a las 00:30',
+    ]);
+    expect(opciones.map((o) => o.getAttribute('aria-checked'))).toEqual(['true', 'false', 'false', 'false']);
     fireEvent.click(opciones[1]);
+    expect(opciones.map((o) => o.getAttribute('aria-checked'))).toEqual(['false', 'true', 'false', 'false']);
     const empezar = screen.getByRole('button', { name: /^Empezar · / });
     const hora = empezar.textContent!.replace('Empezar · ', '');
+    expect(hora).toBe('06:00');
     fireEvent.click(empezar);
-    expect(getState().days['2026-11-24'].wake).toBe(hora);
-    expect(getState().days['2026-11-24'].routine).toBe('corto');
+    const dia = getState().days['2026-11-24'];
+    expect(dia.wake).toBe(hora);
+    // El día se sigue armando como "completo": la hora de la rutina elegida es la que manda.
+    expect(dia.routine).toBe('completo');
+    expect(dia.preset).toBe('6');
+    expect(dia.dayType).toMatch(/^r6-(proyecto|ventana)$/);
+    expect(dia.blocks[0].start).toBe('06:00');
+    // La elección queda como la última y como la de ese día.
+    expect(getState().plan.rutinaPreset).toEqual({ ultimo: '6', porFecha: { '2026-11-24': '6' } });
   });
 
-  it('Buen día: "Otra hora" se mueve de a 10 minutos y la mañana se ve en una hoja', () => {
+  it('Buen día (v14): elegir la de las 8 am cambia la hora de empezar, la de dormir y la hoja "Así queda tu día"; ninguna cambia fechas del plan', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-11-24T04:10:00'));
     render(<DespertarV2 date="2026-11-24" />);
-    const otra = screen.getByRole('radio', { name: /^Otra hora: / });
-    const antes = otra.getAttribute('aria-label')!;
-    fireEvent.click(screen.getByRole('button', { name: '10 minutos después' }));
-    expect(screen.getByRole('radio', { name: /^Otra hora: / })).toHaveAttribute('aria-checked', 'true');
-    expect(screen.getByRole('radio', { name: /^Otra hora: / }).getAttribute('aria-label')).not.toBe(antes);
-    fireEvent.click(screen.getByRole('button', { name: /Así queda tu mañana/ }));
-    expect(within(screen.getByRole('dialog', { name: 'Tu mañana' })).getAllByRole('listitem').length).toBeGreaterThan(1);
+    expect(screen.getByRole('button', { name: /^Empezar · / })).toHaveTextContent('Empezar · 05:00');
+    fireEvent.click(screen.getByRole('radio', { name: /Rutina 8 am/ }));
+    expect(screen.getByRole('radio', { name: /Rutina 8 am/ })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('radio', { name: /Rutina 5 am/ })).toHaveAttribute('aria-checked', 'false');
+    expect(screen.getByRole('button', { name: /^Empezar · / })).toHaveTextContent('Empezar · 08:00');
+    fireEvent.click(screen.getByRole('button', { name: /Así queda tu día/ }));
+    const hoja = screen.getByRole('dialog', { name: 'Rutina 8 am · tu día' });
+    expect(within(hoja).getAllByRole('listitem').length).toBeGreaterThan(1);
+    expect(hoja).toHaveTextContent('Dormís a las 00:30');
+    expect(hoja).toHaveTextContent('Cambiar de rutina no cambia ninguna fecha del plan');
   });
 });

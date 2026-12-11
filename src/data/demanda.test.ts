@@ -91,10 +91,10 @@ describe('ola 26 · la tabla de demanda', () => {
       v('C', ['DuckDB', 'Rust']),
     ], cal, HOY);
     const fila = (n: string) => t.filas.find((f) => f.tecnologia === n)!;
-    expect(fila('LangGraph')).toMatchObject({ vacantes: 2, proyecto: 'P1', fecha: '2026-12-22', cubierta: false }); // v13: PetrIA entrega el 22 dic 2026
+    expect(fila('LangGraph')).toMatchObject({ vacantes: 2, proyecto: 'P1', fecha: '2027-01-05', cubierta: false }); // v14: PetrIA entrega el 5 ene 2027
     expect(fila('Python').vacantes).toBe(1);
     expect(fila('Kubernetes')).toMatchObject({ vacantes: 1, proyecto: 'P5' });
-    expect(fila('DuckDB')).toMatchObject({ proyecto: 'P5', fecha: '2027-09-04' }); // v13: PetrIA Guard entrega el 4 sep 2027
+    expect(fila('DuckDB')).toMatchObject({ proyecto: 'P5', fecha: '2027-09-17' }); // v14: PetrIA Guard entrega el 17 sep 2027
     expect(t.filas[0].vacantes).toBe(2);
     expect(t.vacantes).toBe(3);
   });

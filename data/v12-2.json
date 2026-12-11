@@ -1,7 +1,7 @@
 {
  "version": 1,
- "plan": "v13",
- "fuente": "docs/prompts/plan-v13.md",
+ "plan": "v14",
+ "fuente": "docs/prompts/plan-v14.md",
  "detalle": {
   "P1": {
    "horas": 193.5,
@@ -24,9 +24,9 @@
     },
     {
      "id": "1.1",
-     "inicio": "2026-11-26",
-     "fin": "2026-12-05",
-     "deadline": "2026-12-12",
+     "inicio": "2026-12-12",
+     "fin": "2026-12-18",
+     "deadline": "2026-12-25",
      "linea": "Herramientas: valor del pozo, declinación y lector de partes; IA: 40–60 evals, tope de costo, router y caché; Plataforma: Keycloak y multiempresa; Calidad y frontend: Pact, Playwright, accesibilidad, Lighthouse, ES/EN; Operación y seguridad: OpenTelemetry + k6, MCP, modelo de amenazas",
      "entregables": [
       "Herramientas: valor del pozo, declinación y lector de partes",
@@ -38,9 +38,9 @@
     },
     {
      "id": "2.0",
-     "inicio": "2026-12-06",
-     "fin": "2026-12-13",
-     "deadline": "2026-12-22",
+     "inicio": "2026-12-19",
+     "fin": "2026-12-26",
+     "deadline": "2027-01-04",
      "entregables": [
       "notification-service",
       "voice-gateway",
@@ -50,9 +50,9 @@
     },
     {
      "id": "3.0",
-     "inicio": "2026-12-14",
-     "fin": "2026-12-22",
-     "deadline": "2027-01-05",
+     "inicio": "2026-12-27",
+     "fin": "2027-01-05",
+     "deadline": "2027-01-18",
      "linea": "Escala y operación: load-lab completo, caos, simulacro de backups, feature flags, Scale report; Nube: ingesta en AWS; Capa física: AR Quick Look, celular escáner, boca de pozo en Wokwi y GPS",
      "entregables": [
       "Escala y operación: load-lab completo, caos, simulacro de backups, feature flags, Scale report",
@@ -74,7 +74,7 @@
    "stack": "Front: Next.js, TypeScript, MapLibre GL, Three.js, sistema de diseño, carga procedural y USDZ · Back: Java + Spring Boot: OIDC, multiempresa, JPA, Flyway, OpenAPI, medición de uso y cuotas; Node + NestJS: notificaciones y voz · IA por API: Python, FastAPI y LangGraph sobre Claude, con: pgvector, caché semántica y router; Salida estructurada y batch; MCP, evals y trazas con costo; ElevenLabs y Twilio · ML propio: LightGBM con cuantiles, validación por bloques espaciales, H3 y Arps · DB: Postgres + PostGIS + pgvector (Neon) · Infra: 6 servicios, gateway, RabbitMQ, Pact, idempotencia, MQTT, GitHub Actions, Render y `platform-kit` · Cloud: AWS (S3, SQS, Lambda, SES)",
    "cambios": "Lote 0.1 (3 h): Dockerfile por servicio + docker-compose con Postgres/PostGIS y RabbitMQ; Lote 2.4 (8.5 h): feedback 👎 → clasificás falla de retrieval, modelo o tool → nuevo caso de eval; Lote 2.6 (8 h): evals en CI en cada PR (falla si baja el score) y trazas por paso",
    "pesoEntrevistas": "muy alto",
-   "notaAlcance": "v13: ~55 h done up to 28 Nov; 138.5 h left (29 Nov–22 Dec)"
+   "notaAlcance": "v14: 138.5 h left from 12 Dec (the ~55 h done before stay in the history)"
   },
   "P2": {
    "notaAlcance": "batch 0.1 = Alawys v0.2 (preset vitalia, .NET) + scaffold VitalIA with it (v12.4: 104 → 102 h; Alawys v0.1 is built in the background in PetrIA, 5–11 Dec)",
@@ -83,8 +83,8 @@
    "versiones": [
     {
      "id": "1.0",
-     "inicio": "2027-01-16",
-     "fin": "2027-01-19",
+     "inicio": "2027-01-28",
+     "fin": "2027-01-31",
      "entregables": [
       "FHIR con Synthea",
       "motor con 8–10 reglas",
@@ -95,8 +95,8 @@
     },
     {
      "id": "1.1",
-     "inicio": "2027-01-20",
-     "fin": "2027-01-24",
+     "inicio": "2027-02-01",
+     "fin": "2027-02-05",
      "entregables": [
       "conciliación",
       "HL7 a FHIR",
@@ -110,8 +110,8 @@
     },
     {
      "id": "2.0",
-     "inicio": "2027-01-25",
-     "fin": "2027-01-28",
+     "inicio": "2027-02-06",
+     "fin": "2027-02-09",
      "entregables": [
       "avisos por WhatsApp y email",
       "llamada",
@@ -122,8 +122,8 @@
     },
     {
      "id": "3.0",
-     "inicio": "2027-01-29",
-     "fin": "2027-02-01",
+     "inicio": "2027-02-10",
+     "fin": "2027-02-13",
      "entregables": [
       "100 mil pacientes",
       "1 M de mensajes",
@@ -153,8 +153,8 @@
    "versiones": [
     {
      "id": "1.0",
-     "inicio": "2027-05-13",
-     "fin": "2027-05-17",
+     "inicio": "2027-05-25",
+     "fin": "2027-05-29",
      "entregables": [
       "ingesta",
       "modelo de rinde con predicción conforme",
@@ -164,8 +164,8 @@
     },
     {
      "id": "1.1",
-     "inicio": "2027-05-18",
-     "fin": "2027-05-23",
+     "inicio": "2027-05-30",
+     "fin": "2027-06-04",
      "entregables": [
       "margen P10–P90",
       "simulador",
@@ -177,8 +177,8 @@
     },
     {
      "id": "2.0",
-     "inicio": "2027-05-24",
-     "fin": "2027-05-27",
+     "inicio": "2027-06-05",
+     "fin": "2027-06-08",
      "entregables": [
       "WhatsApp con audio",
       "email",
@@ -190,8 +190,8 @@
     },
     {
      "id": "3.0",
-     "inicio": "2027-05-28",
-     "fin": "2027-05-31",
+     "inicio": "2027-06-09",
+     "fin": "2027-06-13",
      "entregables": [
       "recálculo masivo",
       "backfills",
@@ -219,8 +219,8 @@
    "versiones": [
     {
      "id": "1.0",
-     "inicio": "2027-07-02",
-     "fin": "2027-07-09",
+     "inicio": "2027-07-15",
+     "fin": "2027-07-22",
      "entregables": [
       "SGP4",
       "satélites argentinos",
@@ -229,8 +229,8 @@
     },
     {
      "id": "1.1",
-     "inicio": "2027-07-10",
-     "fin": "2027-07-15",
+     "inicio": "2027-07-23",
+     "fin": "2027-07-28",
      "entregables": [
       "decodificador CCSDS en WebAssembly con benchmark",
       "calculadora de enlace",
@@ -240,8 +240,8 @@
     },
     {
      "id": "2.0",
-     "inicio": "2027-07-16",
-     "fin": "2027-07-20",
+     "inicio": "2027-07-29",
+     "fin": "2027-08-02",
      "entregables": [
       "AR",
       "alertas por WhatsApp",
@@ -251,8 +251,8 @@
     },
     {
      "id": "3.0",
-     "inicio": "2027-07-21",
-     "fin": "2027-07-28",
+     "inicio": "2027-08-03",
+     "fin": "2027-08-10",
      "entregables": [
       "estación real en SatNOGS",
       "rotor real",
@@ -292,8 +292,8 @@
     },
     {
      "id": "2.0",
-     "inicio": "2027-08-05",
-     "fin": "2027-08-08",
+     "inicio": "2027-08-18",
+     "fin": "2027-08-22",
      "linea": "RAG con citas y evals sobre READMEs, ADRs, código y `learning.md`; modo reclutador; MCP público",
      "entregables": [
       "RAG con citas y evals sobre READMEs, ADRs, código y `learning.md`",
@@ -303,8 +303,8 @@
     },
     {
      "id": "2.1",
-     "inicio": "2027-08-09",
-     "fin": "2027-08-13",
+     "inicio": "2027-08-23",
+     "fin": "2027-08-26",
      "entregables": [
       "voz",
       "CV en AR",
@@ -336,8 +336,8 @@
    "versiones": [
     {
      "id": "1.0",
-     "inicio": "2027-08-14",
-     "fin": "2027-08-20",
+     "inicio": "2027-08-27",
+     "fin": "2027-09-02",
      "entregables": [
       "gemelo con SCADA simulado por Modbus",
       "niveles en vivo",
@@ -346,8 +346,8 @@
     },
     {
      "id": "1.1",
-     "inicio": "2027-08-21",
-     "fin": "2027-08-24",
+     "inicio": "2027-09-03",
+     "fin": "2027-09-06",
      "entregables": [
       "detector de ataques",
       "pérdidas en ductos",
@@ -358,8 +358,8 @@
     },
     {
      "id": "2.0",
-     "inicio": "2027-08-25",
-     "fin": "2027-08-30",
+     "inicio": "2027-09-07",
+     "fin": "2027-09-12",
      "entregables": [
       "WhatsApp con botones",
       "llamada",
@@ -371,8 +371,8 @@
     },
     {
      "id": "3.0",
-     "inicio": "2027-08-31",
-     "fin": "2027-09-04",
+     "inicio": "2027-09-13",
+     "fin": "2027-09-17",
      "entregables": [
       "tanque real por RS485",
       "10 mil lecturas por segundo",
@@ -520,8 +520,8 @@
    "versiones": [
     {
      "id": "1.0",
-     "inicio": "2027-11-09",
-     "fin": "2027-11-12",
+     "inicio": "2027-11-22",
+     "fin": "2027-11-25",
      "entregables": [
       "ataques contra PetrIA y VitalIA",
       "informe con OWASP LLM Top 10"
@@ -529,8 +529,8 @@
     },
     {
      "id": "1.1",
-     "inicio": "2027-11-13",
-     "fin": "2027-11-15",
+     "inicio": "2027-11-26",
+     "fin": "2027-11-28",
      "entregables": [
       "\"Escaneá tu chatbot\"",
       "GitHub Action y comparativa"
@@ -538,8 +538,8 @@
     },
     {
      "id": "2.0",
-     "inicio": "2027-11-16",
-     "fin": "2027-11-20",
+     "inicio": "2027-11-29",
+     "fin": "2027-12-03",
      "entregables": [
       "voz",
       "cartel y audio",
@@ -549,8 +549,8 @@
     },
     {
      "id": "3.0",
-     "inicio": "2027-11-21",
-     "fin": "2027-11-22",
+     "inicio": "2027-12-04",
+     "fin": "2027-12-05",
      "entregables": [
       "guardián con LoRA y adaptadores por cliente",
       "colas justas",
@@ -1380,11 +1380,11 @@
    "secundaria": [
     {
      "app": "Hangar",
-     "version": "1.0–3.0"
+     "version": "1.0–2.0"
     }
    ],
    "comercial": 1,
-   "faseComercial": "build"
+   "faseComercial": "build + sell"
   },
   "E1": {
    "secundaria": [
@@ -1393,21 +1393,21 @@
      "version": "3.0"
     },
     {
-     "app": "HandyX",
-     "version": "1.0–2.0"
+     "app": "Draftly",
+     "version": "1.0"
     }
    ],
    "comercial": 1,
-   "faseComercial": "build"
+   "faseComercial": "sell"
   },
   "P2": {
    "secundaria": [
     {
-     "app": "HandyX",
-     "version": "2.0–3.0"
+     "app": "Draftly",
+     "version": "1.0–3.0"
     },
     {
-     "app": "Clip Studio",
+     "app": "HandyX",
      "version": "1.0"
     }
    ],
@@ -1416,74 +1416,78 @@
   "CW2": {
    "secundaria": [
     {
-     "app": "Clip Studio",
-     "version": "1.0–3.0"
+     "app": "HandyX",
+     "version": "1.0–2.0"
     }
    ],
    "comercial": 2,
-   "faseComercial": "build"
+   "faseComercial": "build + sell"
   },
   "E2": {
    "secundaria": [
     {
-     "app": "Clip Studio",
-     "version": "3.0"
+     "app": "HandyX",
+     "version": "2.0–3.0"
     },
     {
-     "app": "Roofy",
+     "app": "Clip Studio",
      "version": "1.0"
     }
    ],
    "comercial": 2,
-   "faseComercial": "build"
+   "faseComercial": "sell"
   },
   "W1": {
    "secundaria": [
     {
-     "app": "Roofy",
-     "version": "2.0–3.0"
-    },
-    {
-     "app": "Amazon v2",
+     "app": "Clip Studio",
      "version": "1.0–3.0"
     },
     {
-     "app": "Stripe v2",
+     "app": "Roofy",
+     "version": "1.0–3.0"
+    },
+    {
+     "app": "Amazon v2",
      "version": "1.0"
     }
    ],
    "comercial": 3,
-   "faseComercial": "build"
+   "faseComercial": "build + sell"
   },
   "CW3": {
    "secundaria": [
     {
-     "app": "Stripe v2",
-     "version": "1.0–3.0"
+     "app": "Amazon v2",
+     "version": "2.0–3.0"
     }
    ],
    "comercial": 4,
-   "faseComercial": "build"
+   "faseComercial": "build + sell"
   },
   "E3": {
    "secundaria": [
     {
-     "app": "Stripe v2",
+     "app": "Amazon v2",
      "version": "3.0"
     },
     {
-     "app": "Uber v2",
-     "version": "1.0"
+     "app": "Stripe v2",
+     "version": "1.0–2.0"
     }
    ],
    "comercial": 4,
-   "faseComercial": "build"
+   "faseComercial": "sell"
   },
   "P3": {
    "secundaria": [
     {
-     "app": "Uber v2",
+     "app": "Stripe v2",
      "version": "2.0–3.0"
+    },
+    {
+     "app": "Uber v2",
+     "version": "1.0"
     }
    ],
    "comercial": null
@@ -1492,35 +1496,35 @@
    "secundaria": [
     {
      "app": "Uber v2",
-     "version": "3.0"
-    },
-    {
-     "app": "Notion v2",
      "version": "1.0–3.0"
     }
    ],
    "comercial": 5,
-   "faseComercial": "build"
+   "faseComercial": "build + sell"
   },
   "E4": {
    "secundaria": [
     {
-     "app": "Notion v2",
+     "app": "Uber v2",
      "version": "3.0"
     },
     {
-     "app": "Spotify v2",
+     "app": "Notion v2",
      "version": "1.0"
     }
    ],
    "comercial": 5,
-   "faseComercial": "build"
+   "faseComercial": "sell"
   },
   "P4": {
    "secundaria": [
     {
-     "app": "Spotify v2",
+     "app": "Notion v2",
      "version": "1.0–3.0"
+    },
+    {
+     "app": "Spotify v2",
+     "version": "1.0"
     }
    ],
    "comercial": null
@@ -1528,8 +1532,8 @@
   "J5": {
    "secundaria": [
     {
-     "app": "Cursor v2",
-     "version": "1.0"
+     "app": "Spotify v2",
+     "version": "1.0–2.0"
     }
    ],
    "comercial": 6,
@@ -1538,13 +1542,26 @@
   "P0B": {
    "secundaria": [
     {
-     "app": "Cursor v2",
+     "app": "Spotify v2",
      "version": "2.0–3.0"
     }
    ],
    "comercial": null
   },
   "P5": {
+   "secundaria": [
+    {
+     "app": "Spotify v2",
+     "version": "3.0"
+    },
+    {
+     "app": "Cursor v2",
+     "version": "1.0–2.0"
+    }
+   ],
+   "comercial": null
+  },
+  "CW8": {
    "secundaria": [
     {
      "app": "Cursor v2",
@@ -1555,17 +1572,8 @@
      "version": ""
     }
    ],
-   "comercial": null
-  },
-  "CW8": {
-   "secundaria": [
-    {
-     "app": "Pilots",
-     "version": ""
-    }
-   ],
    "comercial": 7,
-   "faseComercial": "build"
+   "faseComercial": "build + sell"
   },
   "W2": {
    "secundaria": [
@@ -1575,7 +1583,7 @@
     }
    ],
    "comercial": 8,
-   "faseComercial": "build"
+   "faseComercial": "build + sell"
   },
   "P8": {
    "secundaria": [
@@ -1600,13 +1608,13 @@
   {
    "id": "julia",
    "nombre": "JulIA",
-   "inicio": "2026-11-26",
-   "fin": "2026-12-16",
+   "inicio": "2026-12-12",
+   "fin": "2027-01-01",
    "versiones": [
     {
      "id": "1.0",
-     "inicio": "2026-11-26",
-     "fin": "2026-12-02",
+     "inicio": "2026-12-12",
+     "fin": "2026-12-18",
      "linea": "courses, Remotion video lessons, Claude tutor over course content.",
      "entregables": [
       "courses",
@@ -1616,8 +1624,8 @@
     },
     {
      "id": "2.0",
-     "inicio": "2026-12-03",
-     "fin": "2026-12-09",
+     "inicio": "2026-12-19",
+     "fin": "2026-12-25",
      "linea": "3D trade simulations (R3F), BKT, FSRS reviews.",
      "entregables": [
       "3D trade simulations (R3F)",
@@ -1630,8 +1638,8 @@
     },
     {
      "id": "3.0",
-     "inicio": "2026-12-10",
-     "fin": "2026-12-16",
+     "inicio": "2026-12-26",
+     "fin": "2027-01-01",
      "linea": "neural vs BKT with a measured metric, EAS certificates, B2B panel.",
      "entregables": [
       "neural vs BKT with a measured metric",
@@ -1662,13 +1670,13 @@
   {
    "id": "hangar",
    "nombre": "Hangar",
-   "inicio": "2026-12-17",
-   "fin": "2027-01-06",
+   "inicio": "2027-01-02",
+   "fin": "2027-01-22",
    "versiones": [
     {
      "id": "1.0",
-     "inicio": "2026-12-17",
-     "fin": "2026-12-23",
+     "inicio": "2027-01-02",
+     "fin": "2027-01-08",
      "entregables": [
       "workspaces",
       "channels",
@@ -1678,8 +1686,8 @@
     },
     {
      "id": "2.0",
-     "inicio": "2026-12-24",
-     "fin": "2026-12-30",
+     "inicio": "2027-01-09",
+     "fin": "2027-01-15",
      "entregables": [
       "Claude Code sessions per thread",
       "live preview sandbox"
@@ -1690,8 +1698,8 @@
     },
     {
      "id": "3.0",
-     "inicio": "2026-12-31",
-     "fin": "2027-01-06",
+     "inicio": "2027-01-16",
+     "fin": "2027-01-22",
      "entregables": [
       "calls (LiveKit)",
       "board + GitHub sync",
@@ -1723,15 +1731,92 @@
    "conAlawys": true
   },
   {
-   "id": "handyx",
-   "nombre": "HandyX",
-   "inicio": "2027-01-07",
-   "fin": "2027-01-27",
+   "id": "draftly",
+   "nombre": "Draftly",
+   "inicio": "2027-01-23",
+   "fin": "2027-02-12",
    "versiones": [
     {
      "id": "1.0",
-     "inicio": "2027-01-07",
-     "fin": "2027-01-13",
+     "inicio": "2027-01-23",
+     "fin": "2027-01-29",
+     "entregables": [
+      "Monorepo with Alawys",
+      "Gateway in Go",
+      "Identity with Keycloak",
+      "pipeline-core in Java",
+      "CV parser",
+      "Explainable ranking",
+      "Candidate RAG",
+      "Portals",
+      "Kanban"
+     ],
+     "revisionForeground": [
+      "seguridad",
+      "datos personales"
+     ]
+    },
+    {
+     "id": "2.0",
+     "inicio": "2027-01-30",
+     "fin": "2027-02-05",
+     "entregables": [
+      "Blind tests",
+      "PWA",
+      "Micro frontends",
+      "Realtime in Go",
+      "Simple Team Builder"
+     ],
+     "revisionForeground": [
+      "datos personales"
+     ]
+    },
+    {
+     "id": "3.0",
+     "inicio": "2027-02-06",
+     "fin": "2027-02-12",
+     "entregables": [
+      "Reuses Hangar's calls, board and sandbox",
+      "Automatic notes with citations",
+      "Audit with chained hash",
+      "Bias report in .NET",
+      "LangGraph orchestrator with human approval"
+     ],
+     "revisionForeground": [
+      "seguridad",
+      "datos personales"
+     ]
+    }
+   ],
+   "descripcion": "A hiring platform that Claude Code agents build and run in the background: CV parser, explainable candidate ranking, candidate RAG, job portals and a Kanban pipeline, as a monorepo generated with Alawys.",
+   "valor": "A hiring team gets a ranked and explained shortlist, blind skill tests and an auditable decision trail, with a human approving every automated step.",
+   "diferencial": "Explainable ranking, blind tests, a hash-chained audit trail and a bias report; v3.0 reuses the calls, the board and the sandbox of Hangar.",
+   "rol": "Backend / Platform Engineer",
+   "peso": "high",
+   "empresas": [
+    "Greenhouse",
+    "Ashby",
+    "Lever",
+    "Workday",
+    "Deel"
+   ],
+   "stack": {
+    "dev": "Go (gateway, realtime), Java (pipeline-core), Keycloak, .NET (bias report), LangGraph, Postgres, Alawys monorepo",
+    "staging": "",
+    "prod": ""
+   },
+   "conAlawys": true
+  },
+  {
+   "id": "handyx",
+   "nombre": "HandyX",
+   "inicio": "2027-02-13",
+   "fin": "2027-03-05",
+   "versiones": [
+    {
+     "id": "1.0",
+     "inicio": "2027-02-13",
+     "fin": "2027-02-19",
      "linea": "web + app, pro onboarding, request, chat, Mercado Pago escrow (sandbox).",
      "entregables": [
       "web + app",
@@ -1746,8 +1831,8 @@
     },
     {
      "id": "2.0",
-     "inicio": "2027-01-14",
-     "fin": "2027-01-20",
+     "inicio": "2027-02-20",
+     "fin": "2027-02-26",
      "linea": "Claude vision diagnosis + quote, voice agent (ElevenLabs + Twilio), scheduling tools.",
      "entregables": [
       "Claude vision diagnosis + quote",
@@ -1757,8 +1842,8 @@
     },
     {
      "id": "3.0",
-     "inicio": "2027-01-21",
-     "fin": "2027-01-27",
+     "inicio": "2027-02-27",
+     "fin": "2027-03-05",
      "linea": "LightGBM learning-to-rank, .NET payments service, USDC payouts on testnet, security hardening.",
      "entregables": [
       "LightGBM learning-to-rank",
@@ -1793,13 +1878,13 @@
   {
    "id": "clip-studio",
    "nombre": "Clip Studio",
-   "inicio": "2027-01-28",
-   "fin": "2027-02-17",
+   "inicio": "2027-03-06",
+   "fin": "2027-03-26",
    "versiones": [
     {
      "id": "1.0",
-     "inicio": "2027-01-28",
-     "fin": "2027-02-03",
+     "inicio": "2027-03-06",
+     "fin": "2027-03-12",
      "linea": "ingest, Whisper, highlights by transcript and audio, vertical cuts with FFmpeg.",
      "entregables": [
       "ingest",
@@ -1810,8 +1895,8 @@
     },
     {
      "id": "2.0",
-     "inicio": "2027-02-04",
-     "fin": "2027-02-10",
+     "inicio": "2027-03-13",
+     "fin": "2027-03-19",
      "linea": "auto-reframe, animated captions (Remotion, reused from JulIA), Claude hooks and titles, chat peaks.",
      "entregables": [
       "auto-reframe",
@@ -1823,8 +1908,8 @@
     },
     {
      "id": "3.0",
-     "inicio": "2027-02-11",
-     "fin": "2027-02-17",
+     "inicio": "2027-03-20",
+     "fin": "2027-03-26",
      "linea": "retention model (reuses HandyX ranking), trends by niche, scheduling via official APIs.",
      "entregables": [
       "retention model (reuses HandyX ranking)",
@@ -1856,13 +1941,13 @@
   {
    "id": "roofy",
    "nombre": "Roofy",
-   "inicio": "2027-02-18",
-   "fin": "2027-03-10",
+   "inicio": "2027-03-27",
+   "fin": "2027-04-16",
    "versiones": [
     {
      "id": "1.0",
-     "inicio": "2027-02-18",
-     "fin": "2027-02-24",
+     "inicio": "2027-03-27",
+     "fin": "2027-04-02",
      "linea": "listings + 3D tour.",
      "entregables": [
       "listings + 3D tour"
@@ -1870,8 +1955,8 @@
     },
     {
      "id": "2.0",
-     "inicio": "2027-02-25",
-     "fin": "2027-03-03",
+     "inicio": "2027-04-03",
+     "fin": "2027-04-09",
      "linea": "WebXR AR + visit-booking agent (base for the Airbnb v2 showcase).",
      "entregables": [
       "WebXR AR + visit-booking agent (base for the Airbnb v2 showcase)"
@@ -1882,8 +1967,8 @@
     },
     {
      "id": "3.0",
-     "inicio": "2027-03-04",
-     "fin": "2027-03-10",
+     "inicio": "2027-04-10",
+     "fin": "2027-04-16",
      "linea": "plans for agencies, metrics panel, security hardening.",
      "entregables": [
       "plans for agencies",
@@ -1915,13 +2000,13 @@
   {
    "id": "amazon-v2",
    "nombre": "Amazon v2",
-   "inicio": "2027-03-11",
-   "fin": "2027-04-07",
+   "inicio": "2027-04-17",
+   "fin": "2027-05-14",
    "versiones": [
     {
      "id": "1.0",
-     "inicio": "2027-03-11",
-     "fin": "2027-03-17",
+     "inicio": "2027-04-17",
+     "fin": "2027-04-23",
      "entregables": [
       "catalog",
       "hybrid search",
@@ -1931,8 +2016,8 @@
     },
     {
      "id": "2.0",
-     "inicio": "2027-03-18",
-     "fin": "2027-03-24",
+     "inicio": "2027-04-24",
+     "fin": "2027-04-30",
      "entregables": [
       "recommendations",
       "shopping agent that never pays without confirmation"
@@ -1940,8 +2025,8 @@
     },
     {
      "id": "3.0",
-     "inicio": "2027-03-25",
-     "fin": "2027-04-07",
+     "inicio": "2027-05-01",
+     "fin": "2027-05-14",
      "entregables": [
       "simulated Black Friday",
       "caching",
@@ -1973,13 +2058,13 @@
   {
    "id": "stripe-v2",
    "nombre": "Stripe v2",
-   "inicio": "2027-04-08",
-   "fin": "2027-05-05",
+   "inicio": "2027-05-15",
+   "fin": "2027-06-11",
    "versiones": [
     {
      "id": "1.0",
-     "inicio": "2027-04-08",
-     "fin": "2027-04-14",
+     "inicio": "2027-05-15",
+     "fin": "2027-05-21",
      "entregables": [
       "charges",
       "double-entry ledger",
@@ -1993,8 +2078,8 @@
     },
     {
      "id": "2.0",
-     "inicio": "2027-04-15",
-     "fin": "2027-04-21",
+     "inicio": "2027-05-22",
+     "fin": "2027-05-28",
      "entregables": [
       "signed webhooks",
       "refunds",
@@ -2009,8 +2094,8 @@
     },
     {
      "id": "3.0",
-     "inicio": "2027-04-22",
-     "fin": "2027-05-05",
+     "inicio": "2027-05-29",
+     "fin": "2027-06-11",
      "entregables": [
       "reconciliation",
       "chaos",
@@ -2045,13 +2130,13 @@
   {
    "id": "uber-v2",
    "nombre": "Uber v2",
-   "inicio": "2027-05-06",
-   "fin": "2027-06-02",
+   "inicio": "2027-06-12",
+   "fin": "2027-07-09",
    "versiones": [
     {
      "id": "1.0",
-     "inicio": "2027-05-06",
-     "fin": "2027-05-12",
+     "inicio": "2027-06-12",
+     "fin": "2027-06-18",
      "entregables": [
       "request",
       "dispatch",
@@ -2060,8 +2145,8 @@
     },
     {
      "id": "2.0",
-     "inicio": "2027-05-13",
-     "fin": "2027-05-19",
+     "inicio": "2027-06-19",
+     "fin": "2027-06-25",
      "entregables": [
       "surge pricing",
       "ML ETA"
@@ -2069,8 +2154,8 @@
     },
     {
      "id": "3.0",
-     "inicio": "2027-05-20",
-     "fin": "2027-06-02",
+     "inicio": "2027-06-26",
+     "fin": "2027-07-09",
      "entregables": [
       "10k simulated drivers",
       "p99",
@@ -2103,13 +2188,13 @@
   {
    "id": "notion-v2",
    "nombre": "Notion v2",
-   "inicio": "2027-06-03",
-   "fin": "2027-06-30",
+   "inicio": "2027-07-10",
+   "fin": "2027-08-06",
    "versiones": [
     {
      "id": "1.0",
-     "inicio": "2027-06-03",
-     "fin": "2027-06-09",
+     "inicio": "2027-07-10",
+     "fin": "2027-07-16",
      "entregables": [
       "block editor",
       "live collaboration",
@@ -2118,8 +2203,8 @@
     },
     {
      "id": "2.0",
-     "inicio": "2027-06-10",
-     "fin": "2027-06-16",
+     "inicio": "2027-07-17",
+     "fin": "2027-07-23",
      "entregables": [
       "offline",
       "permissions",
@@ -2128,8 +2213,8 @@
     },
     {
      "id": "3.0",
-     "inicio": "2027-06-17",
-     "fin": "2027-06-30",
+     "inicio": "2027-07-24",
+     "fin": "2027-08-06",
      "entregables": [
       "RAG with permissions",
       "100 concurrent editors"
@@ -2162,13 +2247,13 @@
   {
    "id": "spotify-v2",
    "nombre": "Spotify v2",
-   "inicio": "2027-07-01",
-   "fin": "2027-07-28",
+   "inicio": "2027-08-07",
+   "fin": "2027-09-03",
    "versiones": [
     {
      "id": "1.0",
-     "inicio": "2027-07-01",
-     "fin": "2027-07-07",
+     "inicio": "2027-08-07",
+     "fin": "2027-08-13",
      "entregables": [
       "catalog",
       "HLS streaming",
@@ -2177,8 +2262,8 @@
     },
     {
      "id": "2.0",
-     "inicio": "2027-07-08",
-     "fin": "2027-07-14",
+     "inicio": "2027-08-14",
+     "fin": "2027-08-20",
      "entregables": [
       "audio-embedding recommendations",
       "generated radio"
@@ -2186,8 +2271,8 @@
     },
     {
      "id": "3.0",
-     "inicio": "2027-07-15",
-     "fin": "2027-07-28",
+     "inicio": "2027-08-21",
+     "fin": "2027-09-03",
      "entregables": [
       "podcast summaries with voice",
       "offline evals"
@@ -2214,13 +2299,13 @@
   {
    "id": "cursor-v2",
    "nombre": "Cursor v2",
-   "inicio": "2027-07-29",
-   "fin": "2027-08-25",
+   "inicio": "2027-09-04",
+   "fin": "2027-10-01",
    "versiones": [
     {
      "id": "1.0",
-     "inicio": "2027-07-29",
-     "fin": "2027-08-04",
+     "inicio": "2027-09-04",
+     "fin": "2027-09-10",
      "entregables": [
       "read repo",
       "plan",
@@ -2230,8 +2315,8 @@
     },
     {
      "id": "2.0",
-     "inicio": "2027-08-05",
-     "fin": "2027-08-11",
+     "inicio": "2027-09-11",
+     "fin": "2027-09-17",
      "entregables": [
       "sandboxed tests",
       "automatic PR"
@@ -2239,8 +2324,8 @@
     },
     {
      "id": "3.0",
-     "inicio": "2027-08-12",
-     "fin": "2027-08-25",
+     "inicio": "2027-09-18",
+     "fin": "2027-10-01",
      "entregables": [
       "SWE-bench-lite evals with success rate",
       "MCP"
@@ -2272,14 +2357,14 @@
   {
    "id": "pilotos",
    "nombre": "Pilots",
-   "inicio": "2027-08-26",
-   "fin": "2027-11-29",
+   "inicio": "2027-10-02",
+   "fin": "2027-12-12",
    "piloto": true,
    "versiones": [
     {
      "id": "pilot",
-     "inicio": "2027-08-26",
-     "fin": "2027-11-29",
+     "inicio": "2027-10-02",
+     "fin": "2027-12-12",
      "entregables": [
       "Put what was built in front of real users",
       "Collect their feedback",
@@ -2304,8 +2389,8 @@
   {
    "n": 1,
    "id": "com-1",
-   "inicio": "2026-12-23",
-   "fin": "2027-01-15",
+   "inicio": "2027-01-06",
+   "fin": "2027-01-27",
    "ventana": "Cert V1 + English E#1",
    "marca": "Aquasol and water parks",
    "sector": "Aquasol and water parks",
@@ -2316,8 +2401,8 @@
   {
    "n": 2,
    "id": "com-2",
-   "inicio": "2027-02-02",
-   "fin": "2027-02-24",
+   "inicio": "2027-02-14",
+   "fin": "2027-03-08",
    "ventana": "Cert V2 + English E#2",
    "marca": "Cinemacenter",
    "sector": "Cinemacenter",
@@ -2328,8 +2413,8 @@
   {
    "n": 3,
    "id": "com-3",
-   "inicio": "2027-02-25",
-   "fin": "2027-04-11",
+   "inicio": "2027-03-09",
+   "fin": "2027-04-23",
    "ventana": "Math W1",
    "marca": "miboletería",
    "sector": "miboletería",
@@ -2340,8 +2425,8 @@
   {
    "n": 4,
    "id": "com-4",
-   "inicio": "2027-04-12",
-   "fin": "2027-05-12",
+   "inicio": "2027-04-24",
+   "fin": "2027-05-24",
    "ventana": "Cert V3 + English E#3",
    "marca": "McDonald's",
    "sector": "McDonald's",
@@ -2352,8 +2437,8 @@
   {
    "n": 5,
    "id": "com-5",
-   "inicio": "2027-06-01",
-   "fin": "2027-07-01",
+   "inicio": "2027-06-14",
+   "fin": "2027-07-14",
    "ventana": "Cert V4 + English E#4",
    "marca": "Supermarkets",
    "sector": "Supermarkets",
@@ -2364,8 +2449,8 @@
   {
    "n": 6,
    "id": "com-6",
-   "inicio": "2027-07-29",
-   "fin": "2027-08-04",
+   "inicio": "2027-08-11",
+   "fin": "2027-08-17",
    "ventana": "English E#5",
    "marca": "SportClub and gyms",
    "sector": "SportClub and gyms",
@@ -2376,8 +2461,8 @@
   {
    "n": 7,
    "id": "com-7",
-   "inicio": "2027-09-05",
-   "fin": "2027-09-23",
+   "inicio": "2027-09-18",
+   "fin": "2027-10-06",
    "ventana": "Cert V8",
    "marca": "Car dealerships",
    "sector": "Car dealerships",
@@ -2388,8 +2473,8 @@
   {
    "n": 8,
    "id": "com-8",
-   "inicio": "2027-09-24",
-   "fin": "2027-11-08",
+   "inicio": "2027-10-07",
+   "fin": "2027-11-21",
    "ventana": "Math W2",
    "marca": "Balnearios",
    "sector": "Balnearios",
@@ -2400,14 +2485,9 @@
  ],
  "recordatorios": [
   {
-   "id": "v13-2026-12-05",
-   "fecha": "2026-12-05",
-   "texto": "The PC arrives: start Alawys v0.1 (1 h/day from PetrIA until 11 Dec)."
-  },
-  {
-   "id": "v13-2026-12-06",
-   "fecha": "2026-12-06",
-   "texto": "Is the background review block enough? Tell me how it feels."
+   "id": "v14-alawys",
+   "fecha": "2026-12-12",
+   "texto": "Alawys v0.1 starts today (12–18 Dec): presets web-next, mern and petria, built in the background block."
   }
  ],
  "backlog": [
@@ -2434,6 +2514,10 @@
   {
    "nombre": "Coach de entrenamiento.",
    "destacado": false
+  },
+  {
+   "nombre": "Draftly 2 (own Rust, MCP servers, Control panel, Kotlin, Tauri desktop, campaigns, consultancy modules)",
+   "destacado": false
   }
  ],
  "herramientas": [
@@ -2448,15 +2532,15 @@
      "id": "0.1",
      "origen": "P1",
      "donde": "fecha",
-     "fecha": "2026-12-05",
-     "hasta": "2026-12-11",
-     "linea": "modo interactivo + flags; presets web-next, mern, petria (del repo de PetrIA); pack de agentes (CLAUDE.md + subagentes); Docker compose; CI; .env.example validado; hook de gitleaks. Se arma en segundo plano con la PC nueva: 1 h por día que sale de PetrIA."
+     "fecha": "2026-12-12",
+     "hasta": "2026-12-18",
+     "linea": "modo interactivo + flags; presets web-next, mern, petria (del repo de PetrIA); pack de agentes (CLAUDE.md + subagentes); Docker compose; CI; .env.example validado; hook de gitleaks. Se arma de fondo del 12 al 18 dic, en el bloque de 2 h que comparte con JulIA."
     },
     {
      "id": "0.2",
      "origen": "P2",
      "donde": "fecha",
-     "fecha": "2027-01-16",
+     "fecha": "2027-01-28",
      "linea": "preset vitalia (.NET + Azure). Generar VitalIA con Alawys y anotar la métrica: tokens y minutos por scaffold, Claude contra Alawys (medido en Aquasol, HandyX y VitalIA)."
     },
     {
@@ -2650,10 +2734,10 @@
    "versiones": [
     {
      "id": "1.0",
-     "origen": "hangar",
+     "origen": "draftly",
      "donde": "fecha",
-     "fecha": "2027-08-11",
-     "linea": "Isolated execution + shared hot-reload preview, extracted from Hangar when Cursor v2 needs it."
+     "fecha": "2027-02-06",
+     "linea": "Isolated execution + shared hot-reload preview, extracted from Hangar when Draftly v3.0 needs it."
     }
    ]
   },
@@ -2687,6 +2771,25 @@
      "linea": "escrow de pagos: queda interno, nunca se publica",
      "id": "1.0",
      "version": "1.0"
+    }
+   ]
+  },
+  {
+   "id": "rag-cite",
+   "nombre": "rag-cite",
+   "paquete": "rag-cite",
+   "registro": "npm",
+   "kind": "standalone",
+   "licencia": "MIT",
+   "desde": "Constelación",
+   "aConfirmar": true,
+   "versiones": [
+    {
+     "id": "1.0",
+     "origen": "P0B",
+     "donde": "fecha",
+     "fecha": "2027-08-18",
+     "linea": "Proposal, unconfirmed: retrieval with citations, extracted from Constelación (RAG with citations and evals)."
     }
    ]
   }

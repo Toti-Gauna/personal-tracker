@@ -10,7 +10,7 @@ const T0 = '2026-11-16';
 const copia = () => structuredClone(raw) as unknown as PlanExtendido;
 
 describe('fichas, ventanas y certificaciones (ola 16c)', () => {
-  it('v13: los 9 proyectos del año 1 tienen ficha con perfil (con P0, P0B y P1V0); las 2 ventanas, libro principal; las 5 cert windows, sus certificaciones', () => {
+  it('v14: los 9 proyectos del año 1 tienen ficha con perfil (con P0, P0B y P1V0); las 2 ventanas, libro principal; las 5 cert windows, sus certificaciones', () => {
     expect(validar(raw)).toEqual([]);
     const bs = PLAN_EXT.bloques;
     expect(bs.filter((b) => b.tipo === 'proyecto' && b.ficha?.perfil)).toHaveLength(9);
@@ -46,16 +46,16 @@ describe('fichas, ventanas y certificaciones (ola 16c)', () => {
 });
 
 describe('matemática: un solo roadmap (absorbe la ola 15)', () => {
-  it('v13: solo las ventanas W1 y W2 (los tramos diarios m1–m4 están archivados; W3, W4 y las de quant y aeroespacial están en el año 2), en orden y sin solaparse', () => {
+  it('v14: solo las ventanas W1 y W2 (los tramos diarios m1–m4 están archivados; W3, W4 y las de quant y aeroespacial están en el año 2), en orden y sin solaparse', () => {
     const r = rutaMate(T0);
     expect(r.map((x) => x.id)).toEqual(['W1', 'W2']);
     expect(r.every((x) => x.tipo === 'ventana')).toBe(true);
     for (let i = 1; i < r.length; i++) expect(r[i].inicio > r[i - 1].fin).toBe(true);
-    expect(r[0]).toMatchObject({ inicio: '2027-02-25', fin: '2027-04-11', horas: 206, habilita: ['P3'], perfil: 'Algebraico', principal: ['Conamat "Matemáticas simplificadas"'] });
-    expect(r.find((x) => x.id === 'W2')).toMatchObject({ inicio: '2027-09-24', fin: '2027-11-08', horas: 205, habilita: ['P8'], perfil: 'Calculista' });
+    expect(r[0]).toMatchObject({ inicio: '2027-03-09', fin: '2027-04-23', horas: 206, habilita: ['P3'], perfil: 'Algebraico', principal: ['Conamat "Matemáticas simplificadas"'] });
+    expect(r.find((x) => x.id === 'W2')).toMatchObject({ inicio: '2027-10-07', fin: '2027-11-21', horas: 205, habilita: ['P8'], perfil: 'Calculista' });
   });
 
-  it('los libros del calendario vivo son los de la v13', () => {
+  it('los libros del calendario vivo son los de la v14', () => {
     expect(PLAN.matematica.tramos.find((m) => m.id === 'W1')!.libros).toEqual(['Conamat "Matemáticas simplificadas"']);
     expect(PLAN.matematica.tramos.find((m) => m.id === 'W2')!.libros).toEqual(['Conamat "Matemáticas simplificadas"', 'Mathematics for Machine Learning (Deisenroth)']);
   });
@@ -79,25 +79,25 @@ describe('matemática: un solo roadmap (absorbe la ola 15)', () => {
   it('hoy sos / vas a ser en matemática; una ventana sin la puerta aprobada no cuenta', () => {
     const r = rutaMate(T0);
     expect(perfilMate(r, '2026-11-20', emptyPlan())).toMatchObject({ sos: null, vasASer: 'Algebraico' });
-    // W1 (25 feb a 11 abr) pasó sin aprobar la puerta: no sos Algebraico todavía.
+    // W1 (9 mar a 23 abr) pasó sin aprobar la puerta: no sos Algebraico todavía.
     expect(perfilMate(r, '2027-03-16', emptyPlan())).toMatchObject({ sos: null, vasASer: 'Algebraico' });
-    expect(perfilMate(r, '2027-04-20', emptyPlan())).toMatchObject({ sos: null, vasASer: 'Calculista' });
-    const p = { ...emptyPlan(), proyectos: { W1: { ...proyectoVacio(), examen: { fecha: '2027-04-08', puntaje: 88 } } } };
-    expect(perfilMate(r, '2027-04-20', p).sos).toBe('Algebraico');
+    expect(perfilMate(r, '2027-04-30', emptyPlan())).toMatchObject({ sos: null, vasASer: 'Calculista' });
+    const p = { ...emptyPlan(), proyectos: { W1: { ...proyectoVacio(), examen: { fecha: '2027-04-20', puntaje: 88 } } } };
+    expect(perfilMate(r, '2027-04-30', p).sos).toBe('Algebraico');
     expect(estadoEn(r[0], '2026-11-16')).toBe('proximo');
-    expect(estadoEn(r[0], '2027-02-20')).toBe('proximo');
-    expect(estadoEn(r[0], '2027-03-01')).toBe('actual');
-    expect(estadoEn(r[0], '2027-04-12')).toBe('hecho');
+    expect(estadoEn(r[0], '2027-03-01')).toBe('proximo');
+    expect(estadoEn(r[0], '2027-03-16')).toBe('actual');
+    expect(estadoEn(r[0], '2027-04-24')).toBe('hecho');
   });
 });
 
-describe('v13 · sin versiones de examen en el año 1: Security+ (Cert V6) quedó en el backlog del año 2', () => {
+describe('v14 · sin versiones de examen en el año 1: Security+ (Cert V6) quedó en el backlog del año 2', () => {
   it('ninguna cert window del calendario tiene versiones del roadmap: no hay aviso de versión ni de verificación', () => {
     const cws = calendarioCompleto(T0).filter((b) => b.tipo === 'cert');
     expect(cws.map((b) => b.id)).toEqual(['CW1', 'CW2', 'CW3', 'CW4', 'CW8']);
     expect(cws.some((b) => b.certs?.some((c) => c.id === 'secplus'))).toBe(false);
     const cw8 = cws.find((b) => b.id === 'CW8')!;
-    expect(cw8).toMatchObject({ inicio: '2027-09-05', fin: '2027-09-23' });
+    expect(cw8).toMatchObject({ inicio: '2027-09-18', fin: '2027-10-06' });
     expect(cw8.cert).toBeUndefined();
     expect(alertaVersion(cw8, emptyPlan(), '2026-11-18')).toBeNull();
     expect(alertaVerificar(cw8, emptyPlan(), '2026-11-21')).toBeNull();
@@ -106,12 +106,12 @@ describe('v13 · sin versiones de examen en el año 1: Security+ (Cert V6) qued�
 });
 
 describe('etapas, hoy sos y alertas', () => {
-  it('una sola etapa (el año 1) con sus 59 semanas de calendario (cada bloque cuenta al menos una) y la actual marcada', () => {
+  it('una sola etapa (el año 1) con sus 57 semanas de calendario (cada bloque cuenta al menos una) y la actual marcada', () => {
     const e = lineaEtapas('2027-03-01', T0);
-    expect(e.map((x) => x.semanas)).toEqual([59]);
+    expect(e.map((x) => x.semanas)).toEqual([57]);
     expect(e.map((x) => x.estado)).toEqual(['actual']);
-    // Las fechas del año 1 de la v13 (el fin es el absorbedor de consolidación, el 29 nov 2027).
-    expect(e.map((x) => [x.inicio, x.fin])).toEqual([['2026-11-16', '2027-11-29']]);
+    // Las fechas del año 1 de la v14 (el fin es el absorbedor de consolidación, el 12 dic 2027).
+    expect(e.map((x) => [x.inicio, x.fin])).toEqual([['2026-11-16', '2027-12-12']]);
     expect(e[0].bloques).toHaveLength(22);
     expect(e[0]).toMatchObject({ n: 1, nombre: 'Year 1', perfil: 'Senior ML + DevSecOps + Cloud' });
     expect(lineaEtapas('2026-11-15', T0).map((x) => x.estado)).toEqual(['proximo']);
@@ -120,28 +120,28 @@ describe('etapas, hoy sos y alertas', () => {
   it('hoy sos: el último proyecto cerrado; vas a ser: el que sigue', () => {
     const p = emptyPlan();
     expect(hoySos('2026-11-17', p, T0)).toMatchObject({ sos: null, vasASer: { perfil: 'Sr Full-stack → AI Engineer (RAG multifuente y agentes)' } });
-    // P0 v1 (16 a 18 nov) ya pasó por fechas pero no se cerró: vas a ser lo de PetrIA (21 nov a 22 dic).
-    expect(hoySos('2026-11-21', p, T0)).toMatchObject({ sos: null, vasASer: { perfil: 'Full-stack AI Engineer (energía)', con: 'P1 · PetrIA', fin: '2026-12-22' } });
+    // P0 v1 (16 a 18 nov) ya pasó por fechas pero no se cerró: vas a ser lo de PetrIA (12 dic a 5 ene).
+    expect(hoySos('2026-12-12', p, T0)).toMatchObject({ sos: null, vasASer: { perfil: 'Full-stack AI Engineer (energía)', con: 'P1 · PetrIA', fin: '2027-01-05' } });
     p.proyectos.P0 = { ...proyectoVacio(), examen: { fecha: '2026-11-18', puntaje: 90 }, evidencia: { medido: true, validador: true, informe: true } };
     expect(hoySos('2026-11-30', p, T0)).toMatchObject({ sos: { perfil: 'Sr Full-stack → AI Engineer (RAG multifuente y agentes)' }, vasASer: { perfil: 'Full-stack AI Engineer (energía)' } });
-    // Terminado el año 1 (consolidación del 23 al 29 nov 2027), el hito de la etapa 1 pone el perfil del año.
-    expect(hoySos('2027-11-30', emptyPlan(), T0)).toMatchObject({ sos: { perfil: 'Senior ML + DevSecOps + Cloud' }, vasASer: null });
+    // Terminado el año 1 (consolidación del 6 al 12 dic 2027), el hito de la etapa 1 pone el perfil del año.
+    expect(hoySos('2027-12-13', emptyPlan(), T0)).toMatchObject({ sos: { perfil: 'Senior ML + DevSecOps + Cloud' }, vasASer: null });
   });
 
   it('alertas: una cert window que se acerca y una ventana que cierra', () => {
     const a = alertas('2026-11-16', emptyPlan(), T0);
-    expect(a.find((x) => x.id === 'cert-CW1')).toMatchObject({ titulo: 'Cert window 1 empieza el 23 dic 2026' });
+    expect(a.find((x) => x.id === 'cert-CW1')).toMatchObject({ titulo: 'Cert window 1 empieza el 6 ene 2027' });
     expect(a.find((x) => x.id === 'cert-CW1')!.texto).toMatch(/reconfirmá precio y versión al reservar/);
-    expect(alertas('2027-04-05', emptyPlan(), T0).find((x) => x.id === 'vent-W1')).toMatchObject({ titulo: 'W1 cierra el 11 abr 2027' });
-    const aprobada = { ...emptyPlan(), proyectos: { W1: { ...proyectoVacio(), examen: { fecha: '2027-04-02', puntaje: 90 } } } };
-    expect(alertas('2027-04-05', aprobada, T0).some((x) => x.id === 'vent-W1')).toBe(false);
+    expect(alertas('2027-04-17', emptyPlan(), T0).find((x) => x.id === 'vent-W1')).toMatchObject({ titulo: 'W1 cierra el 23 abr 2027' });
+    const aprobada = { ...emptyPlan(), proyectos: { W1: { ...proyectoVacio(), examen: { fecha: '2027-04-14', puntaje: 90 } } } };
+    expect(alertas('2027-04-17', aprobada, T0).some((x) => x.id === 'vent-W1')).toBe(false);
   });
 
   it('apagar la pausa no mueve el fin del año 1', () => {
     try {
       aplicarCalendario([], false);
-      // v13: las fechas son explícitas y no hay pausas de fin de año: el año 1 termina igual el 29 nov 2027.
-      expect(lineaEtapas('2027-03-01', T0)[0].fin).toBe('2027-11-29');
+      // v14: las fechas son explícitas y no hay pausas de fin de año: el año 1 termina igual el 12 dic 2027.
+      expect(lineaEtapas('2027-03-01', T0)[0].fin).toBe('2027-12-12');
     } finally {
       aplicarCalendario([]);
     }

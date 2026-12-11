@@ -112,14 +112,14 @@ function Tiempo({ hoy, lunes }: { hoy: string; lunes: string }) {
 /** Lo que se elige en una fecha: la próxima app secundaria (28 jul a 18 ago 2027) y la marca de los slots que arrancan en 14 días. */
 function Elegir({ hoy }: { hoy: string }) {
   const plan = useStore((s) => s.plan);
-  const elegir = hoy >= '2027-07-28' && hoy <= '2027-08-18';
+  const elegir = hoy >= '2027-09-04' && hoy <= '2027-10-01';
   // v12.4: 14 días antes de cada slot se pregunta si la marca es regional (para clientes) o grande (para ruido).
   const marcas = V122.comerciales.filter((c) => c.inicio > hoy && addDays(c.inicio, -14) <= hoy);
   const actual = plan.fondo?.['secundaria-siguiente']?.marca ?? '';
   return (
     <>
       {elegir && (
-        <FilaHoja icono="estrella" titulo="Próxima secundaria"  nota="La pista queda libre desde el 5 ago 2027" valor={actual || 'Sin elegir'} tituloHoja="Elegí la próxima secundaria">
+        <FilaHoja icono="estrella" titulo="Próxima secundaria"  nota="La pista pasa a pilotos desde el 2 oct 2027" valor={actual || 'Sin elegir'} tituloHoja="Elegí la próxima secundaria">
           <div className="pt-campo-hoja">
             <Selector etiqueta="Próxima app secundaria" valor={actual} placeholder="Sin elegir" opciones={[{ valor: '', etiqueta: 'Sin elegir' }, ...V122.backlog.map((b) => ({ valor: b.nombre, etiqueta: `${b.nombre}${b.destacado ? ' ⭐' : ''}` }))]} onCambio={(v) => setItem('secundaria-siguiente', { marca: v || undefined })} />
           </div>

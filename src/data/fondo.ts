@@ -6,7 +6,7 @@
 import { HORAS_FINDE, HORAS_LV, PLANTILLAS, plantillaDe } from './capacidad';
 import type { Periodo } from './periodos';
 import { blockDone } from './mejora';
-import { fondoEn, horasPorPista, type FondoActivo, type PistaFondo } from './pistas-dia';
+import { esDiaLibre, fondoEn, horasPorPista, type FondoActivo, type PistaFondo } from './pistas-dia';
 import { claveHito } from './periodos-plan';
 import type { PlanState } from './plan-state';
 import type { DayLog } from './types';
@@ -227,7 +227,9 @@ export function recordatoriosFondo(plan: Plan, hoy: string): RecordatorioFondo[]
   const hecho = (id: string) => !!plan.hitos?.[`v12:recordatorio:${id}`]?.hecho;
   const out: RecordatorioFondo[] = [];
   // Los relevos de las apps secundarias: el último día de cada una, revisar que llegó a la v3.0 o anotar lo que falta (los arma la app).
-  const relevos = V122.secundarias.slice(0, -1).map((a, i) => ({ id: `v124-relevo-${a.id}`, fecha: a.fin, texto: `Secondary handover: ${a.nombre} → ${V122.secundarias[i + 1].nombre}. Check ${a.nombre} reached v3.0 or log what's left.` }));
+  // v14: si el último día es libre (el 1 ene), el relevo es el día hábil anterior (31 dic).
+  const ultimoHabil = (f: string) => { let d = f; while (esDiaLibre(d)) d = addDays(d, -1); return d; };
+  const relevos = V122.secundarias.slice(0, -1).map((a, i) => ({ id: `v124-relevo-${a.id}`, fecha: ultimoHabil(a.fin), texto: `Secondary handover: ${a.nombre} → ${V122.secundarias[i + 1].nombre}. Check ${a.nombre} reached v3.0 or log what's left.` }));
   // v13: la revisión trimestral de cada fecha (28 feb, 31 may, 31 ago y 29 nov) y los recordatorios de peso, ofertas y de la ventana.
   const trimestrales = V13.vida.revisiones.map((r) => ({ id: `v13-revision-${r.fecha}`, fecha: r.fecha, texto: `Quarterly review today: ${r.nombre}`, href: '#/metas/trimestral' }));
   for (const r of [...V122.recordatorios, ...V13.recordatorios, ...trimestrales, ...relevos]) if (r.fecha <= hoy && !hecho(r.id) && hoy <= addDays(r.fecha, 14)) out.push({ ...r });

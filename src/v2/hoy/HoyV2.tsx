@@ -4,11 +4,11 @@
  * semana y el cierre. Lo que la 1.0 explicaba con texto vive en la ⓘ; las herramientas, en "⋯".
  */
 import { useState } from 'react';
-import { bimester, dayNumber, mejoraAyer, racha } from '../../data/derive';
+import { bimester, mejoraAyer, racha, rotuloDelDia } from '../../data/derive';
 import { colorDeBloque, etiquetaDeBloque, tituloDeBloque } from '../../data/etiquetas';
 import { fmtPct, mejoraDia } from '../../data/mejora';
-import { addDays, dateKey, fmtFecha, nowMin } from '../../data/time';
-import type { Block } from '../../data/types';
+import { addDays, dateKey, fmtFecha, nowMin, toMin } from '../../data/time';
+import type { Block, DayLog } from '../../data/types';
 import { useStore } from '../../state/store';
 import { HojaFila } from '../clipping/HojaFila';
 import { useNow } from '../../ui/useNow';
@@ -26,10 +26,23 @@ import { HojaBloque } from './HojaBloque';
 import { HojaMeta } from './HojaMeta';
 import { Linea } from './Linea';
 import { HojaAvisos, PlanHoy, usePlanHoy } from './planHoy';
+import { ProximaRutina } from './ProximaRutina';
 import { Semana } from './Semana';
 import './hoy.css';
 
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+
+/**
+ * v14: desde cuándo se pregunta la rutina de mañana: el primer hábito del cierre (el recall), o las 20:00 si el día no lo tiene. En la
+ * rutina de las 8 am el cierre cruza la medianoche (el recall empieza a las 00:00): ahí se pregunta desde el bloque anterior.
+ */
+const cierreDesde = (day: DayLog): number => {
+  const i = day.blocks.findIndex((x) => x.key === 'recall' || x.key === 'revision');
+  if (i < 0) return 20 * 60;
+  const m = toMin(day.blocks[i].start);
+  const antes = i > 0 ? toMin(day.blocks[i - 1].start) : -1;
+  return m < antes ? antes : m;
+};
 
 export default function HoyV2({ day }: PropsV2) {
   const settings = useStore((s) => s.settings)!;
@@ -65,7 +78,7 @@ export default function HoyV2({ day }: PropsV2) {
   const p = usePlanHoy(day);
 
   return (
-    <Marco className="hy" titulo="Hoy" rotulo={`${cap(fmtFecha(day.date))} · día ${dayNumber(t0, day.date) + 1}`}
+    <Marco className="hy" titulo="Hoy" rotulo={`${cap(fmtFecha(day.date))} · ${rotuloDelDia(day.date)}`}
       acciones={<>
         <a className="hy-racha" href="#/perfil" aria-label={`Racha: ${rachaHoy} ${rachaHoy === 1 ? 'día' : 'días'}`}><Icono nombre="racha" lado={16} /><span className="t-dato">{rachaHoy}</span></a>
         {p.avisos.length > 0 && <span className="hy-campana"><Boton soloIcono variante="fantasma" icono="campana" etiqueta={`Avisos: ${p.avisos.length}`} onClick={() => setHoja('avisos')} /><i aria-hidden="true">{p.avisos.length}</i></span>}
@@ -96,6 +109,7 @@ export default function HoyV2({ day }: PropsV2) {
         <div className="hy-col-c">
           <PlanHoy p={p} bimestre={`${bim.name} · semana ${bim.week} de ${bim.weeks}`} />
           <Habitos day={day} onAbrir={setAbierta} />
+          <ProximaRutina hoy={day.date} visible={day.date === dateKey(new Date(reloj)) && now >= cierreDesde(day)} />
           <Semana date={day.date} onClips={abrirClips} />
           <a className={`capa-1 s-tocable hy-cierre${day.closed ? ' cerrado' : ''}`} href="#/cierre">
             <span className="s-fila-icono"><Icono nombre="luna" lado={20} /></span>

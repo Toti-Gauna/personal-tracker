@@ -4,16 +4,16 @@ import { darPorHecho, deshacerHecho } from '../state/dia';
 import { getState, register, resetState, startDay, toggleTask } from '../state/store';
 import { MIN_HORA_FONDO, revisionSemana, sincronizarRevision } from './fondo';
 
-const DIA = '2026-12-29'; // martes de una semana de ventana (Cert V1): Hangar v2.0 (14:00–15:00) y el slot #1, Aquasol (15:00–16:00)
+const DIA = '2027-01-12'; // martes de una semana de ventana (Cert V1): Hangar v2.0 (13:30–14:30) y el slot #1, Aquasol (14:30–15:30), con el preset 5 am
 const bloque = (k: string) => getState().days[DIA].blocks.find((b) => b.key === k)!;
 const log = () => getState().plan.revisionFondo ?? [];
 
 beforeEach(() => { resetState(); register('Toti', 'Abi', '2026-11-16'); startDay('completo', '04:00', DIA); });
 
-describe('v13 · tildar una hora de fondo anota 60 min de revisión a esa pista (120 si la otra no tiene nada activo)', () => {
-  it('el día arma las dos horas de fondo con su nombre (14:00 la secundaria, 15:00 la comercial)', () => {
-    expect(bloque('fondo-sec')).toMatchObject({ start: '14:00', min: 60, title: 'Secundaria · Hangar v2.0' });
-    expect(bloque('fondo-com')).toMatchObject({ start: '15:00', min: 60, title: 'Comercial · #1 Aquasol and water parks · build' });
+describe('v14 · tildar una hora de fondo anota 60 min de revisión a esa pista (120 si la otra no tiene nada activo)', () => {
+  it('el día arma las dos horas de fondo con su nombre (13:30 la secundaria, 14:30 la comercial)', () => {
+    expect(bloque('fondo-sec')).toMatchObject({ start: '13:30', min: 60, title: 'Secundaria · Hangar v2.0' });
+    expect(bloque('fondo-com')).toMatchObject({ start: '14:30', min: 60, title: 'Comercial · #1 Aquasol and water parks · build' });
     expect(log()).toEqual([]);
   });
 
@@ -25,15 +25,15 @@ describe('v13 · tildar una hora de fondo anota 60 min de revisión a esa pista 
     expect(log()).toEqual([]);
     for (const t of bloque('fondo-com').tasks) toggleTask(DIA, 'fondo-com', t.id);
     expect(log()).toEqual([expect.objectContaining({ item: 'com-1', tipo: 'comercial', min: 60 })]);
-    expect(revisionSemana(log(), '2026-12-28')).toMatchObject({ min: 60, comercial: 60 });
+    expect(revisionSemana(log(), '2027-01-11')).toMatchObject({ min: 60, comercial: 60 });
   });
 
   it('con una sola pista activa el bloque de fondo es de 2 h y tildarlo anota 120 min a esa pista', () => {
-    // Lunes 14 dic (semana de proyecto): solo JulIA v3.0, que se queda con las 2 h de 15:00 a 17:00; el slot #1 empieza el 23 dic.
+    // Lunes 14 dic (semana de proyecto): solo JulIA v1.0, que se queda con las 2 h de 14:30 a 16:30; el slot #1 empieza el 6 ene.
     const solo = '2026-12-14';
     startDay('completo', '04:00', solo);
     const b = getState().days[solo].blocks.find((x) => x.key === 'fondo-sec')!;
-    expect(b).toMatchObject({ start: '15:00', min: 120, title: 'Secundaria · JulIA v3.0' });
+    expect(b).toMatchObject({ start: '14:30', min: 120, title: 'Secundaria · JulIA v1.0' });
     expect(getState().days[solo].blocks.some((x) => x.key === 'fondo-com')).toBe(false);
     for (const t of b.tasks) toggleTask(solo, 'fondo-sec', t.id);
     expect(log()).toEqual([expect.objectContaining({ id: `rev-${solo}-fondo-sec`, min: 120, item: 'julia', tipo: 'walkthrough', bloque: 'fondo-sec' })]);
@@ -54,12 +54,12 @@ describe('v13 · tildar una hora de fondo anota 60 min de revisión a esa pista 
   });
 
   it('un bloque devuelto a la principal (sin pista activa) no anota nada', () => {
-    // Sin ninguna pista a la vista (Cursor v2 pausada a mano desde el 10 ago 2027; no hay slot comercial esos días): las 2 h son de la principal.
-    pausarItem('cursor-v2', '2027-08-10');
-    startDay('completo', '04:00', '2027-08-10');
-    const b = getState().days['2027-08-10'].blocks.find((x) => x.key === 'prog-fondo-sec')!;
-    expect(b).toMatchObject({ start: '15:00', min: 120 });
-    for (const t of b.tasks) toggleTask('2027-08-10', 'prog-fondo-sec', t.id);
+    // Sin ninguna pista a la vista (Notion v2 pausada a mano desde el 19 jul 2027; no hay slot comercial esos días): las 2 h son de la principal.
+    pausarItem('notion-v2', '2027-07-19');
+    startDay('completo', '04:00', '2027-07-19');
+    const b = getState().days['2027-07-19'].blocks.find((x) => x.key === 'prog-fondo-sec')!;
+    expect(b).toMatchObject({ start: '14:30', min: 120 });
+    for (const t of b.tasks) toggleTask('2027-07-19', 'prog-fondo-sec', t.id);
     expect(log()).toEqual([]);
   });
 });

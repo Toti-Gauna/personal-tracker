@@ -1,6 +1,6 @@
 {
  "t0": "2026-11-16",
- "semanas": 55,
+ "semanas": 56,
  "semanasPorBimestre": 9,
  "ramas": [
   {
@@ -45,29 +45,30 @@
    "id": "T+0",
    "semana": 1,
    "titulo": "Arranca el plan",
-   "texto": "Arranca el plan: seis ramas salen de main"
+   "texto": "Día 1: sábado 12 dic 2026",
+   "fecha": "2026-12-12"
   },
   {
    "id": "T+2",
-   "semana": 29,
+   "semana": 30,
    "titulo": "Primera oferta",
-   "texto": "Revisión del 31 may: primera oferta antes de esta fecha",
-   "fecha": "2027-05-31"
+   "texto": "Revisión del 13 Jun: primera oferta antes de esta fecha",
+   "fecha": "2027-06-13"
   },
   {
    "id": "T+12",
-   "semana": 42,
+   "semana": 44,
    "titulo": "Contrato firmado",
-   "texto": "Revisión del 31 ago: contrato firmado de USD 3.000 a 5.000 antes de esta fecha",
-   "fecha": "2027-08-31"
+   "texto": "Revisión del 13 Sep: contrato firmado de USD 3.000 a 5.000 antes de esta fecha",
+   "fecha": "2027-09-13"
   },
   {
    "id": "T+18",
-   "semana": 55,
+   "semana": 56,
    "fin": true,
    "titulo": "Fin del año 1",
-   "texto": "Revisión del 29 nov 2027: cierra el año 1; lo que sigue es el año 2",
-   "fecha": "2027-11-29"
+   "texto": "Revisión del 12 dic 2027: cierra el año 1; lo que sigue es el año 2",
+   "fecha": "2027-12-12"
   }
  ],
  "programacion": {

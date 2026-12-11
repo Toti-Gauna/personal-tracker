@@ -91,7 +91,7 @@ function Hub({ day, p }: { day: DayLog; p: Prog }) {
     <Marco className="pg" titulo="Programación" info={INFO_HUB} volver={VOLVER_ESTUDIO}>
       <Tarjeta heroe className="pg-hero" area={AREA}>
         <Perfil sos={perfil.sos?.perfil ?? 'Recién empezás'} vasASer={perfil.vasASer?.perfil} />
-        <Aca href={`#/estudio/prog/${actual.id}`} titulo={`${actual.id} · ${actual.nombre}`} dato={`${rango(actual.inicio, actual.fin)} · ${TIPO[actual.tipo]}`} />
+        <Aca href={`#/estudio/prog/${actual.id}`} titulo={`${actual.id} · ${actual.nombre}`} dato={actual.tipo === 'proyecto' ? rango(actual.inicio, actual.fin) : `${rango(actual.inicio, actual.fin)} · ${TIPO[actual.tipo]}`} />
       </Tarjeta>
 
       <div className="capa-1 s-lista">

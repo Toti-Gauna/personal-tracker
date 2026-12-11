@@ -81,13 +81,15 @@ export function calibrar(cal: BloqueFechado[], days: Record<string, DayLog>, pla
   const hasta = hito ? pub(hito)! : null;
   const contadas = vs.filter((v) => !!v.registro.publicada && (hito === '1.1' || v.id === '1.0'));
   const estimadas = r1(contadas.reduce((s, v) => s + (v.horas ?? 0), 0));
-  const reales = b && hasta ? horasDeRama(days, 'programacion', b.inicio, hasta, plan.horasManuales) : 0;
+  // v14: la 1.0 de PetrIA se hizo antes de que arrancara el bloque (21 a 25 nov): las horas cuentan desde que empezó la primera versión.
+  const desde = vs.reduce((m, v) => (v.inicio && v.inicio < m ? v.inicio : m), b?.inicio ?? '');
+  const reales = b && hasta ? horasDeRama(days, 'programacion', desde, hasta, plan.horasManuales) : 0;
   const factor = hito && estimadas > 0 ? Math.round((reales / estimadas) * 100) / 100 : null;
   const regla = factor == null ? null : factor < FACTOR_MIN ? 'rapido' : factor > FACTOR_MAX ? 'lento' : 'en-plan';
   const proxima = vs.find((v) => !v.registro.publicada);
   const versiones: FilaVersion[] = vs.map((v) => ({
     version: v.id, nombre: v.nombre, estimadas: v.horas ?? 0,
-    reales: v.registro.publicada && b ? horasDeRama(days, 'programacion', b.inicio, v.registro.publicada, plan.horasManuales) : null,
+    reales: v.registro.publicada && b ? horasDeRama(days, 'programacion', desde, v.registro.publicada, plan.horasManuales) : null,
     ...(v.registro.publicada ? { publicada: v.registro.publicada } : {}), ...(v.finTrazo ? { finTrazo: v.finTrazo } : {}),
   }));
   return { listo: !!hito, hito, cuando: hito === '1.1' ? null : proxima?.finTrazo ?? null, factor, estimadas, reales: r1(reales), versiones, filas, regla };

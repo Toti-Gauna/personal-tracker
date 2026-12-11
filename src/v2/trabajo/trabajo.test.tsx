@@ -20,13 +20,13 @@ import ProyectoCursoV2 from './ProyectoCursoV2';
 import RevisionV2 from './RevisionV2';
 import SprintV2 from './SprintV2';
 
-// Lunes: el plan está en P1 (PetrIA); la semana del plan arranca ese día.
-const HOY = '2026-11-23';
+// Lunes 14 dic: el plan v14 está en P1 (PetrIA, que arrancó el sábado 12 dic); la semana arranca ese día.
+const HOY = '2026-12-14';
 const LUNES = lunesDeFecha(HOY);
 const plan = () => getState().plan;
 const props = (hash: string, today = HOY) => ({ ruta: leerRuta(hash), day: getState().days[HOY], today });
-// Un día con una app secundaria y un showcase corriendo de fondo (el 23 nov todavía no hay).
-const CON_FONDO = '2026-12-15';
+// Un día con una app secundaria y un showcase corriendo de fondo (el 14 dic corre JulIA, pero todavía no hay showcase: el #1 arranca el 6 ene).
+const CON_FONDO = '2027-01-11';
 const LUNES_FONDO = lunesDeFecha(CON_FONDO);
 const global = <GlobalV2 activa="metas" pendientes={0} conBarra={false} conMini={false} />;
 const dialogo = () => { const d = screen.getAllByRole('dialog'); return d[d.length - 1]; };
@@ -38,7 +38,7 @@ const escribir = (etiqueta: string | RegExp, v: string, salir = false) => {
 };
 const mostrar = (ui: React.ReactElement) => render(<>{ui}{global}</>);
 
-beforeEach(() => { localStorage.clear(); resetState(); register('Toti', 'Abi', HOY); startDay('completo', '04:00', HOY); location.hash = ''; });
+beforeEach(() => { localStorage.clear(); resetState(); register('Toti', 'Abi', HOY); startDay('completo', '05:00', HOY); location.hash = ''; });
 afterEach(() => { act(() => limpiarCapas()); });
 
 describe('Trabajo 2.0 · qué cubre', () => {
@@ -69,7 +69,7 @@ describe('Trabajo 2.0 · qué cubre', () => {
 
 describe('Trabajo 2.0 · cómo se escriben las cosas', () => {
   it('fechas, números y factores', () => {
-    expect(dm('2026-11-23')).toBe('23 nov');
+    expect(dm('2026-12-14')).toBe('14 dic');
     expect(dma('2027-01-05')).toBe('5 ene 2027');
     expect(fh('2026-12-26', HOY)).toBe('26 dic');
     expect(fh('2027-03-18', HOY)).toBe('18 mar 2027');
@@ -124,13 +124,13 @@ describe('Revisión semanal 2.0', () => {
   });
 
   it('una revisión hecha se puede desmarcar desde el botón, y se vuelve a marcar desde el aviso', () => {
-    act(() => { getState().plan.revisionesSemanales = { [LUNES]: { checks: [0], hecha: '2026-11-22' } }; });
+    act(() => { getState().plan.revisionesSemanales = { [LUNES]: { checks: [0], hecha: '2026-12-13' } }; });
     mostrar(<RevisionV2 {...props('#/metas/revision')} />);
     expect(screen.getByText('Hecha')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Deshacer “hecha”/ }));
     expect(plan().revisionesSemanales?.[LUNES]?.hecha).toBeUndefined();
     fireEvent.click(screen.getByRole('button', { name: 'Deshacer' }));
-    expect(plan().revisionesSemanales?.[LUNES]?.hecha).toBe('2026-11-22');
+    expect(plan().revisionesSemanales?.[LUNES]?.hecha).toBe('2026-12-13');
   });
 
   it('el uso de Claude se guarda al salir y, pasado el umbral, sugiere pausas que se confirman a mano (y se deshacen)', () => {
@@ -164,8 +164,8 @@ describe('Calibración 2.0', () => {
     mostrar(<CalibracionV2 {...props('#/metas/calibracion')} />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Calibración');
     expect(screen.getByText(/^Se calcula al publicar PetrIA 1\.0/)).toBeTruthy();
-    fireEvent.click(fila(/^23 nov/));
-    const prog = within(dialogo()).getByRole('textbox', { name: 'Horas de programación del 23 nov' });
+    fireEvent.click(fila(/^14 dic/));
+    const prog = within(dialogo()).getByRole('textbox', { name: 'Horas de programación del 14 dic' });
     fireEvent.change(prog, { target: { value: '3,5' } });
     fireEvent.blur(prog);
     expect(plan().horasManuales?.[HOY]?.programacion).toBe(3.5);
@@ -215,7 +215,7 @@ describe('Búsqueda 2.0', () => {
     escribir('Rol', 'AI Engineer');
     fireEvent.click(within(dialogo()).getByRole('button', { name: 'Guardar' }));
     expect(plan().entrevistas).toHaveLength(1);
-    expect(plan().entrevistas[0]).toMatchObject({ rol: 'AI Engineer', fecha: '2026-11-26', modalidad: 'remoto · entrevista técnica en inglés' });
+    expect(plan().entrevistas[0]).toMatchObject({ rol: 'AI Engineer', fecha: '2026-12-17', modalidad: 'remoto · entrevista técnica en inglés' });
     expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent('AI Engineer');
     fireEvent.click(fila(/^Preparación/));
     fireEvent.click(within(dialogo()).getByRole('checkbox', { name: /Investigar la empresa/ }));
@@ -223,7 +223,7 @@ describe('Búsqueda 2.0', () => {
   });
 
   it('lo que falló en una entrevista que pasó queda en ella y es tarjeta', () => {
-    act(() => { getState().plan.entrevistas = [{ id: 'e0', fecha: '2026-11-19', rol: 'Backend', empresa: 'Initech', prep: {} }]; });
+    act(() => { getState().plan.entrevistas = [{ id: 'e0', fecha: '2026-12-10', rol: 'Backend', empresa: 'Initech', prep: {} }]; });
     mostrar(<BusquedaV2 {...props('#/metas/trabajo')} />);
     fireEvent.click(fila(/^Backend · Initech/));
     escribir('Qué preguntaron o qué falló', 'Explicar RAG');
@@ -296,10 +296,10 @@ describe('Handyx 2.0', () => {
   });
 
   it('en pausa es de lectura y se retoma con confirmación', async () => {
-    act(() => { getState().plan.pausas = [{ id: 'z1', objetivo: 'handyx', desde: '2026-11-20', motivo: 'búsqueda intensiva' } as never]; });
+    act(() => { getState().plan.pausas = [{ id: 'z1', objetivo: 'handyx', desde: '2026-12-11', motivo: 'búsqueda intensiva' } as never]; });
     mostrar(<HandyxV2 {...props('#/metas/handyx')} />);
     expect(screen.queryByRole('button', { name: 'Sumar 1 hora' })).toBeNull();
-    expect(screen.getByText(/En pausa desde el 20 nov/)).toBeTruthy();
+    expect(screen.getByText(/En pausa desde el 11 dic/)).toBeTruthy();
     expect(screen.getByText('Búsqueda intensiva. Roadmap, cortes y backlog quedan congelados.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Retomar Handyx' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Retomar' }));

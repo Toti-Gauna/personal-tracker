@@ -7,7 +7,7 @@ import { useEffect } from 'react';
 import { avisarVersionNueva } from '../../lib/actualizacion';
 import type { Seccion } from '../../lib/routes';
 import { dateKey } from '../../data/time';
-import { avisoRespaldoV124Visto, avisoRespaldoV13Visto, restaurarRespaldoV124, restaurarRespaldoV13 } from '../../state/plan';
+import { avisoRespaldoV124Visto, avisoRespaldoV13Visto, avisoRespaldoV14Visto, restaurarRespaldoV124, restaurarRespaldoV13, restaurarRespaldoV14 } from '../../state/plan';
 import { useStore } from '../../state/store';
 import { marcarPesoPreguntado } from '../../state/train';
 import { cerrarHojas, useHojaAbierta } from '../../ui/checkins';
@@ -68,6 +68,27 @@ function AvisoPlanDeUnAnio() {
   return null;
 }
 
+/** v14: el plan arranca de verdad el 12 dic 2026: lo anterior sale del avance (menos PetrIA); se avisa una vez, con "Deshacer". */
+function AvisoPlanV14() {
+  const respaldo = useStore((s) => s.plan.respaldoV14);
+  useEffect(() => {
+    if (!respaldo || respaldo.aviso) return;
+    avisoRespaldoV14Visto(dateKey());
+    const n = (x?: object) => Object.keys(x ?? {}).length;
+    const cosas = [
+      n(respaldo.hitos) ? `${n(respaldo.hitos)} ${n(respaldo.hitos) === 1 ? 'tilde' : 'tildes'}` : null,
+      n(respaldo.versiones) + n(respaldo.fondo) ? 'versiones publicadas' : null,
+      n(respaldo.corrimientos) ? `${n(respaldo.corrimientos)} ${n(respaldo.corrimientos) === 1 ? 'corrimiento' : 'corrimientos'}` : null,
+      respaldo.empleo ? 'el Modo empleo' : null,
+    ].filter(Boolean).join(' · ');
+    aviso({
+      titulo: 'Plan v14: arranca el 12 dic', sub: `${cosas || 'Fechas nuevas'} quedaron fuera del avance. PetrIA: 138,5 h. Lo hecho se guardó.`, tono: 'info',
+      deshacer: () => { restaurarRespaldoV14(); aviso({ titulo: 'Lo de antes volvió', tono: 'hecho' }); }, duracion: 20_000,
+    });
+  }, [respaldo]);
+  return null;
+}
+
 interface Props {
   activa: Seccion | 'avance';
   pendientes: number;
@@ -89,6 +110,7 @@ export default function GlobalV2({ activa, pendientes, conBarra, conMini }: Prop
       <Checkins />
       <AvisoPlanNuevo />
       <AvisoPlanDeUnAnio />
+      <AvisoPlanV14 />
       <EstadoEstudioV2 />
     </>
   );

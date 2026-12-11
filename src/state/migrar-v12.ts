@@ -9,7 +9,9 @@
 import { conMazoLLM } from '../data/mazos';
 import { PAPERS_ID, actividadPapers } from '../data/papers';
 import { claveHito } from '../data/periodos-plan';
-import type { PlanState } from '../data/plan-state';
+import { PLAN_EXT } from '../data/plan-extendido';
+import type { EstadoVersion, PlanState } from '../data/plan-state';
+import { V122 } from '../data/v12-2';
 import { defaultPlan } from '../data/train-catalog';
 import type { TrainState } from '../data/train-types';
 import type { StudyState } from '../data/study-types';
@@ -39,7 +41,7 @@ export function migrarPlanV12(plan: PlanState): PlanState {
  * las notas, los leads ni los posts. Una sola vez (`versionPlan`).
  */
 export function migrarPlanV124(plan: PlanState, hoy: string): PlanState {
-  if (plan.versionPlan === 'v12.4' || plan.versionPlan === 'v13') return plan;
+  if (plan.versionPlan === 'v12.4' || plan.versionPlan === 'v13' || plan.versionPlan === 'v14') return plan;
   const cs = plan.corrimientos ?? {};
   if (!Object.keys(cs).length) return { ...plan, versionPlan: 'v12.4' };
   const { corrimientos: _c, ...resto } = plan;
@@ -62,7 +64,7 @@ export function migrarStudyV12(st: StudyState, hoy: string): StudyState {
  * exámenes reservados, las horas, lo tildado, las notas, los leads, los posts ni el historial de peso. Una sola vez (`versionPlan`).
  */
 export function migrarV13(plan: PlanState, train: TrainState, hoy: string): { plan: PlanState; train: TrainState } {
-  if (plan.versionPlan === 'v13') return { plan, train };
+  if (plan.versionPlan === 'v13' || plan.versionPlan === 'v14') return { plan, train };
   const cs = plan.corrimientos ?? {};
   const deFabricaAntes = ['pull', 'legs', 'push', 'upper', 'lower', null, null];
   const semanaDeFabrica = train.plan.template === 'ppl' && train.plan.days.length === 7 && train.plan.days.every((d, i) => d === deFabricaAntes[i]);
@@ -79,4 +81,60 @@ export function migrarV13(plan: PlanState, train: TrainState, hoy: string): { pl
     plan: { ...resto, versionPlan: 'v13', ...(Object.keys(respaldo).length > 1 ? { respaldoV13: respaldo } : {}) } as PlanState,
     train: { ...train, ...(meta95 ? { goalKg: 80 } : {}), ...(semanaDeFabrica ? { plan: defaultPlan() } : {}) },
   };
+}
+
+/** v14 · el día 1 del plan es el sábado 12 dic 2026: lo que tiene fecha antes no cuenta como avance. */
+export const INICIO_V14 = '2026-12-12';
+
+/**
+ * v14 · arranque real (12 dic 2026 → 12 dic 2027). Todas las fechas del plan son nuevas, así que el avance anterior se trata como cero,
+ * menos PetrIA (quedan 138,5 h): los corrimientos y el Modo empleo de antes, lo tildado con fecha anterior al 12 dic en los bloques del
+ * año 1 y las versiones publicadas de las apps y los slots salen del avance y se guardan en `respaldoV14` (vuelven con "Deshacer").
+ * No toca las horas, las notas, los leads, los posts, los exámenes reservados, P0 ni PetrIA. Una sola vez (`versionPlan`).
+ */
+export function migrarV14(plan: PlanState, hoy: string): PlanState {
+  if (plan.versionPlan === 'v14') return plan;
+  const respaldo: NonNullable<PlanState['respaldoV14']> = { fecha: hoy };
+  if (Object.keys(plan.corrimientos ?? {}).length) respaldo.corrimientos = plan.corrimientos;
+  if (plan.empleo) respaldo.empleo = plan.empleo;
+  // Lo tildado con fecha anterior al 12 dic en los bloques del año 1 (PetrIA y P0 se quedan como están).
+  const bloques = PLAN_EXT.bloques.filter((b) => b.fechas && !['P0', 'P1V0', 'P1'].includes(b.id));
+  const certs = new Set(bloques.flatMap((b) => (b.certs ?? []).map((c) => c.id)));
+  const esDelAnio = (k: string) => {
+    const m = /^v12:([^:]+)(?::|$)/.exec(k);
+    if (!m) return false;
+    return m[1] === 'cert' ? certs.has(k.split(':')[2]) : bloques.some((b) => b.id === m[1]);
+  };
+  const hitos: Record<string, { hecho?: string; fecha?: string }> = {};
+  for (const [k, h] of Object.entries(plan.hitos ?? {})) if (esDelAnio(k) && h.hecho && h.hecho < INICIO_V14) hitos[k] = h;
+  if (Object.keys(hitos).length) respaldo.hitos = hitos;
+  const versiones: Record<string, Record<string, EstadoVersion>> = {};
+  for (const [id, vs] of Object.entries(plan.versiones ?? {})) {
+    if (id === 'P1' || id === 'P0') continue;
+    const viejas = Object.fromEntries(Object.entries(vs).filter(([, v]) => v.publicada && v.publicada < INICIO_V14));
+    if (Object.keys(viejas).length) versiones[id] = viejas;
+  }
+  if (Object.keys(versiones).length) respaldo.versiones = versiones;
+  const fondo: Record<string, Record<string, { publicada?: string; foreground?: string }>> = {};
+  for (const [id, e] of Object.entries(plan.fondo ?? {})) {
+    if (!V122.secundarias.some((s) => s.id === id) && !V122.comerciales.some((c) => c.id === id)) continue;
+    const viejas = Object.fromEntries(Object.entries(e.versiones ?? {}).filter(([, v]) => v.publicada && v.publicada < INICIO_V14));
+    if (Object.keys(viejas).length) fondo[id] = viejas;
+  }
+  if (Object.keys(fondo).length) respaldo.fondo = fondo;
+
+  const { corrimientos: _c, empleo: _e, ...resto } = plan;
+  void _c; void _e;
+  const sinHitos = Object.fromEntries(Object.entries(plan.hitos ?? {}).filter(([k]) => !respaldo.hitos?.[k]));
+  const sinVersiones = Object.fromEntries(Object.entries(plan.versiones ?? {}).map(([id, vs]) => [id, Object.fromEntries(Object.entries(vs).filter(([v]) => !respaldo.versiones?.[id]?.[v]))]));
+  const sinFondo = Object.fromEntries(Object.entries(plan.fondo ?? {}).map(([id, e]) => [id, e.versiones ? { ...e, versiones: Object.fromEntries(Object.entries(e.versiones).filter(([v]) => !respaldo.fondo?.[id]?.[v])) } : e]));
+  const hayCambios = Object.keys(respaldo).length > 1;
+  return {
+    ...resto,
+    hitos: sinHitos,
+    ...(plan.versiones ? { versiones: sinVersiones } : {}),
+    ...(plan.fondo ? { fondo: sinFondo } : {}),
+    versionPlan: 'v14',
+    ...(hayCambios ? { respaldoV14: respaldo } : {}),
+  } as PlanState;
 }

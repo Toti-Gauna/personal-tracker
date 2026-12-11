@@ -30,6 +30,10 @@ export function fondoEn(fecha: string): FondoActivo {
 /** ¿Ese día es un día libre fijo? (la pausa del 20–26 dic 2027 y los dos descansos: no se trabaja, ni de fondo). */
 export const esDiaLibre = (fecha: string) => DIAS_LIBRES.some((d) => d.inicio <= fecha && fecha <= d.fin);
 
+/** v14 · lo que se arma de paso en el bloque de fondo ese día: las herramientas con ventana propia (Alawys v0.1, del 12 al 18 dic) con su nombre y versión. */
+export const herramientasDeFondo = (fecha: string): string[] =>
+  V122.herramientas.flatMap((h) => h.versiones.filter((v) => v.donde === 'fecha' && !!v.hasta && v.fecha! <= fecha && fecha <= v.hasta).map((v) => `${h.nombre} v${v.id}`));
+
 /** Las pistas de fondo con algo activo ese día, sin las que pausaste a mano. */
 export function pistasActivas(fecha: string, pausadas: readonly PistaFondo[] = []): PistaFondo[] {
   const f = fondoEn(fecha);
@@ -73,7 +77,7 @@ export function fondoParaRutina(fecha: string, pausados: Record<string, string |
   const app = f.secundaria.find((x) => activo(x.app.id));
   const slot = f.comercial && activo(f.comercial.id) ? f.comercial : null;
   return {
-    secundaria: app ? { nombre: `${app.app.nombre} v${app.version}` } : false,
+    secundaria: app ? { nombre: `${app.app.nombre} v${app.version}`, ...(herramientasDeFondo(fecha).length ? { tambien: herramientasDeFondo(fecha) } : {}) } : false,
     comercial: slot ? { nombre: nombreSlot(slot, elegidas[slot.id]), fase: faseComercial(slot, fecha) } : false,
   };
 }

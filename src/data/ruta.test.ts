@@ -125,8 +125,8 @@ describe('de la ruta a tu día', () => {
     vi.setSystemTime(new Date(2026, 10, 16, 7, 0));
     resetState();
     register('Toti', 'Abi', D);
-    // v12.1 y la v13 no tienen bloque diario de matemática (m1–m4 archivados; la matemática es de las ventanas): la ruta se prueba con la meta de programación.
-    startDay('completo', '04:00', D);
+    // v12.1, la v13 y la v14 no tienen bloque diario de matemática (m1–m4 archivados; la matemática es de las ventanas): la ruta se prueba con la meta de programación.
+    startDay('completo', '05:00', D);
   });
   afterEach(() => vi.useRealTimers());
 
@@ -135,9 +135,9 @@ describe('de la ruta a tu día', () => {
     expect(bl.math).toBeUndefined();
     expect(bl.prog).toMatchObject({ ref: 'b1-prog-python', part: 'learn' });
     expect(bl.abi.ref).toBeUndefined();
-    // Con la rutina del plan v13 no hay bloque de Handyx ni de clipping (en pausa).
+    // Con la rutina del plan v14 no hay bloque de Handyx ni de clipping (en pausa).
     setPlanSettings({ modo: 'busqueda-intensiva' });
-    startDay('completo', '04:00', '2026-11-18');
+    startDay('completo', '05:00', '2026-11-18');
     const v12 = Object.fromEntries(getState().days['2026-11-18'].blocks.map((b) => [b.key, b]));
     expect(v12.handyx).toBeUndefined();
     expect(v12.clipping).toBeUndefined();
@@ -151,8 +151,8 @@ describe('de la ruta a tu día', () => {
     for (const t of prog.tasks) marcarTarea(D, 'prog', t.id);
     const s = getState();
     const p = progressMap(s.ruta.log);
-    // La semana de proyecto de lunes a viernes: 13 metas.
-    expect(mejoraDia(s.days[D])).toBeCloseTo(1 / 13);
+    // La semana de proyecto de lunes a viernes con la rutina de las 5 am (v14, sin bloque de despertar): 12 metas.
+    expect(mejoraDia(s.days[D])).toBeCloseTo(1 / 12);
     expect(p['b1-prog-python']).toBe(0.5);
     expect(laneStatus(B1, 'prog', D, p).done).toBe(antes.done + 0.5);
     const semana = weekPlan(D).plan.goals.find((g) => g.lane === 'prog')!;
@@ -175,8 +175,8 @@ describe('de la ruta a tu día', () => {
   it('el próximo día de estudio pide el próximo paso: construir lo aprendido de Python', () => {
     const prog = getState().days[D].blocks.find((b) => b.key === 'prog')!;
     for (const t of prog.tasks) marcarTarea(D, 'prog', t.id);
-    // En la v13 no hay día libre semanal: el martes ya pide el próximo paso del tema de programación.
-    startDay('completo', '04:00', '2026-11-17');
+    // En la v14 no hay día libre semanal: el martes ya pide el próximo paso del tema de programación.
+    startDay('completo', '05:00', '2026-11-17');
     expect(getState().days['2026-11-17'].blocks.find((b) => b.key === 'prog')).toMatchObject({ ref: 'b1-prog-python', part: 'build' });
   });
 
@@ -212,7 +212,7 @@ describe('de la ruta a tu día', () => {
     const { key, plan } = weekPlan(D);
     saveWeek(key, { ...plan, goals: plan.goals.slice(0, 1), edited: true });
     expect(weekPlan(D).plan.goals).toHaveLength(1);
-    startDay('completo', '04:00', '2026-11-18');
+    startDay('completo', '05:00', '2026-11-18');
     const sin = getState().days['2026-11-18'];
     sin.blocks.forEach((b) => { delete b.ref; delete b.part; });
     ensureDayRefs('2026-11-18');

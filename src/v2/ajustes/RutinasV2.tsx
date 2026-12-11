@@ -7,7 +7,7 @@ import { useMemo, useState } from 'react';
 import { AREAS } from '../../data/defaults';
 import { PLANTILLAS, adaptarRutina, generarRutina, restriccionesDe, rutinaParaFecha, type AsignacionRutina, type Fijo, type Generada, type Necesidad, type Restricciones } from '../../data/motor-rutinas';
 import { RAMA_NOMBRE } from '../../data/ramas';
-import { blockMin, isMeta, type RoutineBlock } from '../../data/routines';
+import { PRESETS_RUTINA, blockMin, isMeta, presetInfo, type PresetRutina, type RoutineBlock } from '../../data/routines';
 import { fmtDur } from '../../data/time';
 import type { DayLog, RamaOMain } from '../../data/types';
 import { ir } from '../../lib/routes';
@@ -58,6 +58,7 @@ function Inicio({ day }: { day: DayLog }) {
   const rutinas = useStore((s) => s.plan.rutinasPropias) ?? [];
   const asig = useStore((s) => s.plan.asignacionesRutina) ?? [];
   const [plantilla, setPlantilla] = useState<(typeof PLANTILLAS)[number] | null>(null);
+  const [presetAbierto, setPresetAbierto] = useState<PresetRutina | null>(null);
   const desdePlantilla = (p: (typeof PLANTILLAS)[number]) => ir(`ajustes-rutinas/${guardarRutina({ nombre: `${p.nombre} (copia)`, origen: p.id, creada: day.date, bloques: p.bloques })}`);
 
   const borrar = (id: string) => {
@@ -100,6 +101,18 @@ function Inicio({ day }: { day: DayLog }) {
       </Grupo>
 
       <span id="ax-plantillas" />
+      <Grupo titulo="Rutinas por defecto (5, 6, 7 y 8 am)">
+        {PRESETS_RUTINA.map((n) => {
+          const info = presetInfo(n);
+          const lista = PLANTILLAS.filter((p) => p.grupo === 'preset' && p.id.startsWith(`plantilla:r${n}-`));
+          return (
+            <div key={n} className="capa-1 s-lista">
+              <Fila titulo={info.nombre} nota={`Dormís a las ${info.dormir}${info.recuperacion ? ' · días de recuperación' : ''}`} valor={`${lista.length} rutinas`} onClick={() => setPresetAbierto(presetAbierto === n ? null : n)} />
+              {presetAbierto === n && lista.map((p) => <Fila key={p.id} titulo={p.nombre.replace(/^Rutina \d am · /, '')} valor={`${p.bloques.filter(isMeta).length} metas`} onClick={() => setPlantilla(p)} />)}
+            </div>
+          );
+        })}
+      </Grupo>
       {(['v12', 'archivada'] as const).map((g) => (
         <Grupo key={g} titulo={g === 'v12' ? 'Plantillas del plan' : 'Plantillas archivadas'}>
           <div className="capa-1 s-lista">
@@ -331,7 +344,7 @@ function AdaptarHoy({ day }: { day: DayLog }) {
   const opciones = [
     { valor: 'hoy', etiqueta: 'La de hoy', nota: day.rutinaPropia ?? 'La del plan' },
     ...propias.map((r) => ({ valor: `rut:${r.id}`, etiqueta: r.nombre, nota: 'Tuya' })),
-    ...PLANTILLAS.map((p) => ({ valor: `pl:${p.id}`, etiqueta: p.nombre, nota: p.grupo === 'v12' ? 'Plantilla del plan' : 'Plantilla archivada' })),
+    ...PLANTILLAS.map((p) => ({ valor: `pl:${p.id}`, etiqueta: p.nombre, nota: p.grupo === 'preset' ? 'Rutina por defecto' : p.grupo === 'v12' ? 'Plantilla del plan' : 'Plantilla archivada' })),
   ];
   return (
     <Marco className="ax" titulo="Adaptar hoy" volver={{ href: '#/hoy', nombre: 'Hoy' }} info={INFO_HOY}
