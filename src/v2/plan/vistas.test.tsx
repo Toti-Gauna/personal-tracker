@@ -14,7 +14,7 @@ import { RADIO_0, caminoPlano, constelacion, puntoEn, reparto, tramo } from './c
 import { acotar, anchoDe, carriles, diaEn, empezados, escalaDe, limitesPpd, marcasEje, ppdDe, scrollAlEscalar, tipoDe, xDe, zoomCercano } from './linea-datos';
 import PlanV2 from './PlanV2';
 
-const HOY = '2026-11-30'; // lunes; PetrIA (P1) corre del 21 nov (el inicio se mantiene) al 22 dic (v13)
+const HOY = '2026-12-15'; // martes, día 4 del plan v14; PetrIA (P1) corre del 12 dic al 5 ene (con 0 h cargadas ya va atrasada)
 const Pantalla = ({ hash, hoy = HOY }: { hash: string; hoy?: string }) => (
   <><PlanV2 ruta={leerRuta(hash)} day={getState().days[HOY]} today={hoy} /><GlobalV2 activa="metas" pendientes={0} conBarra={false} conMini={false} /></>
 );
@@ -22,7 +22,7 @@ const abrir = (hash: string, hoy?: string) => render(<Pantalla hash={hash} hoy={
 const arbol = (hoy = HOY) => renderHook(() => usePeriodos(hoy)).result.current.arbol;
 const fondo = () => { const p = getState().plan; return { sec: periodosSecundarias(p).map((x) => medir(x, HOY)), com: periodosComerciales(p).map((x) => medir(x, HOY)) }; };
 
-beforeEach(() => { localStorage.clear(); resetState(); register('Toti', 'Abi', HOY); startDay('completo', '04:00', HOY); location.hash = ''; });
+beforeEach(() => { localStorage.clear(); resetState(); register('Toti', 'Abi', HOY); startDay('completo', '05:00', HOY); location.hash = ''; });
 afterEach(() => { act(() => limpiarCapas()); });
 
 describe('Plan 2.0 · las tres vistas', () => {
@@ -58,7 +58,7 @@ describe('Línea 2.0 · los datos', () => {
   it('un carril por tipo de bloque, en orden, y los dos de fondo al final', () => {
     const c = carriles(arbol(), fondo());
     expect(c.map((x) => x.id)).toEqual(['proyectos', 'certs', 'mate', 'idioma', 'cierres', 'secundaria', 'comercial']);
-    expect(c.slice(0, 5).reduce((n, x) => n + x.barras.length, 0)).toBe(20); // cada bloque, en un solo carril (v13: los 20 ítems del año 1)
+    expect(c.slice(0, 5).reduce((n, x) => n + x.barras.length, 0)).toBe(20); // cada bloque, en un solo carril (v14: los 20 ítems del año 1)
     expect(c[0].barras[0].id).toBe('P1');
     expect(c[2].barras.every((b) => tipoDe(b.id) === 'ventana')).toBe(true);
     expect(c.filter((x) => x.fondo).map((x) => x.id)).toEqual(['secundaria', 'comercial']);
@@ -66,26 +66,26 @@ describe('Línea 2.0 · los datos', () => {
   });
 
   it('la escala lleva de fechas a píxeles y vuelve', () => {
-    const e = escalaDe('2026-11-21', '2027-11-29', 4); // del primer día del plan al último (29 nov 2027)
-    expect(e.dias).toBe(374);
-    expect(xDe(e, '2026-11-21')).toBe(0);
-    expect(xDe(e, '2026-11-23')).toBe(8);
-    expect(anchoDe(e, '2026-11-21', '2026-12-22')).toBe(32 * 4);
-    expect(diaEn(e, 9)).toBe('2026-11-23');
-    expect(diaEn(e, -50)).toBe('2026-11-21');
-    expect(diaEn(e, 1e9)).toBe('2027-11-29');
+    const e = escalaDe('2026-12-12', '2027-12-12', 4); // del primer día del plan al último (12 dic 2027)
+    expect(e.dias).toBe(366);
+    expect(xDe(e, '2026-12-12')).toBe(0);
+    expect(xDe(e, '2026-12-14')).toBe(8);
+    expect(anchoDe(e, '2026-12-12', '2027-01-05')).toBe(25 * 4);
+    expect(diaEn(e, 9)).toBe('2026-12-14');
+    expect(diaEn(e, -50)).toBe('2026-12-12');
+    expect(diaEn(e, 1e9)).toBe('2027-12-12');
   });
 
   it('los zooms con nombre, sus límites y el más cercano a una escala', () => {
-    expect(ppdDe('todo', 350, 374)).toBeCloseTo(350 / 374);
-    expect(ppdDe('anio', 365, 374)).toBe(1);
-    expect(ppdDe('mes', 300, 374)).toBe(10);
-    const l = limitesPpd(350, 374);
+    expect(ppdDe('todo', 350, 366)).toBeCloseTo(350 / 374);
+    expect(ppdDe('anio', 365, 366)).toBe(1);
+    expect(ppdDe('mes', 300, 366)).toBe(10);
+    const l = limitesPpd(350, 366);
     expect(acotar(0.01, l)).toBe(l.min);
     expect(acotar(999, l)).toBe(25); // dos semanas, como mucho
-    expect(zoomCercano(ppdDe('trimestre', 350, 374), 350, 374)).toBe('trimestre');
-    expect(zoomCercano(ppdDe('mes', 350, 374) * 1.2, 350, 374)).toBe('mes');
-    expect(zoomCercano(l.min, 350, 374)).toBe('todo');
+    expect(zoomCercano(ppdDe('trimestre', 350, 366), 350, 366)).toBe('trimestre');
+    expect(zoomCercano(ppdDe('mes', 350, 366) * 1.2, 350, 366)).toBe('mes');
+    expect(zoomCercano(l.min, 350, 366)).toBe('todo');
   });
 
   it('al acercar, el día bajo el dedo no se mueve', () => {
@@ -96,17 +96,17 @@ describe('Línea 2.0 · los datos', () => {
   });
 
   it('el eje marca todos los meses si entran, y si no, cada tres (enero siempre, con el año)', () => {
-    const cerca = marcasEje(escalaDe('2026-11-21', '2027-03-10', 4));
-    expect(cerca.map((m) => m.texto)).toEqual(['dic', 'ene 27', 'feb', 'mar']);
+    const cerca = marcasEje(escalaDe('2026-12-12', '2027-03-10', 4)); // el 1 de dic ya pasó: la primera marca es enero
+    expect(cerca.map((m) => m.texto)).toEqual(['ene 27', 'feb', 'mar']);
     expect(cerca.filter((m) => m.fuerte).map((m) => m.fecha)).toEqual(['2027-01-01']);
-    const lejos = marcasEje(escalaDe('2026-11-21', '2027-11-29', 0.5));
+    const lejos = marcasEje(escalaDe('2026-12-12', '2027-12-12', 0.5));
     expect(lejos.map((m) => m.texto)).toEqual(['ene 27', 'abr', 'jul', 'oct']);
   });
 
   it('las horas: los bloques que ya empezaron, el más nuevo primero', () => {
     expect(empezados(arbol(), HOY).map((p) => p.id)).toEqual(['P1']);
-    // El 5 ene ya corren las horas de inglés (E1, 4–15 ene), después de la Cert window 1 (23 dic–3 ene) y de PetrIA (hasta el 22 dic).
-    expect(empezados(arbol('2027-01-05'), '2027-01-05').map((p) => p.id)).toEqual(['E1', 'CW1', 'P1']);
+    // El 17 ene ya corren las horas de inglés (E1, 16–27 ene), después de la Cert window 1 (6–15 ene) y de PetrIA (hasta el 5 ene).
+    expect(empezados(arbol('2027-01-17'), '2027-01-17').map((p) => p.id)).toEqual(['E1', 'CW1', 'P1']);
   });
 });
 
