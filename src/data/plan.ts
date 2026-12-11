@@ -492,7 +492,9 @@ const ultimoTramo = () => TRAMOS.filter((t) => !t.pausa).reduce((m, t) => ((t.fi
 export function tramoActivo(fecha: string, t0 = T0_PLAN) {
   // Ola 27: por fecha exacta (el calendario se mide en horas). Antes de T0, el primero; después del final, el último.
   const f = addDays(fecha, -dias(CFG_HORAS.t0, t0));
-  const t = tramoEnFecha(f) ?? (f < (TRAMOS[0].inicio ?? '') ? TRAMOS[0] : ultimoTramo());
+  // v14: entre PetrIA v0 (hasta el 20 nov) y el arranque real (12 dic) no hay bloque: esos días son del que viene, no del último del año.
+  const proximo = () => TRAMOS.filter((x) => !x.pausa && !!x.inicio && x.inicio > f).reduce<Tramo | undefined>((m, x) => (!m || x.inicio! < m.inicio! ? x : m), undefined);
+  const t = tramoEnFecha(f) ?? (f < (TRAMOS[0].inicio ?? '') ? TRAMOS[0] : proximo() ?? ultimoTramo());
   const ini = t.inicio ?? inicioSemana(t.desde, CFG_HORAS.t0);
   const fin = t.fin ?? finSemana(t.hasta, CFG_HORAS.t0);
   // "Semana n de N": las horas del tramo repartidas en sus N semanas (con el calendario viejo, tramos de 24,5 h; con la v7, las

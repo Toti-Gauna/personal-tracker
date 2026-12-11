@@ -68,7 +68,7 @@ export const PROY_V7 = raw as unknown as ProyectosV7;
 export const fichaV7 = (id: string): FichaV7 | undefined => PROY_V7.proyectos[id];
 
 /** Revisa el JSON: cada proyecto con puesto y versiones; versiones en orden, sin solaparse y dentro de las fechas del roadmap del bloque. */
-export function validarV7(doc: ProyectosV7, bloques: { id: string; tipo: string; horas?: number; roadmap?: { inicio: string; fin: string } }[]): string[] {
+export function validarV7(doc: ProyectosV7, bloques: { id: string; tipo: string; horas?: number; roadmap?: { inicio: string; fin: string }; restante?: { horas: number; desde: string } }[]): string[] {
   const err: string[] = [];
   if (doc.estandar.length !== 12) err.push(`el estándar tiene ${doc.estandar.length} puntos y son 12`);
   for (const b of bloques.filter((x) => x.tipo === 'proyecto' && !(x as { archivado?: unknown }).archivado)) {
@@ -82,12 +82,15 @@ export function validarV7(doc: ProyectosV7, bloques: { id: string; tipo: string;
       if (!v.inicio || !v.fin) { err.push(`${b.id} ${v.id}: sin fechas`); continue; }
       if (v.fin < v.inicio) err.push(`${b.id} ${v.id}: termina antes de empezar`);
       if (previo && v.inicio <= previo) err.push(`${b.id} ${v.id}: se solapa con la versión anterior`);
-      if (b.roadmap && (v.inicio < b.roadmap.inicio || v.fin > b.roadmap.fin)) err.push(`${b.id} ${v.id}: cae fuera de las fechas del bloque (${b.roadmap.inicio} a ${b.roadmap.fin})`);
+      // v14: lo que ya se hizo antes de que arrancara el bloque (PetrIA 1.0, 21 a 25 nov) queda fuera de sus fechas.
+      const previa = b.restante && v.fin < b.restante.desde;
+      if (b.roadmap && !previa && (v.inicio < b.roadmap.inicio || v.fin > b.roadmap.fin)) err.push(`${b.id} ${v.id}: cae fuera de las fechas del bloque (${b.roadmap.inicio} a ${b.roadmap.fin})`);
       previo = v.fin;
     }
     const conHoras = p.versiones.filter((v) => v.horas != null);
     const suma = conHoras.reduce((s, v) => s + v.horas!, 0);
-    if (b.horas && conHoras.length && suma !== b.horas) err.push(`${b.id}: las versiones suman ${suma} h y el bloque tiene ${b.horas}`);
+    // v14: con horas por hacer (`restante`), las horas del bloque son las que faltan, no la suma de todas las versiones.
+    if (b.horas && !b.restante && conHoras.length && suma !== b.horas) err.push(`${b.id}: las versiones suman ${suma} h y el bloque tiene ${b.horas}`);
   }
   return err;
 }
