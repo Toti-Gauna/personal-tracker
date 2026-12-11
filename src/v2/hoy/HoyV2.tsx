@@ -32,8 +32,17 @@ import './hoy.css';
 
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
-/** v14: desde cuándo se pregunta la rutina de mañana: el primer hábito del cierre (el recall), o las 20:00 si el día no lo tiene. */
-const cierreDesde = (day: DayLog): number => { const b = day.blocks.find((x) => x.key === 'recall' || x.key === 'revision'); return b ? toMin(b.start) : 20 * 60; };
+/**
+ * v14: desde cuándo se pregunta la rutina de mañana: el primer hábito del cierre (el recall), o las 20:00 si el día no lo tiene. En la
+ * rutina de las 8 am el cierre cruza la medianoche (el recall empieza a las 00:00): ahí se pregunta desde el bloque anterior.
+ */
+const cierreDesde = (day: DayLog): number => {
+  const i = day.blocks.findIndex((x) => x.key === 'recall' || x.key === 'revision');
+  if (i < 0) return 20 * 60;
+  const m = toMin(day.blocks[i].start);
+  const antes = i > 0 ? toMin(day.blocks[i - 1].start) : -1;
+  return m < antes ? antes : m;
+};
 
 export default function HoyV2({ day }: PropsV2) {
   const settings = useStore((s) => s.settings)!;

@@ -240,7 +240,7 @@ export function routineFor(date: string, cfg: RutinaCfg = {}, file: RoutinesFile
 /** Ola 31 · la rutina del domingo de un fin de semana: la variante con `soloDias: [7]` del mismo modo, o el mismo fin de semana. */
 export function domingoDe(finde: DayType, file: RoutinesFile = ROUTINES_FILE): DayType {
   const f = file.dayRoutines[finde];
-  return DAY_TYPES.find((t) => t !== finde && file.dayRoutines[t]?.soloDias?.includes(7) && file.dayRoutines[t].modo === f?.modo && file.dayRoutines[t].plantilla === f?.plantilla && file.dayRoutines[t].reemplaza === f?.reemplaza) ?? finde;
+  return DAY_TYPES.find((t) => t !== finde && file.dayRoutines[t]?.soloDias?.includes(7) && file.dayRoutines[t].modo === f?.modo && file.dayRoutines[t].plantilla === f?.plantilla && file.dayRoutines[t].preset === f?.preset && file.dayRoutines[t].reemplaza === f?.reemplaza) ?? finde;
 }
 
 /** v14 · la rutina por defecto de un día: la que elegiste para ese día; si no, la última que usaste; si no, la de las 5 am. */

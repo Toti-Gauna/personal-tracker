@@ -2534,7 +2534,7 @@
      "donde": "fecha",
      "fecha": "2026-12-12",
      "hasta": "2026-12-18",
-     "linea": "modo interactivo + flags; presets web-next, mern, petria (del repo de PetrIA); pack de agentes (CLAUDE.md + subagentes); Docker compose; CI; .env.example validado; hook de gitleaks. Se arma en segundo plano con la PC nueva: 1 h por día que sale de PetrIA."
+     "linea": "modo interactivo + flags; presets web-next, mern, petria (del repo de PetrIA); pack de agentes (CLAUDE.md + subagentes); Docker compose; CI; .env.example validado; hook de gitleaks. Se arma de fondo del 12 al 18 dic, en el bloque de 2 h que comparte con JulIA."
     },
     {
      "id": "0.2",
@@ -2737,7 +2737,7 @@
      "origen": "draftly",
      "donde": "fecha",
      "fecha": "2027-02-06",
-     "linea": "Isolated execution + shared hot-reload preview, extracted from Hangar when Cursor v2 needs it."
+     "linea": "Isolated execution + shared hot-reload preview, extracted from Hangar when Draftly v3.0 needs it."
     }
    ]
   },

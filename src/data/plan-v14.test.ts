@@ -84,7 +84,7 @@ describe('v14 · los datos del año 1', () => {
   });
   it('la etapa 1 va del 12 dic 2026 al 12 dic 2027 y las cinco fases son las del doc', () => {
     expect(PLAN_EXT.etapas[0]).toMatchObject({ n: 1, inicio: '2026-12-12', fin: '2027-12-12' });
-    expect(PLAN_EXT.fases.map((f) => [f.id, f.inicio, f.fin])).toEqual([
+    expect((PLAN_EXT.fases ?? []).map((f) => [f.id, f.inicio, f.fin])).toEqual([
       ['F1', '2026-12-12', '2027-03-08'], ['F2', '2027-03-09', '2027-07-14'], ['F3', '2027-07-15', '2027-08-26'], ['F4', '2027-08-27', '2027-10-06'], ['F5', '2027-10-07', '2027-12-05'],
     ]);
   });
