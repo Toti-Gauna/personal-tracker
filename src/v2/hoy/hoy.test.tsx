@@ -244,6 +244,25 @@ describe('Hoy 2.0 · la pantalla', () => {
     expect(semana().getByText(/^1 de \d+$/)).toBeInTheDocument();
   });
 
+  it('v14: en el cierre aparece "Mañana": se elige a qué hora arrancás (5, 6, 7 u 8 am) y rige la rutina elegida para el día siguiente', () => {
+    const { unmount } = hoy('09:30');
+    expect(screen.queryByRole('region', { name: 'Mañana' })).toBeNull(); // antes del cierre (20:30) no se pregunta
+    unmount();
+    vi.useRealTimers();
+    const r = hoy('20:45');
+    const manana = within(screen.getByRole('region', { name: 'Mañana' }));
+    const opciones = manana.getAllByRole('radio');
+    expect(opciones.map((o) => o.textContent)).toEqual(['5 am', '6 am', '7 am', '8 am']);
+    expect(manana.getByRole('radio', { name: '5 am' })).toBeChecked(); // sin respuesta rige la última: la de las 5 am por defecto
+    expect(manana.getByText(/^Rutina 5 am: dormís a las 21:30, semana de proyecto, .* h netas\.$/)).toBeInTheDocument();
+    fireEvent.click(manana.getByRole('radio', { name: '7 am' }));
+    r.otra();
+    expect(getState().plan.rutinaPreset).toEqual({ ultimo: '7', porFecha: { '2026-12-22': '7' } });
+    const despues = within(screen.getByRole('region', { name: 'Mañana' }));
+    expect(despues.getByRole('radio', { name: '7 am' })).toBeChecked();
+    expect(despues.getByText(/^Rutina 7 am: dormís a las 23:30, semana de proyecto,/)).toBeInTheDocument();
+  });
+
   it('sin nada por delante invita a cerrar el día; cerrado, muestra el XP', () => {
     act(() => { for (const b of dia().blocks) saltear(HOY, b.key, true); });
     const { unmount } = hoy('12:00');

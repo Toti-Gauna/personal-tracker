@@ -134,6 +134,9 @@ describe('qué toca en cada fecha', () => {
     expect(caso('2026-11-16')).toEqual({ semana: 1, bim: 'B1 · semana 1 de 9', tramo: 'P0 1/1' });
     expect(caso('2026-11-19')).toEqual({ semana: 1, bim: 'B1 · semana 1 de 9', tramo: 'P1V0 1/1' });
     expect(caso('2026-12-12')).toEqual({ semana: 4, bim: 'B1 · semana 4 de 9', tramo: 'P1 1/4' });
+    // Entre PetrIA v0 (hasta el 20 nov) y el arranque real (12 dic) no hay bloque: esos días son del que viene.
+    expect(caso('2026-11-21').tramo).toBe('P1 1/4');
+    expect(caso('2026-12-11').tramo).toBe('P1 1/4');
     expect(faseTrabajo('2026-11-16').id).toBe('busqueda');
     // El plan de idiomas de 6 años y Handyx quedan archivados/pausados, pero sus datos se conservan.
     expect(faseIngles('2026-11-16')).toMatchObject({ id: 'a1-mwm', nombre: 'Measure What Matters', desde: 1, hasta: 6 });

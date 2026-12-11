@@ -34,9 +34,10 @@ describe('períodos', () => {
     // Ola 8: el bimestre de la app es el del plan T+18 (9 semanas desde T0) con su nombre sugerido.
     expect(bimester('2026-11-16', '2026-12-14')).toMatchObject({ n: 1, week: 5, weeks: 9, name: 'El despegue' });
     expect(bimester('2026-11-16', '2027-01-18')).toMatchObject({ n: 2, week: 1, name: 'VitalIA y Cert window 2' });
-    // v13: el calendario por semanas cierra en T+18 (29 nov 2027, la semana 55) con 7 bimestres; el B7 tiene 1 semana y después queda en el último.
-    expect(bimester('2026-11-16', '2027-09-30')).toMatchObject({ n: 6, week: 1, weeks: 9, name: 'AdversarIA' });
-    expect(bimester('2026-11-16', '2028-05-14')).toMatchObject({ n: 7, week: 1, weeks: 1 });
+    // v14: el calendario por semanas cierra en T+18 (12 dic 2027, la semana 56) con 7 bimestres; el B7 tiene 2 semanas y después queda en el último.
+    expect(bimester('2026-11-16', '2027-09-30')).toMatchObject({ n: 6, week: 1, weeks: 9, name: 'Cert window 8 y AdversarIA' });
+    expect(bimester('2026-11-16', '2027-12-12')).toMatchObject({ n: 7, week: 2, weeks: 2, name: 'AdversarIA' });
+    expect(bimester('2026-11-16', '2028-05-14')).toMatchObject({ n: 7, weeks: 2 });
     expect(bimester('2026-11-16', '2026-12-14', { 1: 'El salto' }).name).toBe('El salto');
   });
 });

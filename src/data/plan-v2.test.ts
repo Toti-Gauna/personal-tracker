@@ -94,9 +94,9 @@ describe('ola 24 · migración y calendario vivo', () => {
     resetState(s);
     const plan = await import('./plan');
     // La v7 no tiene semanas extra: lo apagado no cambia nada, pero se conserva.
-    expect(plan.TRAMOS.find((t) => t.id === 'P1')).toMatchObject({ extra: 0, plataforma: 0, meta: 5, horas: 193.5 });
+    expect(plan.TRAMOS.find((t) => t.id === 'P1')).toMatchObject({ extra: 0, plataforma: 0, meta: 4, horas: 138.5 });
     const conPausa = plan.SEMANAS;
-    // v13: no hay pausa de fin de año (solo los días libres fijos del 25 dic y el 1 ene, con fechas explícitas): apagarla no cambia las semanas.
+    // v14: no hay pausa de fin de año (solo los días libres fijos del 25 dic y el 1 ene, con fechas explícitas): apagarla no cambia las semanas.
     // Apagar la plataforma de P3 la saca solo de P3 (y se guarda).
     setPausaFinDeAnio(false);
     expect(plan.SEMANAS).toBe(conPausa);
@@ -107,7 +107,7 @@ describe('ola 24 · migración y calendario vivo', () => {
     setState((x) => x);
     resetState();
     expect([SEMANAS, TRAMOS.length]).toBeTruthy();
-    // T+18 es el fin del año 1 (29 nov 2027): 55 semanas desde el lunes 16 nov 2026.
-    expect(plan.SEMANAS).toBe(55);
+    // T+18 es el fin del año 1 (12 dic 2027): 56 semanas desde el lunes 16 nov 2026.
+    expect(plan.SEMANAS).toBe(56);
   });
 });

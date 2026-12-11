@@ -11,12 +11,12 @@ const nombres = (id: string) => bloque(id).tecnologias!.map((t) => t.nombre);
 const marca = (id: string, n: string) => bloque(id).tecnologias!.find((t) => t.nombre === n);
 
 describe('ola 30 · tecnologías de los proyectos (salen del stack del roadmap v7)', () => {
-  it('el JSON valida y cada proyecto lleva sus tecnologías; el calendario por semanas (sin horas, con fechas explícitas) suma 59', () => {
+  it('el JSON valida y cada proyecto lleva sus tecnologías; el calendario por semanas (sin horas, con fechas explícitas) suma 57', () => {
     expect(validar(raw)).toEqual([]);
-    // v13: los bloques llevan fechas explícitas (16 nov 2026 a 29 nov 2027); cada uno cuenta al menos 1 semana.
-    // Semanas base de la única etapa (el año 1): 59, y ya no hay semana de pausa de diciembre.
-    expect(totalSemanas(calendario())).toBe(59);
-    expect(PLAN_EXT.etapas.map((e) => e.semanasBase)).toEqual([59]);
+    // v14: los bloques llevan fechas explícitas (16 nov 2026 a 12 dic 2027); cada uno cuenta al menos 1 semana.
+    // Semanas base de la única etapa (el año 1): 57, y ya no hay semana de pausa de diciembre.
+    expect(totalSemanas(calendario())).toBe(57);
+    expect(PLAN_EXT.etapas.map((e) => e.semanasBase)).toEqual([57]);
     expect(PLAN_EXT.bloques.filter((b) => b.tipo === 'proyecto').every((b) => Array.isArray(b.tecnologias))).toBe(true);
     // El stack ya no vive en data/plan.json: sale de las tecnologías.
     // (se lee del archivo: el módulo `plan` muta su copia al armar el calendario vivo).

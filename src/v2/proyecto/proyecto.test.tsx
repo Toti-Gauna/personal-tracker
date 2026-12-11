@@ -15,7 +15,7 @@ import { diaMes, fichaFilas, mayuscula, primeraFrase, rotuloBloque, tituloCorto,
 import { ANCHO, ALTO, MOTIVOS, motivoDe, portada, semilla } from './portada-datos';
 import Rutas from './Rutas';
 
-const HOY = '2026-11-23';
+const HOY = '2026-12-14'; // lunes, día 3 del plan v14
 const plan = () => getState().plan;
 const abrir = (param: string, hoy = HOY) => render(<><Rutas param={param} hoy={hoy} /><GlobalV2 activa="metas" pendientes={0} conBarra={false} conMini={false} /></>);
 const fila = (nombre: RegExp | string) => screen.getByRole('button', { name: nombre });
@@ -27,7 +27,7 @@ const escribir = (etiqueta: string | RegExp, v: string, salir = false) => {
   if (salir) fireEvent.blur(c);
 };
 
-beforeEach(() => { localStorage.clear(); resetState(); register('Toti', 'Abi', HOY); startDay('completo', '04:00', HOY); location.hash = ''; });
+beforeEach(() => { localStorage.clear(); resetState(); register('Toti', 'Abi', HOY); startDay('completo', '05:00', HOY); location.hash = ''; });
 afterEach(() => { act(() => limpiarCapas()); });
 
 describe('Portada · el dibujo generado', () => {
@@ -205,7 +205,7 @@ describe('Página de un bloque', () => {
     abrir('proyecto/CW1');
     const ex = screen.getByRole('link', { name: /Claude Certified Architect/ });
     expect(ex.getAttribute('href')).toBe('#/metas/cert/claude-architect');
-    expect(ex.textContent).toContain('en 36 d'); // del 23 nov al examen del 29 dic
+    expect(ex.textContent).toContain('en 28 d'); // del 14 dic al examen del 11 ene
     expect(fila(/Horas y fechas/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Estándar de alto valor/ })).toBeNull();
   });
@@ -235,11 +235,11 @@ describe('Certificación 2.0', () => {
   const ID = 'claude-architect';
   it('arriba, la fecha del examen con la cuenta regresiva; el título es corto y el nombre entero va abajo', () => {
     const c = certV12(ID)!;
-    expect(estadoCert(c, plan(), HOY).diasAlExamen).toBe(36); // 23 nov → 29 dic
+    expect(estadoCert(c, plan(), HOY).diasAlExamen).toBe(28); // 14 dic → 11 ene
     abrir(`cert/${ID}`);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Claude Certified Architect');
     expect(screen.getByText('Claude Certified Architect – Foundations')).toBeTruthy();
-    expect(screen.getByText(/^Examen · 29 dic$/i)).toBeTruthy();
+    expect(screen.getByText(/^Examen · 11 ene 2027$/i)).toBeTruthy();
     expect(screen.getByRole('link', { name: /Cert window 1/ }).getAttribute('href')).toBe('#/metas/proyecto/CW1');
   });
 
@@ -260,7 +260,7 @@ describe('Certificación 2.0', () => {
   it('reservar el examen lo deja como fecha fija; se deshace', () => {
     abrir(`cert/${ID}`);
     fireEvent.click(screen.getByRole('button', { name: 'Reservé para esa fecha' }));
-    expect(plan().reservas?.[ID]?.examen).toBe('2026-12-29');
+    expect(plan().reservas?.[ID]?.examen).toBe('2027-01-11');
     expect(screen.getByText('Reservado')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Deshacer' }));
     expect(plan().reservas?.[ID]).toBeUndefined();
@@ -304,7 +304,7 @@ describe('De fondo 2.0', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('De fondo');
     expect(screen.getByRole('link', { name: 'Pista secundaria' }).getAttribute('href')).toBe('#/metas/pista/secundaria');
     expect(screen.getByRole('link', { name: 'Pista comercial' }).getAttribute('href')).toBe('#/metas/pista/comercial');
-    // La primera app secundaria del plan v12.4 es JulIA (26 nov – 16 dic); HandyX viene después.
+    // La primera app secundaria del plan v14 es JulIA (12 dic – 1 ene); Hangar viene después.
     expect(screen.getAllByRole('link', { name: /JulIA/ })[0].getAttribute('href')).toBe('#/metas/fondo/julia');
     expect(screen.getAllByRole('link', { name: /0 de 8 puntos/ }).length).toBeGreaterThanOrEqual(2);
     expect(screen.getByRole('link', { name: /Open source/ }).getAttribute('href')).toBe('#/metas/open-source');
@@ -313,9 +313,9 @@ describe('De fondo 2.0', () => {
 
   it('la pista secundaria: una tarjeta por app, cada una con su portada; la comercial, un pipeline por estado', () => {
     const { container, unmount } = abrir('pista/secundaria');
-    // Las 11 apps secundarias del plan v13 (§7) más los Pilots, una tarjeta por cada una.
-    expect(screen.getAllByRole('link', { name: /^(JulIA|Hangar|HandyX|Clip Studio|Roofy|Amazon v2|Stripe v2|Uber v2|Notion v2|Spotify v2|Cursor v2|Pilots) / })).toHaveLength(12);
-    expect(container.querySelectorAll('.pt-app .pt-portada')).toHaveLength(12);
+    // Las 12 apps secundarias del plan v14 (§5, con Draftly de tercera) más los Pilots, una tarjeta por cada una.
+    expect(screen.getAllByRole('link', { name: /^(JulIA|Hangar|Draftly|HandyX|Clip Studio|Roofy|Amazon v2|Stripe v2|Uber v2|Notion v2|Spotify v2|Cursor v2|Pilots) / })).toHaveLength(13);
+    expect(container.querySelectorAll('.pt-app .pt-portada')).toHaveLength(13);
     unmount();
     abrir('pista/comercial');
     expect(screen.getByRole('button', { name: 'planificado · 8', pressed: true })).toBeTruthy();
@@ -358,8 +358,8 @@ describe('De fondo 2.0', () => {
     expect(screen.getByRole('heading', { name: 'Fases y marca' })).toBeTruthy();
     expect(screen.getByText('Días 1 a 7')).toBeTruthy();
     expect(screen.getByText('Del día 8: la marca y 10 negocios parecidos')).toBeTruthy();
-    expect(screen.getByText('23 – 29 dic')).toBeTruthy();
-    expect(screen.getByText('30 dic – 15 ene 2027')).toBeTruthy();
+    expect(screen.getByText('6 – 12 ene 2027')).toBeTruthy();
+    expect(screen.getByText('13 – 27 ene 2027')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /^Regional/ }));
     expect(plan().fondo?.['com-1']?.perfilMarca).toBe('regional');
     fireEvent.click(screen.getByRole('button', { name: /^Regional/ }));
@@ -433,7 +433,7 @@ describe('Open source 2.0', () => {
     const tarjetas = document.querySelectorAll('button.pt-paquete');
     expect(tarjetas).toHaveLength(HERRAMIENTAS.length);
     // Cada tarjeta se llama por lo que muestra: el nombre, el tipo, el paquete, la versión, el registro, de dónde sale y cuándo.
-    expect(screen.getByRole('button', { name: /^Alawys Producto propio .* Sin publicar npm PetrIA · 11 dic/ }).textContent).toContain('npm');
+    expect(screen.getByRole('button', { name: /^Alawys Producto propio .* Sin publicar npm PetrIA · 18 dic/ }).textContent).toContain('npm');
     // Una extraída dice quién la necesita (todavía nadie).
     expect(within(document.body).getAllByText(/necesita: nadie todavía/).length).toBeGreaterThan(0);
     expect(screen.getByText('Presets de Alawys')).toBeTruthy();
