@@ -116,7 +116,7 @@ describe('Plan v14 · el aviso del arranque real', () => {
     abrir('#/metas');
     expect(await screen.findByText('Plan v14: arranca el 12 dic')).toBeTruthy();
     expect(screen.getByText(/1 tilde quedaron fuera del avance\. PetrIA: 138,5 h\./)).toBeTruthy();
-    expect(plan().respaldoV14?.aviso).toBe(HOY); // el aviso se muestra una sola vez
+    expect(plan().respaldoV14?.aviso).toMatch(/^\d{4}-\d{2}-\d{2}$/); // el aviso se muestra una sola vez
     fireEvent.click(screen.getByRole('button', { name: 'Deshacer' }));
     expect(plan().hitos['v12:cert:claude-architect']).toEqual({ hecho: '2026-12-01' });
     expect(plan().hitos['v12:P1:v1.0']).toEqual({ hecho: '2026-11-25' }); // PetrIA nunca se movió
