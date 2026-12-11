@@ -3,7 +3,7 @@
  * cómo se abre la app (los dos nombres, el Buen día) y cada pantalla (esperar la carga, sembrar lo de esa pantalla y volver).
  */
 export const BASE = process.env.BASE ?? 'http://127.0.0.1:4173/personal-tracker/';
-export const FECHA = '2026-11-23T09:30:00-03:00';
+export const FECHA = '2026-12-14T09:30:00-03:00';
 
 /** Las pantallas que se revisan. `taller` marca lo que es documentación del sistema. */
 export const PANTALLAS = [
@@ -135,11 +135,11 @@ export const SEMBRAR = () => {
   // Entreno con algo de historia: un Pull A de la semana pasada (para el resumen y el motor) y tres pesajes (para la curva).
   const r = s.train.routines.find((x) => x.id === 'pull-a');
   const sets = r.exercises.flatMap((e) => Array.from({ length: e.sets }, (_, k) => ({ ex: e.id, who: 'me', i: k + 1, kg: 20, reps: e.repMin + (k === 0 ? 1 : 0) })));
-  s.train.sessions.push({ id: 'rev-pull', date: '2026-11-16', routineId: r.id, routineName: r.name, minutes: 84, athletes: ['me'], sets, skipped: [], deload: false, note: '', records: [] });
-  s.train.weights.push({ date: '2026-11-08', kg: 82.1 }, { date: '2026-11-15', kg: 82.4 }, { date: '2026-11-22', kg: 82.8 });
-  s.train.pesoPreguntado.push('2026-11-23');
+  s.train.sessions.push({ id: 'rev-pull', date: '2026-12-07', routineId: r.id, routineName: r.name, minutes: 84, athletes: ['me'], sets, skipped: [], deload: false, note: '', records: [] });
+  s.train.weights.push({ date: '2026-11-29', kg: 82.1 }, { date: '2026-12-06', kg: 82.4 }, { date: '2026-12-13', kg: 82.8 });
+  s.train.pesoPreguntado.push('2026-12-14');
   // Perfil con un sello ganado (para la pantalla del sello nuevo).
-  s.profile.seals['hombre-nuevo'] = '2026-11-23';
+  s.profile.seals['hombre-nuevo'] = '2026-12-14';
   localStorage.setItem('trazo.v1', JSON.stringify(s));
 };
 
@@ -148,7 +148,7 @@ export const ANTES = {
   /** El día de hoy con tres metas cumplidas: el cierre con algo que mostrar (y pendientes para pasar a mañana). */
   DIA_AVANZADO: () => {
     const s = JSON.parse(localStorage.getItem('trazo.v1'));
-    s.days['2026-11-23'].blocks.slice(0, 3).forEach((b) => b.tasks.forEach((t) => { t.done = true; }));
+    s.days['2026-12-14'].blocks.slice(0, 3).forEach((b) => b.tasks.forEach((t) => { t.done = true; }));
     localStorage.setItem('trazo.v1', JSON.stringify(s));
   },
   /** Un entreno en curso de a dos, con una serie hecha y un descanso corriendo: la sesión en su caso más cargado. */
@@ -156,9 +156,9 @@ export const ANTES = {
     const s = JSON.parse(localStorage.getItem('trazo.v1'));
     const r = s.train.routines.find((x) => x.id === 'pull-a');
     const e = r.exercises[0];
-    const ahora = Date.parse('2026-11-23T09:30:00-03:00');
+    const ahora = Date.parse('2026-12-14T09:30:00-03:00');
     s.train.active = {
-      routineId: r.id, date: '2026-11-23', startedAt: ahora - 14 * 60000, athletes: ['me', 'partner'], order: r.exercises.map((x) => x.id), idx: 0,
+      routineId: r.id, date: '2026-12-14', startedAt: ahora - 14 * 60000, athletes: ['me', 'partner'], order: r.exercises.map((x) => x.id), idx: 0,
       sets: [{ ex: e.id, who: 'me', i: 1, kg: 10, reps: e.repMin }], draft: { me: { kg: 10, reps: e.repMin }, partner: { kg: 5, reps: e.repMin } }, who: 'partner',
       warmDone: [], restMode: 'each', rest: { me: { endsAt: ahora + 80000, total: e.rest * 1000 } }, limitMin: 120, noLimit: false, deload: false,
     };

@@ -37,7 +37,7 @@ describe('Plan 2.0 · las frases y los datos', () => {
     expect(frase(per({ estado: 'hecho', trabajo: 1 }), HOY)).toBe('Hecho.');
     expect(frase(per({ estado: 'proximo', inicio: '2026-12-24' }), HOY)).toBe('Empieza el 24 dic (en 10 días).');
     expect(frase(per({ estado: 'proximo', inicio: '2026-12-15' }), HOY)).toBe('Empieza el 15 dic (mañana).');
-    expect(frase(per({ estado: 'en-plan' }), HOY)).toBe('Vas en plan: termina el 5 ene 2027.');
+    expect(frase(per({ estado: 'en-plan' }), HOY)).toBe('En plan: termina el 5 ene 2027.');
     expect(frase(per({ estado: 'adelantado' }), HOY)).toBe('Vas adelantado: termina el 5 ene 2027 o antes.');
     // Atrasado: al ritmo del plan, lo que falta (todo) por los 25 días, desde hoy.
     expect(frase(per({ estado: 'atrasado', tiempo: 0.08, trabajo: 0 }), HOY)).toBe('Vas 2 días atrás: termina el 7 ene 2027.');

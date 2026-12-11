@@ -34,7 +34,7 @@ export function frase(p: PeriodoMedido, hoy: string): string {
     case 'pausado': { const x = p.pausas?.find((z) => z.inicio <= hoy && hoy <= z.fin); return x ? `En pausa hasta el ${fecha(x.fin, hoy)}.` : 'En pausa.'; }
     case 'vencido': return `Venció el ${fecha(limite(p), hoy)}.`;
     case 'adelantado': return `Vas adelantado: termina el ${fecha(p.fin, hoy)} o antes.`;
-    case 'en-plan': return `Vas en plan: termina el ${fecha(p.fin, hoy)}.`;
+    case 'en-plan': return `En plan: termina el ${fecha(p.fin, hoy)}.`;
     case 'atrasado': {
       if (hoy > p.fin) return `Pasó el estimado (${fecha(p.fin, hoy)}). El límite es el ${fecha(limite(p), hoy)}.`;
       const f = finProyectado(p, hoy);
