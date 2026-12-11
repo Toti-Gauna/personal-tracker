@@ -112,7 +112,7 @@ export interface VersionFechada extends VersionV7 {
  */
 export function versionesFechadas(
   id: string,
-  bloque: { inicio?: string; fin?: string; horas?: number },
+  bloque: { inicio?: string; fin?: string; horas?: number; restante?: { horas: number; desde: string } },
   capacidad: (fecha: string) => number,
   plan: Pick<PlanState, 'versiones'>,
   hoy: string,
@@ -120,7 +120,9 @@ export function versionesFechadas(
   const p = fichaV7(id);
   if (!p) return [];
   const reg = plan.versiones?.[id] ?? {};
-  const conHoras = p.versiones.filter((v) => v.horas != null && !v.enCurso);
+  // v14: lo que ya se hizo antes de que arrancara el bloque (PetrIA 1.0) no se vuelve a repartir: conserva sus fechas del roadmap.
+  const previa = (v: VersionV7) => !!bloque.restante && !!v.fin && v.fin < bloque.restante.desde;
+  const conHoras = p.versiones.filter((v) => v.horas != null && !v.enCurso && !previa(v));
   const suma = conHoras.reduce((s, v) => s + v.horas!, 0);
   const total = bloque.horas ?? suma;
   let d = bloque.inicio;
@@ -130,7 +132,7 @@ export function versionesFechadas(
     const registro = reg[v.id] ?? {};
     let inicioTrazo: string | undefined;
     let finTrazo: string | undefined;
-    if (d && bloque.fin && v.horas != null && suma > 0 && !v.enCurso) {
+    if (d && bloque.fin && v.horas != null && suma > 0 && !v.enCurso && !previa(v)) {
       objetivo += (v.horas / suma) * total;
       inicioTrazo = d;
       // Avanza hasta juntar las horas de esta versión (sin pasarse del fin del bloque).

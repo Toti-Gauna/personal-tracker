@@ -303,11 +303,14 @@ export function calendarioVivo(t0?: string, o: { factor?: number | null; cerrado
 export const inicioDe = (t: Pick<Tramo, 'desde' | 'inicio'>, t0 = T0_PLAN) => (t.inicio ? addDays(t.inicio, dias(CFG_HORAS.t0, t0)) : inicioSemana(t.desde, t0));
 export const finDe = (t: Pick<Tramo, 'hasta' | 'fin'>, t0 = T0_PLAN) => (t.fin ? addDays(t.fin, dias(CFG_HORAS.t0, t0)) : finSemana(t.hasta, t0));
 
+/** v14 · entre PetrIA v0 (hasta el 20 nov) y el arranque real (12 dic) no hay bloque: esos días son del que viene (si hay uno), no del último del año. */
+const tramoQueViene = (f: string): Tramo | undefined => TRAMOS.filter((x) => !x.pausa && !!x.inicio && x.inicio > f).reduce<Tramo | undefined>((m, x) => (!m || x.inicio! < m.inicio! ? x : m), undefined);
+
 /** El tramo de programación de una semana (o el margen después del calendario). Una pausa que parte un tramo gana. */
 export const tramoEnSemana = (s: number) => {
   // Con fechas exactas, el tramo de una semana es el que tiene el jueves (la mitad) de esa semana.
   const jueves = addDays(CFG_HORAS.t0, (s - 1) * 7 + 3);
-  return tramoEnFecha(jueves) ?? TRAMOS.find((x) => x.pausa && s >= x.desde && s <= x.hasta) ?? TRAMOS.find((x) => s >= x.desde && s <= x.hasta) ?? (s > FIN_PROGRAMACION ? MARGEN : TRAMOS[0]);
+  return tramoEnFecha(jueves) ?? tramoQueViene(jueves) ?? TRAMOS.find((x) => x.pausa && s >= x.desde && s <= x.hasta) ?? TRAMOS.find((x) => s >= x.desde && s <= x.hasta) ?? (s > FIN_PROGRAMACION ? MARGEN : TRAMOS[0]);
 };
 
 /** El tramo que cubre una fecha (en el marco del T0 con que se aplicó el calendario). Una pausa que parte un tramo gana. */
@@ -492,9 +495,7 @@ const ultimoTramo = () => TRAMOS.filter((t) => !t.pausa).reduce((m, t) => ((t.fi
 export function tramoActivo(fecha: string, t0 = T0_PLAN) {
   // Ola 27: por fecha exacta (el calendario se mide en horas). Antes de T0, el primero; después del final, el último.
   const f = addDays(fecha, -dias(CFG_HORAS.t0, t0));
-  // v14: entre PetrIA v0 (hasta el 20 nov) y el arranque real (12 dic) no hay bloque: esos días son del que viene, no del último del año.
-  const proximo = () => TRAMOS.filter((x) => !x.pausa && !!x.inicio && x.inicio > f).reduce<Tramo | undefined>((m, x) => (!m || x.inicio! < m.inicio! ? x : m), undefined);
-  const t = tramoEnFecha(f) ?? (f < (TRAMOS[0].inicio ?? '') ? TRAMOS[0] : proximo() ?? ultimoTramo());
+  const t = tramoEnFecha(f) ?? (f < (TRAMOS[0].inicio ?? '') ? TRAMOS[0] : tramoQueViene(f) ?? ultimoTramo());
   const ini = t.inicio ?? inicioSemana(t.desde, CFG_HORAS.t0);
   const fin = t.fin ?? finSemana(t.hasta, CFG_HORAS.t0);
   // "Semana n de N": las horas del tramo repartidas en sus N semanas (con el calendario viejo, tramos de 24,5 h; con la v7, las

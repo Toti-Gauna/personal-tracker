@@ -16,13 +16,14 @@ import { HERRAMIENTAS, fechasVersion, herramienta, puedePublicarHerramienta } fr
 import { puedePublicar } from './iman';
 import { metaRevisionSemana, recordatoriosFondo } from './fondo';
 import { EXTRAS_FOCO, V122 } from './v12-2';
-import { fichaV7 } from './proyectos-v7';
+import { fichaV7, validarV7, versionesFechadas, PROY_V7 } from './proyectos-v7';
 import {
   DAY_TYPES, PRESETS_RUTINA, ROUTINES_FILE, ajustarDia, blockMin, planRoutine, presetDe, presetInfo, routineErrors, routineFor, wakeDe,
   type DayType, type PresetRutina,
 } from './routines';
-import { PLAN, SEMANAS, fechaHito } from './plan';
+import { PLAN, SEMANAS, fechaHito, tramoActivo, tramoEnSemana } from './plan';
 import { addDays, toMin } from './time';
+import { chequeosRoadmap } from './diferencia';
 import {
   chequeoDelDia, estadoPeso, FECHA_CONTRATO, FECHA_PRIMERA_OFERTA, periodoDeRevision, proximaRevision, PUNTOS_PESO, REVISIONES,
 } from './vida';
@@ -762,5 +763,27 @@ describe('v14 · exámenes reservados', () => {
     expect(despues[0]).toMatchObject({ antes: false });
     const dentro = examenesFueraDeVentana({ reservas: { 'claude-architect': { examen: '2027-01-11', reservado: '2026-12-13' } } } as never);
     expect(dentro).toHaveLength(0);
+  });
+});
+
+describe('v14 · los días antes del arranque real y PetrIA 1.0', () => {
+  it('del 21 nov al 11 dic (sin bloque) el día es del que viene, PetrIA, no del último del año', () => {
+    for (const f of ['2026-11-21', '2026-12-05', '2026-12-11']) expect(tramoActivo(f, '2026-11-16').id).toBe('P1');
+    expect(tramoActivo('2027-12-12', '2026-11-16').id).toBe('COL');
+    // Las semanas 2 y 3 de la tabla (jueves 26 nov y 3 dic) también son de PetrIA, no de Constelación.
+    expect([2, 3].map((s) => tramoEnSemana(s).id)).toEqual(['P1', 'P1']);
+  });
+
+  it('el validador del roadmap no marca la 1.0 (hecha antes del bloque) ni el salto hasta el 12 dic', () => {
+    expect(validarV7(PROY_V7, PLAN_EXT.bloques)).toEqual([]);
+    expect(chequeosRoadmap(PLAN_EXT, () => 0, () => false).filter((c) => c.tipo === 'hueco')).toEqual([]);
+  });
+
+  it('las versiones fechadas no vuelven a repartir la 1.0: la 1.1, la 2.0 y la 3.0 comparten las 138,5 h del bloque', () => {
+    const b = PLAN_EXT.bloques.find((x) => x.id === 'P1')!;
+    const vs = versionesFechadas('P1', { inicio: b.fechas!.inicio, fin: b.fechas!.fin, horas: b.horas, restante: b.restante }, (f) => horasDelDia(f, { ...CFG }), emptyPlan(), '2026-12-12');
+    expect(vs[0]).toMatchObject({ id: '1.0', inicio: '2026-11-21', fin: '2026-11-25' });
+    expect(vs[0].inicioTrazo).toBeUndefined();
+    expect(vs.slice(1).map((v) => [v.id, v.finTrazo])).toEqual([['1.1', '2026-12-19'], ['2.0', '2026-12-26'], ['3.0', '2027-01-05']]);
   });
 });

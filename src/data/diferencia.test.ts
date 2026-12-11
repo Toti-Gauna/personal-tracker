@@ -35,11 +35,8 @@ describe('diferencia contra el plan v14 (fechas explícitas)', () => {
   it('lo que no cierra, con la cuenta: con la capacidad de v14 las fechas del doc reproducen las horas de cada bloque (no hay desvíos); no hay huecos ni solapes', () => {
     // Un bloque ocupa días enteros: lo que sobra del último día no es un desvío. Con las plantillas de v14 (proyecto 5,5 y 7,5 h; ventana 4,5 h; el bloque de fondo
     // ya está adentro) no queda ningún bloque con más capacidad que horas: el PNPT (CW9) y su examen de 5 días pasaron al año 2.
-    // La única cuenta que sale es el salto del 21 nov al 11 dic, entre PetrIA v0 y el arranque real de PetrIA (12 dic): es a propósito.
-    const ch = chequeosRoadmap(PLAN_EXT, capacidad, pausa);
-    expect(ch.map((c) => c.id)).toEqual(['hueco-P1']);
-    expect(ch[0]).toMatchObject({ tipo: 'hueco', texto: 'Entre P1V0 y P1 quedan 21 días sin bloque' });
-    expect(ch.filter((c) => c.id !== 'hueco-P1')).toEqual([]);
+    // El salto del 21 nov al 11 dic, entre PetrIA v0 y el arranque real de PetrIA (12 dic), es a propósito: el bloque con horas por hacer (`restante`) no lo marca.
+    expect(chequeosRoadmap(PLAN_EXT, capacidad, pausa)).toEqual([]);
   });
 
   it('un hueco o un solape entre bloques se avisa (los días libres fijos no son hueco)', () => {

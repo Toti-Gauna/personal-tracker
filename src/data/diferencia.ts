@@ -94,7 +94,8 @@ export function chequeosRoadmap(plan: PlanExtendido, capacidad: (fecha: string, 
     // La pausa entre dos bloques no es hueco.
     let esperado = addDays(a.roadmap!.fin, 1);
     while (esPausa(esperado) && esperado < b.roadmap!.inicio) esperado = addDays(esperado, 1);
-    if (b.roadmap!.inicio > esperado) {
+    // v14: el arranque real (12 dic) con horas por hacer (`restante`) deja a propósito unos días sin bloque después de PetrIA v0.
+    if (b.roadmap!.inicio > esperado && !(b.restante && b.restante.desde >= esperado)) {
       const n = daysBetween(esperado, b.roadmap!.inicio);
       out.push({ id: `hueco-${b.id}`, tipo: 'hueco', texto: `Entre ${a.id} y ${b.id} quedan ${n} ${n === 1 ? 'día' : 'días'} sin bloque`, calculo: `${a.id} termina el ${fc(a.roadmap!.fin)} y ${b.id} empieza el ${fc(b.roadmap!.inicio)}` });
     } else if (b.roadmap!.inicio <= a.roadmap!.fin) {

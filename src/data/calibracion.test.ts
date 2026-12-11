@@ -20,9 +20,9 @@ function dias(desde: string, hasta: string, h: number) {
 describe('ola 33 · calibración con PetrIA 1.0 y 1.1 (las horas de los demás llevan un 1,5 provisional)', () => {
   it('antes de publicar la 1.0 no hay factor; dice cuándo la da el calendario', () => {
     const c = calibrar(cal, {}, emptyPlan(), '2026-12-12');
-    expect(c).toMatchObject({ listo: false, hito: null, factor: null, cuando: '2026-12-17', regla: null });
-    // v14: las versiones se reparten dentro del bloque de PetrIA (138,5 h desde el 12 dic): la 1.0 cae el 17 dic y la 1.1 el 22 dic.
-    expect(c.versiones.map((v) => [v.version, v.estimadas, v.reales, v.finTrazo])).toEqual([['1.0', 47, null, '2026-12-17'], ['1.1', 48.5, null, '2026-12-22']]);
+    // v14: la 1.0 se hizo del 21 al 25 nov, antes del arranque del bloque (12 dic): no se vuelve a repartir ni da una fecha nueva. La 1.1 sí cae dentro del bloque (138,5 h desde el 12 dic).
+    expect(c).toMatchObject({ listo: false, hito: null, factor: null, cuando: null, regla: null });
+    expect(c.versiones.map((v) => [v.version, v.estimadas, v.reales, v.finTrazo])).toEqual([['1.0', 47, null, undefined], ['1.1', 48.5, null, '2026-12-19']]);
     // Las horas por proyecto siguen: P0 y PetrIA v0 (archivada, 19–20 nov) cerrados, P1 en curso a 7,5 h el finde y 5,5 h entre semana (plantilla de proyecto; el bloque de fondo es de JulIA desde el 12 dic).
     const h = horasPorBloque(cal, {}, emptyPlan(), '2026-12-14');
     expect(h.map((x) => [x.id, x.cerrado])).toEqual([['P0', true], ['P1V0', true], ['P1', false]]);
@@ -30,10 +30,10 @@ describe('ola 33 · calibración con PetrIA 1.0 y 1.1 (las horas de los demás l
   });
 
   it('con la 1.0 publicada el factor es horas reales / 47; con la 1.1, / 95,5', () => {
-    const v10 = { ...emptyPlan(), versiones: { P1: { '1.0': { publicada: '2026-12-16' } } } };
-    // 14 h por día del 12 al 16 dic (5 días): 70 h reales contra 47. Las del 10 y 11 dic son de antes del arranque de PetrIA y no cuentan.
-    const lento = calibrar(cal, dias('2026-12-10', '2026-12-16', 98), v10, '2026-12-17');
-    expect(lento).toMatchObject({ listo: true, hito: '1.0', estimadas: 47, reales: 70, factor: 1.49, regla: 'lento', cuando: '2026-12-22' });
+    const v10 = { ...emptyPlan(), versiones: { P1: { '1.0': { publicada: '2026-11-25' } } } };
+    // 14 h por día del 21 al 25 nov (5 días, la 1.0 real, antes del arranque del bloque): 70 h reales contra 47. Las horas se cuentan desde que empezó la primera versión.
+    const lento = calibrar(cal, dias('2026-11-21', '2026-11-25', 98), v10, '2026-12-12');
+    expect(lento).toMatchObject({ listo: true, hito: '1.0', estimadas: 47, reales: 70, factor: 1.49, regla: 'lento', cuando: '2026-12-19' });
     const v11 = { ...emptyPlan(), versiones: { P1: { '1.0': { publicada: '2026-12-16' }, '1.1': { publicada: '2026-12-21' } } } };
     const c = calibrar(cal, dias('2026-12-12', '2026-12-21', 49), v11, '2026-12-22');
     expect(c).toMatchObject({ hito: '1.1', estimadas: 95.5, reales: 70, factor: 0.73, regla: 'rapido', cuando: null });
