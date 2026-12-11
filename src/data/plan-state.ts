@@ -165,6 +165,20 @@ export interface PlanState {
   respaldoV13?: { corrimientos?: Record<string, { inicio: string; fin: string; confirmado: string }>; goalKg?: number; diasEntreno?: (string | null)[]; fecha: string; aviso?: string };
   /** v14: la rutina por defecto de cada día (5, 6, 7 u 8 am): lo que elegiste cada noche en el cierre y la última que usaste. */
   rutinaPreset?: { ultimo?: import('./routines').PresetRutina; porFecha?: Record<string, import('./routines').PresetRutina> };
+  /**
+   * v14: lo que tenía fecha antes del 12 dic 2026 (el plan nuevo cuenta desde ahí): los corrimientos, el Modo empleo, lo tildado y las
+   * versiones publicadas de los bloques del año 1 (menos PetrIA, que parte de las 138,5 h que faltan). Se saca del avance pero se guarda
+   * acá, y vuelve con "Deshacer". `aviso` es la fecha en que se mostró el aviso.
+   */
+  respaldoV14?: {
+    fecha: string;
+    aviso?: string;
+    corrimientos?: Record<string, { inicio: string; fin: string; confirmado: string }>;
+    empleo?: EmpleoGuardado;
+    hitos?: Record<string, { hecho?: string; fecha?: string }>;
+    versiones?: Record<string, Record<string, EstadoVersion>>;
+    fondo?: Record<string, Record<string, { publicada?: string; foreground?: string }>>;
+  };
   /** v13: los videos (idea → grabado → editado → subido → corregido). */
   videos?: import('./videos').Video[];
   /** v13: las revisiones trimestrales (28 feb, 31 may, 31 ago y 29 nov de 2027): una nota y cuándo la cerraste. */

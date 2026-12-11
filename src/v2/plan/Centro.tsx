@@ -17,7 +17,7 @@ import { Grupo, Marco } from '../marco/Marco';
 import { Escalonado } from '../movimiento/componentes';
 import { Lentes } from './Compartido';
 import { HORIZONTES, enHorizonte, fecha, heroeDe, semana, type Horizonte } from './datos';
-import { ChequeoPetria, ExamenesFuera, InvitacionEntrevista, ModoEmpleo, VentanaHoras } from './PlanV13';
+import { ExamenesFuera, InvitacionEntrevista, ModoEmpleo, VentanaHoras } from './PlanV13';
 import { ReiniciarPlan } from './Reiniciar';
 import { FilaPeriodo, HeroePeriodo, usarNombres } from './TarjetaPeriodo';
 
@@ -103,7 +103,6 @@ export function Centro({ hoy }: { hoy: string }) {
 
       <Grupo titulo="El año">
         <div className="capa-1 s-lista">
-          <ChequeoPetria hoy={hoy} />
           <ExamenesFuera hoy={hoy} />
           <Fila icono="play" titulo="Videos" nota="Dos por semana, martes y jueves" href="#/metas/videos" />
           <Fila icono="peso" titulo="Revisión trimestral" nota="Peso, ofertas, videos y horas" href="#/metas/trimestral" />

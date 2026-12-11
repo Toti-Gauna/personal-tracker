@@ -1,17 +1,15 @@
 /**
  * Trazo 2.0 · v13 · lo nuevo del Plan, en filas con su hoja: el Modo empleo (la capacidad baja a ~29 h por semana y se ve qué cae
- * primero antes de confirmar), "Interview invite" (la lista de 48 h "Mejora 48h" con sus reglas), la revisión única de las horas de
- * PetrIA (para no contarlas dos veces) y la ventana a 4,5 o 5 h por día. Todo es una sugerencia: nada cambia sin tu confirmación.
+ * primero antes de confirmar), "Interview invite" (la lista de 48 h "Mejora 48h" con sus reglas) y la ventana a 4,5 o 5 h por día. Todo es una sugerencia: nada cambia sin tu confirmación.
  */
 import { useMemo, useState } from 'react';
 import { propuestaDelEmpleo } from '../../data/empleo';
 import { PASOS_MEJORA, REGLAS_MEJORA, ROTULO_MEJORA, invitacionCompleta, limiteMejora, pasosHechos } from '../../data/invitacion';
-import { chequeoPetria, PETRIA_DESDE, PETRIA_HASTA } from '../../data/petria-horas';
 import { repartoDelAnio } from '../../data/reparto';
 import { examenesFueraDeVentana } from '../../data/reservas-v13';
 import { V13, TABLA_VENTANA_5H } from '../../data/v13';
 import { addDays } from '../../data/time';
-import { confirmarEmpleo, crearInvitacion, deshacerEmpleo, elegirVentana, enlaceInvitacion, resolverPetria, tildarPasoInvitacion } from '../../state/v13';
+import { confirmarEmpleo, crearInvitacion, deshacerEmpleo, elegirVentana, enlaceInvitacion, tildarPasoInvitacion } from '../../state/v13';
 import { useStore } from '../../state/store';
 import { aviso } from '../kit/capas';
 import { Boton, CampoFecha, CampoTexto, Segmentado } from '../kit/controles';
@@ -118,32 +116,6 @@ export function InvitacionEntrevista({ hoy }: { hoy: string }) {
             <p className="t-cuerpo pt-pie">Rótulo: «{ROTULO_MEJORA}».</p>
           </>
         )}
-      </Hoja>
-    </>
-  );
-}
-
-// ——— las horas de PetrIA (una sola vez) ———
-
-export function ChequeoPetria({ hoy }: { hoy: string }) {
-  const hecho = useStore((s) => s.plan.petria);
-  const days = useStore((s) => s.days);
-  const manual = useStore((s) => s.plan.horasManuales);
-  const [abierta, setAbierta] = useState(false);
-  const c = useMemo(() => chequeoPetria(days, manual), [days, manual]);
-  if (hecho) return null;
-  return (
-    <>
-      <Fila icono="alerta" titulo="Horas de PetrIA del 21 al 28 nov" nota="Revisá que no estén contadas dos veces" onClick={() => setAbierta(true)} />
-      <Hoja abierta={abierta} onCerrar={() => setAbierta(false)} titulo="Horas de PetrIA"
-        pie={(
-          <div className="pt-acciones">
-            {c.falta > 0 && <Boton variante="primario" icono="mas" onClick={() => { resolverPetria(true, hoy); setAbierta(false); aviso({ titulo: `Se sumaron ${c.falta} h`, sub: 'Quedaron como horas a mano del 21 al 28 nov', tono: 'hecho' }); }}>Sumar {c.falta} h</Boton>}
-            <Boton variante="secundario" onClick={() => { resolverPetria(false, hoy); setAbierta(false); }}>Dejar como está</Boton>
-          </div>
-        )}>
-        <p className="t-cuerpo-l">El plan cuenta ~{c.esperadas} h hechas de PetrIA del {fecha(PETRIA_DESDE, hoy)} al {fecha(PETRIA_HASTA, hoy)}, y desde hoy faltan 138,5 h.</p>
-        <p className="t-cuerpo">En Trazo hay {c.registradas} h de programación en esos días (foco y horas a mano). {c.falta > 0 ? `Faltan ${c.falta} h para llegar a ${c.esperadas}. Si sumás la diferencia, se reparte en partes iguales como horas a mano.` : 'Ya llegás a lo que dice el plan: no hace falta sumar nada.'}</p>
       </Hoja>
     </>
   );

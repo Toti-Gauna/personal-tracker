@@ -487,6 +487,31 @@ export function restaurarRespaldoV13() {
     train: { ...s.train, ...(r.goalKg != null ? { goalKg: r.goalKg } : {}), ...(r.diasEntreno ? { plan: { ...s.train.plan, days: [...r.diasEntreno] } } : {}) },
   }));
 }
+/** v14 · deshace la migración del arranque real: vuelven lo tildado, las versiones publicadas, los corrimientos y el Modo empleo de antes. */
+export function restaurarRespaldoV14() {
+  const r = getState().plan.respaldoV14;
+  if (!r) return;
+  update((p) => {
+    const { respaldoV14: _r, ...resto } = p;
+    void _r;
+    const versiones = { ...(p.versiones ?? {}) };
+    for (const [id, vs] of Object.entries(r.versiones ?? {})) versiones[id] = { ...(versiones[id] ?? {}), ...vs };
+    const fondo = { ...(p.fondo ?? {}) };
+    for (const [id, vs] of Object.entries(r.fondo ?? {})) fondo[id] = { ...(fondo[id] ?? {}), versiones: { ...(fondo[id]?.versiones ?? {}), ...vs } };
+    return {
+      ...resto,
+      hitos: { ...p.hitos, ...(r.hitos ?? {}) },
+      ...(r.versiones ? { versiones } : {}),
+      ...(r.fondo ? { fondo } : {}),
+      corrimientos: { ...(r.corrimientos ?? {}) },
+      ...(r.empleo ? { empleo: r.empleo } : {}),
+    } as PlanState;
+  });
+}
+/** v14 · anota que el aviso del arranque real ya se mostró (el respaldo se queda). */
+export function avisoRespaldoV14Visto(hoy: string) {
+  update((p) => (p.respaldoV14 ? { ...p, respaldoV14: { ...p.respaldoV14, aviso: hoy } } : p));
+}
 /** v13 · anota que el aviso de la migración ya se mostró (el respaldo se queda). */
 export function avisoRespaldoV13Visto(hoy: string) {
   update((p) => (p.respaldoV13 ? { ...p, respaldoV13: { ...p.respaldoV13, aviso: hoy } } : p));
